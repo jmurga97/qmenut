@@ -184,27 +184,63 @@ The relationship between an uploaded image and the restaurant, branch, and purpo
 that may use it in Qmenut.
 _Avoid_: Processing lifecycle, image publication
 
+## Loyalty
+
+**Loyalty card**:
+A guest's stamp balance at one restaurant, identified by their email and shared by all of
+its branches.
+_Avoid_: Account, wallet, membership
+
+**Stamp**:
+The loyalty unit a guest collects, usually one per product bought, and spends on rewards.
+_Avoid_: Point, visit
+
+**Venue code**:
+The four-digit code, different for each branch and changing every few minutes, that staff
+read out to prove a guest is at the branch.
+_Avoid_: Branch code, PIN, token
+
+**Stamp request**:
+A guest's claim, made with a branch's venue code, for a number of stamps for what they
+bought on one visit. It stays pending until staff accept it, accept fewer, or decline it,
+or until it has gone unanswered for 12 hours and is accepted automatically.
+_Avoid_: Earn request, stamp claim, pending earn
+
+**Pending stamps**:
+Stamps in a stamp request that staff have not yet accepted. They show on the guest's card
+but cannot be spent.
+_Avoid_: Provisional balance, unconfirmed stamps
+
+**Stamp request limit**:
+The most stamps one stamp request may claim, set by the restaurant.
+_Avoid_: Max per visit, quantity cap
+
+**Reward**:
+Something a guest can get for a set number of stamps, such as a free dish or a discount.
+_Avoid_: Prize, perk
+
+**Redemption**:
+A guest spending stamps on a reward. It stays pending until staff validate it at the
+counter, and the stamps are deducted only then.
+_Avoid_: Claim, stamp request
+
 ## Reservations
 
 **Reservation**:
-A guest's request to hold one table at one branch for one reservation slot. It stays
-pending until restaurant staff accept or decline it, or until its response time ends and
-it is accepted automatically.
+A guest's hold on one table at one branch for one reservation slot. It is booked as soon
+as the guest sends it and stays pending (not confirmed) until the guest confirms it; pending
+and confirmed reservations both hold the table until the guest or staff cancel it.
 _Avoid_: Booking, table request
-
-**Response time**:
-The period staff have to accept or decline a pending reservation before it is accepted
-automatically. It never runs past the lead time before the slot.
-_Avoid_: Expiry, SLA
 
 **Reservation slot**:
 A start time, chosen by the restaurant, at which a branch takes reservations.
 _Avoid_: Hour, time button, shift
 
 **Slot capacity**:
-The maximum number of reservations a branch takes for one reservation slot, one per
-table, whatever the party size. Pending and accepted reservations both count; a slot that
-has reached it is full.
+The maximum number of online reservations a branch takes for one reservation slot,
+whatever the party size. The restaurant sets it below its tables to leave room for walk-ins
+and phone bookings. Pending and confirmed reservations both count; a slot that has reached
+it is full.
 _Avoid_: Covers, seats
 
 **Online party limit**:
@@ -213,7 +249,7 @@ branch directly.
 _Avoid_: Max covers, group size
 
 **Reservation window**:
-The period in which a reservation slot can be requested: from a set number of days ahead
+The period in which a reservation slot can be booked: from a set number of days ahead
 until a set lead time before the slot starts.
 _Avoid_: Booking horizon, availability
 
@@ -222,16 +258,35 @@ A date, or one reservation slot on a date, that staff have closed to online rese
 for example for a holiday, a private event, or tables taken by phone.
 _Avoid_: Block, blackout, manual booking
 
-**Acceptance notice**:
-The message telling the guest that staff accepted their reservation.
-_Avoid_: Confirmation
+**Manage link**:
+The link in a guest's reservation emails that opens their reservations on `/reservar`,
+where one tap confirms or cancels. Opening it changes nothing by itself.
+_Avoid_: Confirmation link, magic link
 
-**Attendance check**:
-The message sent shortly before an accepted reservation asking the guest to confirm
-that they will come, or to cancel.
-_Avoid_: Confirmation, reminder
+**Reminder**:
+The email sent a set time before the slot of a pending reservation, with the manage link.
+Reservations booked after that time get none.
+_Avoid_: Attendance check, confirmation request
 
 **Unconfirmed reservation**:
-An accepted reservation whose guest has not answered the attendance check by its
-deadline. It still holds its table; staff decide whether to give the table away.
+A pending reservation: the guest has not confirmed it. It still holds its table and the
+guest is expected; staff decide whether to call or give the table away.
 _Avoid_: No-show, released reservation
+
+## Notifications
+
+**Notification**:
+A notice shown to one restaurant member in the admin panel about something that needs their
+attention, and possibly also delivered to their push devices. Qmenut support accounts never
+receive restaurant notifications.
+_Avoid_: Alert, message
+
+**Announcement**:
+A notification written by Qmenut for restaurants, such as product news, maintenance or an
+upgrade offer, rather than one caused by activity at the restaurant.
+_Avoid_: Broadcast, newsletter, message
+
+**Push device**:
+A phone, tablet or computer on which a member has turned on push notifications; it follows
+one or more of the restaurant's branches and receives pushes only for those.
+_Avoid_: Subscription, endpoint, browser

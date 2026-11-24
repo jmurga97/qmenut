@@ -11,10 +11,8 @@ tRPC over D1 supplies its content. See [Custom domains](../domains/custom-domain
 
 ## Status
 
-Complete for the menu and loyalty pages. The promotions and contact pages are still
-mock-backed: `use-promos-content.ts` and `use-contact-content.ts` map `MOCK_*` constants,
-even though the promotions API and the effective-price view exist. USD-source menus can
-also expose a restaurant-selected VES display rate.
+Complete. Every page reads live data from `menu.publicData`. USD-source menus can also
+expose a restaurant-selected VES display rate.
 
 ## Worker entry point and rendering errors
 
@@ -31,9 +29,7 @@ Keep this order. The comment in `server.ts` is deliberate: TanStack converts man
 rendering exceptions into 5xx responses before the outer Worker wrapper can observe the
 exception, so the entry point also captures returned 5xx responses.
 
-There is no `apps/web/src/server/sentry.ts`. Its per-request `wrapRequestHandler`
-workaround was needed when Nitro owned the top-level export. The Cloudflare Vite plugin
-allows the Worker itself to be wrapped with `Sentry.withSentry`.
+The Worker itself is wrapped with `Sentry.withSentry`.
 
 `@lit-labs/ssr-react/enable-lit-ssr.js` must remain the first import in both the server
 and the client entry points. The server build uses its Node export to patch React element
@@ -110,8 +106,8 @@ The related helpers are:
 - `build-promotions-json-ld.ts` emits promotions as schema.org offers.
 - `robots[.]txt.ts` emits the production crawler policy and host-specific sitemap URL, or a
   global restrictive policy in development.
-- `sitemap[.]xml.ts` emits localized alternates for every currently available public route.
-  It omits `/puntos` when the server-derived loyalty capability is disabled. Its `lastmod`
+- `sitemap[.]xml.ts` emits localized alternates for searchable public routes and always omits
+  the noindex loyalty page `/puntos`. Its `lastmod`
   value reads `menuVersion:{host}`, the same KV version used in the edge-cache key; admin
   loyalty writes bump that version so navigation, `/puntos`, and the sitemap converge on
   the current program state.

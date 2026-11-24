@@ -1,10 +1,13 @@
 import { AppShell, Select } from "@jmurga97/components";
-import { can } from "@qmenut/permissions";
+import { can, isInternalSupportEmail } from "@qmenut/permissions";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Outlet, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { Outlet, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
 
 import { getListRestaurantsQueryOptions } from "~/features/auth/api";
 import { useSelectRestaurant } from "~/features/auth/hooks/use-select-restaurant";
+import { TrialBanner } from "~/features/billing/components/trial-banner";
+import { NotificationBell } from "~/features/notifications/components/notification-bell";
+import { PushDevicePrompt } from "~/features/notifications/components/push-device-prompt";
 import { signOut } from "~/lib/auth-client";
 import { FEATURES } from "~/lib/features";
 import { i18n } from "~/lib/i18n";
@@ -34,6 +37,7 @@ interface Section {
   path: string;
   permission?: Permission;
   feature?: PlanFeature;
+  internalOnly?: boolean;
 }
 
 const SECTIONS = [
@@ -58,6 +62,13 @@ const SECTIONS = [
     path: "/loyalty",
     feature: "loyalty",
   },
+  {
+    id: "reservations",
+    label: i18n.t("shell___Reservas"),
+    path: "/reservations",
+    permission: "reservations.manage",
+    feature: "reservations",
+  },
   { id: "theme", label: i18n.t("shell___Tema"), path: "/theme", feature: "theme" },
   {
     id: "languages",
@@ -80,6 +91,7 @@ const SECTIONS = [
     path: "/billing",
     permission: "billing.manage",
   },
+  { id: "messaging", label: i18n.t("shell___Mensajería"), path: "/messaging", internalOnly: true },
 ] as const satisfies readonly Section[];
 
 function getCurrentSection(pathname: string): Section | undefined {
@@ -87,14 +99,22 @@ function getCurrentSection(pathname: string): Section | undefined {
 }
 
 interface NavigationInput {
+  isInternalSupport: boolean;
   pathname: string;
   roleCode: Parameters<typeof can>[0];
   isLocked: (section: Section) => boolean;
 }
 
-function getNavigationItems({ pathname, roleCode, isLocked }: NavigationInput): NavListItem[] {
+function getNavigationItems({ isInternalSupport, pathname, roleCode, isLocked }: NavigationInput): NavListItem[] {
   return SECTIONS.filter((section) => section.id !== "analytics" || FEATURES.analytics)
-    .filter((section) => !("permission" in section) || can(roleCode, section.permission))
+    .filter((section) => section.id !== "reservations" || FEATURES.reservations)
+    .filter(
+      (section) =>
+        !("permission" in section) ||
+        can(roleCode, section.permission) ||
+        (section.permission === "users.manage" && isInternalSupport),
+    )
+    .filter((section) => !("internalOnly" in section) || isInternalSupport)
     .map((section) => ({
       current: section.path === "/" ? pathname === "/" : pathname.startsWith(section.path),
       // Locked sections stay visible so owners can see what Business adds.
@@ -110,6 +130,8 @@ export function AdminShell() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const location = useLocation();
+  const { session } = useRouteContext({ from: "/_auth" });
+  const isInternalSupport = isInternalSupportEmail(session?.user.email ?? "");
   const { data: tenant } = useSuspenseQuery(getTenantQueryOptions({ trpc }));
   const { data: memberships } = useSuspenseQuery(getListRestaurantsQueryOptions({ trpc }));
   const selectRestaurant = useSelectRestaurant();
@@ -121,7 +143,9 @@ export function AdminShell() {
   const setSelectedBranchId = useBranchStore((state) => state.setSelectedBranchId);
   const selectedBranch = resolveSelectedBranch(tenant.branches, selectedBranchId);
   const currentSection = getCurrentSection(location.pathname);
-  const sectionLabel = currentSection?.label ?? i18n.t("shell___Resumen");
+  const sectionLabel =
+    currentSection?.label ??
+    (location.pathname.startsWith("/notifications") ? i18n.t("shell___Notificaciones") : i18n.t("shell___Resumen"));
   const isLocked = (section: Section) =>
     section.feature !== undefined &&
     !isFeatureEnabled({ branches: tenant.branches, selectedBranchId, feature: section.feature });
@@ -148,8 +172,10 @@ export function AdminShell() {
               <li aria-current={"page"}>{sectionLabel}</li>
             </ol>
           </nav>
-          {memberships.length > 1 ? (
-            <div className="admin-topbar-actions">
+          <div className="admin-topbar-actions">
+            {selectedBranch ? <NotificationBell branchId={selectedBranch.id} /> : null}
+            {selectedBranch && !isInternalSupport ? <PushDevicePrompt selectedBranchId={selectedBranch.id} /> : null}
+            {memberships.length > 1 ? (
               <Select
                 ariaLabel={i18n.t("shell___Restaurante activo")}
                 disabled={selectRestaurant.isPending}
@@ -161,15 +187,20 @@ export function AdminShell() {
                 options={memberships.map((membership) => ({ id: membership.restaurantId, label: membership.name }))}
                 value={tenant.restaurant.id}
               />
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       }
       navigation={
         <AdminSidebar
           disabled={editorBusy}
           branches={tenant.branches}
-          items={getNavigationItems({ pathname: location.pathname, roleCode: tenant.roleCode, isLocked })}
+          items={getNavigationItems({
+            isInternalSupport,
+            pathname: location.pathname,
+            roleCode: tenant.roleCode,
+            isLocked,
+          })}
           onIntent={(href) => void router.preloadRoute({ to: href })}
           onBranchChange={(branchId) => {
             if (isEditorBusy()) return;
@@ -192,6 +223,7 @@ export function AdminShell() {
     >
       <div className="admin-main-slot">
         {selectedBranch ? <ImageActivityToasts branchId={selectedBranch.id} /> : null}
+        {can(tenant.roleCode, "billing.manage") ? <TrialBanner /> : null}
         {currentSection && isLocked(currentSection) ? <PlanLockedState /> : <Outlet />}
       </div>
     </AppShell>

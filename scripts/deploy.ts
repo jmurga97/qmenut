@@ -13,20 +13,29 @@ type Environment = "development" | "production";
 
 interface EnvironmentConfig {
   adminOrigin: string;
+  landingOrigin: string;
   apiBaseUrl: string;
   devFixedOtp: string;
+  // Turnstile widget for the landing sign-up (public site key; the secret lives in the API Worker).
+  turnstileSiteKey: string;
 }
 
 const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
   development: {
     adminOrigin: "https://admin.dev.qmenut.app",
+    // The production landing's sign-up previews templates on the dev tenants (fine.dev.qmenut.app…).
+    landingOrigin: "https://landing.dev.qmenut.app,https://qmenut.app,https://www.qmenut.app",
     apiBaseUrl: "https://api.dev.qmenut.app",
     devFixedOtp: "000000",
+    turnstileSiteKey: "1x00000000000000000000AA",
   },
   production: {
     adminOrigin: "https://admin.qmenut.app",
+    landingOrigin: "https://qmenut.app",
     apiBaseUrl: "https://api.qmenut.app",
     devFixedOtp: "",
+    // Site key of the qmenut.app Turnstile widget (public); the secret is the API's TURNSTILE_SECRET_KEY.
+    turnstileSiteKey: "0x4AAAAAAF7JFM7N4u3p7XwL",
   },
 };
 
@@ -100,25 +109,24 @@ try {
     await run(["bun", join(opsDirectory, "scripts/apply-db-migrations.ts"), environment, ...flags], rootDirectory);
   });
 
-  await step("Deploy tenant-config", async () => {
-    await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("tenant-config"));
-  });
-
   await step("Deploy api", async () => {
     await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("api"));
   });
 
-  // web: @cloudflare/vite-plugin resuelve el entorno en build time vía CLOUDFLARE_ENV y escribe
-  // la config de deploy bajo dist/server. El deploy NO lleva --env.
-  await step("Deploy web", async () => {
+  // La landing de producción previsualiza en los tenants de desarrollo.
+  const deployWeb = async (target: Environment) => {
+    const webConfig = ENVIRONMENT_CONFIGS[target];
     await run(["bun", "run", "build"], appDirectory("web"), {
-      CLOUDFLARE_ENV: environment,
-      VITE_ADMIN_ORIGIN: config.adminOrigin,
+      CLOUDFLARE_ENV: target,
+      VITE_ADMIN_ORIGIN: webConfig.adminOrigin,
+      VITE_LANDING_ORIGIN: webConfig.landingOrigin,
     });
     await run(["bunx", "wrangler", "deploy"], appDirectory("web"), {
-      CLOUDFLARE_ENV: environment,
+      CLOUDFLARE_ENV: target,
     });
-  });
+  };
+  if (environment === "production") await step("Deploy development web previews", () => deployWeb("development"));
+  await step("Deploy web", () => deployWeb(environment));
 
   await step("Deploy admin", async () => {
     await run(["bun", "run", "build"], appDirectory("admin"), {
@@ -128,10 +136,23 @@ try {
     await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("admin"));
   });
 
+  // Same-origin SPAs: their Workers proxy /trpc to the API through a service binding, so no API URL is baked in.
+  for (const app of ["lab", "referrals"]) {
+    await step(`Deploy ${app}`, async () => {
+      await run(["bun", "run", "build"], appDirectory(app));
+      await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory(app));
+    });
+  }
+
   if (environment === "production") {
     await step("Deploy landing", async () => {
-      await run(["bun", "run", "build"], appDirectory("landing"));
-      await run(["bunx", "wrangler", "deploy", "--env", "production"], appDirectory("landing"));
+      if (!config.turnstileSiteKey) throw new Error("Falta turnstileSiteKey de producción en scripts/deploy.ts");
+      await run(["bun", "run", "build"], appDirectory("landing"), {
+        CLOUDFLARE_ENV: "production",
+        PUBLIC_API_URL: config.apiBaseUrl,
+        PUBLIC_TURNSTILE_SITE_KEY: config.turnstileSiteKey,
+      });
+      await run(["bunx", "wrangler", "deploy"], appDirectory("landing"), { CLOUDFLARE_ENV: "production" });
     });
   }
 

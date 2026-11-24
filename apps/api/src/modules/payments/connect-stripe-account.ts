@@ -60,7 +60,6 @@ export async function connectStripeAccount({
     use_case: {
       type: "account_onboarding",
       account_onboarding: {
-        configurations: ["merchant"],
         refresh_url: `${env.ADMIN_APP_URL}/billing?connect=refresh`,
         return_url: `${env.ADMIN_APP_URL}/billing?connect=return`,
       },

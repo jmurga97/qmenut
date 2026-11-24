@@ -5,8 +5,7 @@
 // There is one deployed qmenut-web worker. Each tenant domain is attached to it as a Cloudflare
 // custom domain, and the request Host header resolves the tenant.
 //
-// `preview_id` is the stable local namespace key and must MATCH apps/tenant-config. Replace the
-// placeholder production `id` in both configs after provisioning TENANT_THEME in Cloudflare.
+// TENANT_THEME ids must MATCH apps/api/wrangler.jsonc, the only writer; this Worker only reads.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "qmenut-web",
@@ -30,12 +29,16 @@
   "vars": {
     "ALLOW_INDEXING": "false",
     // Local `vite dev` uses this top-level env; the 24h HTML edge cache persists to
-    // .wrangler-shared/state and would otherwise hide every UI edit until it expires.
+    // apps/api/.wrangler/state and would otherwise hide every UI edit until it expires.
     "DISABLE_EDGE_CACHE": "true",
     "SENTRY_DSN": "",
+    "SENTRY_ENVIRONMENT": "local",
   },
   "observability": {
     "enabled": true,
+  },
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA",
   },
   // Wrangler named environments do not inherit KV, service bindings, vars, or observability.
   // Keep name unchanged so custom domains and the API_WORKER binding keep their worker names.
@@ -59,9 +62,13 @@
         "ALLOW_INDEXING": "false",
         "DISABLE_EDGE_CACHE": "true",
         "SENTRY_DSN": "https://69120b8a5d45193dac3ca3acb95fce42@o4511851717394432.ingest.de.sentry.io/4511869342777424",
+        "SENTRY_ENVIRONMENT": "development",
       },
       "observability": {
         "enabled": true,
+      },
+      "version_metadata": {
+        "binding": "CF_VERSION_METADATA",
       },
     },
     "production": {
@@ -81,9 +88,13 @@
       "vars": {
         "ALLOW_INDEXING": "true",
         "SENTRY_DSN": "https://69120b8a5d45193dac3ca3acb95fce42@o4511851717394432.ingest.de.sentry.io/4511869342777424",
+        "SENTRY_ENVIRONMENT": "production",
       },
       "observability": {
         "enabled": true,
+      },
+      "version_metadata": {
+        "binding": "CF_VERSION_METADATA",
       },
     },
   },

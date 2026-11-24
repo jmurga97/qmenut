@@ -16,6 +16,21 @@ ejemplo `cliente.dev.qmenut.app`. Puede reutilizar la misma ficha sin editarla m
 `--host cliente.dev.qmenut.app`. Ejecute `bun run --cwd ../qmenut-ops tenant:environments`
 para consultar los recursos y Workers seleccionados por cada ambiente.
 
+## Ficha desde Lab
+
+En Lab, **Altas** crea un enlace válido durante 30 días para España o Venezuela y lo envía por correo o copia el
+texto para WhatsApp. El restaurante rellena en `/alta/<token>` lo mínimo para crear el tenant: nombre, dirección de
+la web, dirección y teléfono del local, acceso al panel, datos legales y, si lo tiene, un enlace a la carta. Puede
+corregirlo hasta que Lab marque la ficha como dada de alta.
+
+Lab elige el plan y descarga `tenant.json`. La exportación usa idioma `es`, la plantilla y colores por defecto y
+ningún horario: el propietario los cambia desde el panel. En Venezuela el correo de privacidad es el del propietario.
+
+Para publicar, coloca el `tenant.json` en un directorio de intake de `qmenut-ops` y prepara allí `draft.json` con la
+carta. `bun run onboard <directorio> --local --dry-run` necesita ambos archivos y al menos una categoría con un plato.
+
+Despliegue: email worker, migración D1, API, admin y Lab.
+
 ## 1. Datos del restaurante
 
 - [ ] Nombre comercial → `restaurant.name`

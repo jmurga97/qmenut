@@ -1,8 +1,9 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import babel from "@rolldown/plugin-babel";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 import type { Plugin } from "vite";
@@ -20,7 +21,7 @@ function ssrNodeConditions(): Plugin {
     name: "qmenut:ssr-node-conditions",
     resolveId(source) {
       if (source === "cloudflare:workers" && this.environment.name === "client") {
-        // Rollup resolves dynamic imports before eliminating import.meta.env.SSR branches.
+        // The bundler resolves dynamic imports before eliminating import.meta.env.SSR branches.
         return { id: source, external: true };
       }
     },
@@ -51,7 +52,8 @@ export default defineConfig({
   plugins: [
     cloudflare({
       viteEnvironment: { name: "ssr" },
-      persistState: { path: "../../.wrangler-shared/state" },
+      // Shares the API Worker's local state so both see the same TENANT_THEME namespace.
+      persistState: { path: "../api/.wrangler/state" },
     }),
     tanstackStart({
       srcDirectory: "src/app",
@@ -62,10 +64,12 @@ export default defineConfig({
     }),
     react({
       include: /\/apps\/web\/src\/.*\.[jt]sx?$/,
-      babel: {
-        plugins: process.env.QMENUT_REACT_COMPILER === "0" ? [] : [["babel-plugin-react-compiler", {}]],
-      },
     }),
+    process.env.QMENUT_REACT_COMPILER !== "0" &&
+      babel({
+        presets: [reactCompilerPreset()],
+        include: /\/apps\/web\/src\/.*\.[jt]sx?$/,
+      }),
     ssrNodeConditions(),
   ],
   resolve: {
@@ -85,27 +89,21 @@ export default defineConfig({
     },
   },
   build: {
+    // Preserve the Vite 7 browser baseline for guests on older phones.
+    target: ["chrome107", "edge107", "firefox104", "safari16"],
     sourcemap: true,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          const packagePath = id.slice(id.lastIndexOf("node_modules/") + "node_modules/".length);
-          const isPackage = (name: string) => packagePath === name || packagePath.startsWith(`${name}/`);
-
-          if (
-            isPackage("react") ||
-            isPackage("react-dom") ||
-            isPackage("scheduler") ||
-            isPackage("use-sync-external-store")
-          ) {
-            return "vendor-react";
-          }
-          if (id.includes("@tanstack") || id.includes("@trpc")) return "vendor-data";
-          if (id.includes("i18next")) return "vendor-i18n";
-          if (id.includes("culori") || id.includes("lit-html") || id.includes("@lit")) {
-            return "vendor-ui";
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor-react",
+              test: /node_modules\/(?:react|react-dom|scheduler|use-sync-external-store)\//,
+            },
+            { name: "vendor-data", test: /node_modules\/(?:@tanstack|@trpc)\// },
+            { name: "vendor-i18n", test: /node_modules\/[^/]*i18next[^/]*\// },
+            { name: "vendor-ui", test: /node_modules\/(?:culori|lit-html|@lit|@lit-labs)\// },
+          ],
         },
       },
     },

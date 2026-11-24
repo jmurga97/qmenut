@@ -8,6 +8,10 @@
       "types": "./src/client.ts",
       "import": "./src/client.ts"
     },
+    "./repositories/trials.repository": {
+      "types": "./src/repositories/trials.repository.ts",
+      "import": "./src/repositories/trials.repository.ts"
+    },
     "./repositories/admin-branches.repository": {
       "types": "./src/repositories/admin-branches.repository.ts",
       "import": "./src/repositories/admin-branches.repository.ts"
@@ -47,6 +51,18 @@
     "./repositories/loyalty-insights.repository": {
       "types": "./src/repositories/loyalty-insights.repository.ts",
       "import": "./src/repositories/loyalty-insights.repository.ts"
+    },
+    "./repositories/messaging-events.repository": {
+      "types": "./src/repositories/messaging-events.repository.ts",
+      "import": "./src/repositories/messaging-events.repository.ts"
+    },
+    "./repositories/reservations.repository": {
+      "types": "./src/repositories/reservations.repository.ts",
+      "import": "./src/repositories/reservations.repository.ts"
+    },
+    "./repositories/notifications.repository": {
+      "types": "./src/repositories/notifications.repository.ts",
+      "import": "./src/repositories/notifications.repository.ts"
     },
     "./repositories/restaurant-languages.repository": {
       "types": "./src/repositories/restaurant-languages.repository.ts",
@@ -107,6 +123,10 @@
     "./repositories/translations.repository": {
       "types": "./src/repositories/translations.repository.ts",
       "import": "./src/repositories/translations.repository.ts"
+    },
+    "./domain/local-time": {
+      "types": "./src/domain/local-time.ts",
+      "import": "./src/domain/local-time.ts"
     },
     "./domain/promotions": {
       "types": "./src/domain/promotions.ts",
@@ -211,6 +231,14 @@
     "./schema/images": {
       "types": "./src/schema/images.ts",
       "import": "./src/schema/images.ts"
+    },
+    "./domain/onboarding-intake": {
+      "types": "./src/domain/onboarding-intake.ts",
+      "import": "./src/domain/onboarding-intake.ts"
+    },
+    "./repositories/onboarding.repository": {
+      "types": "./src/repositories/onboarding.repository.ts",
+      "import": "./src/repositories/onboarding.repository.ts"
     }
   },
   "scripts": {
@@ -218,11 +246,12 @@
   },
   "dependencies": {
     "@qmenut/permissions": "workspace:*",
-    "drizzle-orm": "0.44.7"
+    "drizzle-orm": "0.45.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260502.0",
-    "@types/bun": "^1.3.6",
+    "@cloudflare/workers-types": "^5.20261031.1",
+    "@types/bun": "^1.4.4",
     "typescript": "7.0.2"
   }
 }

@@ -6,7 +6,6 @@
 export { getExchangeRatesSummaryQueryOptions } from "~/features/exchange-rates/api";
 export { getAnalyticsSnapshotQueryOptions } from "~/features/analytics/api";
 export {
-  getLoyaltySummaryQueryOptions,
   getLoyaltyVisitsQueryOptions,
   getPendingRedemptionsQueryOptions,
   getVenueCodeQueryOptions,
@@ -14,3 +13,5 @@ export {
 export { getDishAvailabilityMutationOptions } from "~/features/menu/api";
 export { getMenuCategoriesQueryOptions, getMenuDishesQueryOptions } from "~/shared/api";
 export { getPromotionsQueryOptions } from "~/features/promotions/api";
+
+export { getReservationDayQueryOptions } from "~/features/reservations/api";

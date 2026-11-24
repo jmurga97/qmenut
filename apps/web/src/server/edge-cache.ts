@@ -1,3 +1,4 @@
+import { SHOWCASE_PARAM, SHOWCASE_VALUE } from "@qmenut/ui/theme/showcase";
 import { QM_THEME_PREVIEW_SEARCH_PARAM, QM_THEME_PREVIEW_SEARCH_VALUE } from "@qmenut/ui/theme/tenant-theme-config";
 import { env } from "cloudflare:workers";
 
@@ -24,6 +25,7 @@ const CACHEABLE_ROUTES = new Set([
   "offline",
   "robots.txt",
   "sitemap.xml",
+  "llms.txt",
   "site.webmanifest",
   "icon.svg",
   "icon-maskable.svg",
@@ -51,6 +53,8 @@ function buildCacheKey({ host, pathname, version }: BuildCacheKeyInput): Request
   const keyUrl = new URL(`https://${host}${pathname}`);
 
   keyUrl.searchParams.set(LEGACY_CONTENT_VERSION_QUERY_PARAM, version ?? "none");
+  // Cached HTML links the hashed assets of the build that rendered it, and a deploy deletes those.
+  keyUrl.searchParams.set("build", env.CF_VERSION_METADATA?.id ?? "none");
 
   return new Request(keyUrl.href);
 }
@@ -234,7 +238,7 @@ interface ServeWithEdgeCacheInput {
  * the background. Callers always receive the short browser-cache contract.
  */
 export async function serveWithEdgeCache({ ctx, render, request }: ServeWithEdgeCacheInput): Promise<Response> {
-  if (isThemePreviewRequest(request)) {
+  if (isThemePreviewRequest(request) || new URL(request.url).searchParams.get(SHOWCASE_PARAM) === SHOWCASE_VALUE) {
     const response = await render();
 
     return withCacheStatus({

@@ -14,10 +14,25 @@
       "migrations_dir": "migrations",
     },
   ],
+  // Only writer of TENANT_THEME (apps/web reads it). The web Worker persists local state into
+  // this Worker's .wrangler/state, so both see the same preview_id namespace.
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_THEME",
+      "id": "0f5d31e6c4a94b0f8a2d7c1b3e9f6a01",
+      "preview_id": "0f5d31e6c4a94b0f8a2d7c1b3e9f6a01",
+    },
+  ],
   "services": [
     {
       "binding": "EMAIL_WORKER",
       "service": "ming-email-worker",
+      "remote": true,
+    },
+    {
+      "binding": "EMAIL_CAMPAIGNS",
+      "service": "ming-email-worker",
+      "entrypoint": "CampaignRpc",
       "remote": true,
     },
     {
@@ -31,10 +46,6 @@
       "service": "ming-exchange-rate-worker",
       "entrypoint": "ExchangeRateRpc",
       "remote": true,
-    },
-    {
-      "binding": "THEME_WORKER",
-      "service": "qmenut-tenant-config",
     },
   ],
   "ratelimits": [
@@ -62,12 +73,48 @@
         "period": 60,
       },
     },
+    {
+      "name": "REFERRAL_LIMITER",
+      "namespace_id": "1005",
+      "simple": {
+        "limit": 10,
+        "period": 60,
+      },
+    },
+    {
+      "name": "RESERVATION_LIMITER",
+      "namespace_id": "1004",
+      "simple": {
+        "limit": 10,
+        "period": 60,
+      },
+    },
+    {
+      "name": "SIGNUP_LIMITER",
+      "namespace_id": "1006",
+      "simple": {
+        "limit": 5,
+        "period": 60,
+      },
+    },
   ],
+  "queues": {
+    "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications-local" }],
+    "consumers": [
+      {
+        "queue": "qmenut-notifications-local",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "qmenut-notifications-local-dlq",
+      },
+    ],
+  },
   "observability": {
     "enabled": true,
   },
   "vars": {
-    "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:5174,http://tapas.localhost:5173,http://fine.localhost:5173,http://cafe.localhost:5173,http://her.localhost:5173,http://fast.localhost:5173,http://tapas.localhost:4011,http://fine.localhost:4011,http://cafe.localhost:4011,http://her.localhost:4011,http://fast.localhost:4011",
+    "ALLOWED_ORIGINS": "http://localhost:4321,http://localhost:5173,http://localhost:5174,http://tapas.localhost:5173,http://fine.localhost:5173,http://cafe.localhost:5173,http://her.localhost:5173,http://fast.localhost:5173,http://tapas.localhost:4011,http://fine.localhost:4011,http://cafe.localhost:4011,http://her.localhost:4011,http://fast.localhost:4011",
     "BETTER_AUTH_URL": "http://localhost:8787",
     "ADMIN_APP_URL": "http://localhost:5174",
     "DEEPL_API_URL": "https://api-free.deepl.com",
@@ -76,6 +123,15 @@
     "STRIPE_PRICE_BUSINESS": "price_1UTdrtEnGfbzQ006IAt889AX",
     "NODE_ENV": "production",
     "SENTRY_DSN": "",
+    // Local: simulated campaign sending and referral links printed to the API log.
+    "REFERRAL_DELIVERY": "simulate",
+    "REFERRALS_APP_URL": "http://localhost:5176",
+    "CAMPAIGN_PRODUCT_ID": "qmenut-dev",
+    // Matches LAB_DEV_STAFF_EMAIL, which only the local `dev` script sets.
+    "LAB_STAFF_EMAILS": "lab@qmenut.local",
+    // Self-serve demos: `<slug>` + suffix is the demo's host. Cloudflare's always-pass test secret locally.
+    "TRIAL_HOST_SUFFIX": ".localhost",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
   },
   // Wrangler named environments do not inherit vars, D1, services, rate limits, or
   // observability. Keep name unchanged so service bindings continue to resolve qmenut-api.
@@ -98,10 +154,22 @@
           "migrations_dir": "migrations",
         },
       ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_THEME",
+          "id": "d85019d6ce874b2abdedeb95a91736a3",
+        },
+      ],
       "services": [
         {
           "binding": "EMAIL_WORKER",
           "service": "ming-email-worker",
+          "remote": true,
+        },
+        {
+          "binding": "EMAIL_CAMPAIGNS",
+          "service": "ming-email-worker",
+          "entrypoint": "CampaignRpc",
           "remote": true,
         },
         {
@@ -115,10 +183,6 @@
           "service": "ming-exchange-rate-worker",
           "entrypoint": "ExchangeRateRpc",
           "remote": true,
-        },
-        {
-          "binding": "THEME_WORKER",
-          "service": "qmenut-tenant-config-dev",
         },
       ],
       "ratelimits": [
@@ -146,19 +210,76 @@
             "period": 60,
           },
         },
+        {
+          "name": "REFERRAL_LIMITER",
+          "namespace_id": "2005",
+          "simple": {
+            "limit": 10,
+            "period": 60,
+          },
+        },
+        {
+          "name": "RESERVATION_LIMITER",
+          "namespace_id": "2004",
+          "simple": {
+            "limit": 10,
+            "period": 60,
+          },
+        },
+        {
+          "name": "SIGNUP_LIMITER",
+          "namespace_id": "2006",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
       ],
+      "queues": {
+        "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications-dev" }],
+        "consumers": [
+          {
+            "queue": "qmenut-notifications-dev",
+            "max_batch_size": 10,
+            "max_batch_timeout": 1,
+            "max_retries": 5,
+            "dead_letter_queue": "qmenut-notifications-dev-dlq",
+          },
+          {
+            "queue": "ming-msg-events-qmenut-dev",
+            "max_batch_size": 10,
+            "max_retries": 3,
+            "dead_letter_queue": "ming-msg-events-qmenut-dev-dlq",
+          },
+          {
+            "queue": "ming-email-events-qmenut-dev",
+            "max_batch_size": 25,
+            "max_retries": 5,
+            "dead_letter_queue": "ming-email-events-qmenut-dev-dlq",
+          },
+        ],
+      },
       "observability": {
         "enabled": true,
       },
       "vars": {
-        "ALLOWED_ORIGINS": "https://admin.dev.qmenut.app",
+        "ALLOWED_ORIGINS": "https://admin.dev.qmenut.app,https://landing.dev.qmenut.app",
+        "TRIAL_HOST_SUFFIX": ".dev.qmenut.app",
         "BETTER_AUTH_URL": "https://api.dev.qmenut.app",
         "ADMIN_APP_URL": "https://admin.dev.qmenut.app",
         "DEEPL_API_URL": "https://api-free.deepl.com",
         "STRIPE_PRICE_BASIC": "price_1U120eEnGfbzQ006un87QMk4",
         "STRIPE_PRICE_BUSINESS": "price_1UTdrtEnGfbzQ006IAt889AX",
         "NODE_ENV": "development",
+        "MSG_PRODUCT_ID": "qmenut-dev",
         "DEV_FIXED_OTP": "true",
+        "REFERRAL_DELIVERY": "simulate",
+        "REFERRALS_APP_URL": "https://referidos.dev.qmenut.app",
+        "CAMPAIGN_PRODUCT_ID": "qmenut-dev",
+        // Cloudflare Access application for lab.dev.qmenut.app; empty keeps Lab closed.
+        "ACCESS_TEAM_DOMAIN": "",
+        "ACCESS_LAB_AUD": "",
+        "LAB_STAFF_EMAILS": "",
         "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",
       },
     },
@@ -183,10 +304,22 @@
           "migrations_dir": "migrations",
         },
       ],
+      "kv_namespaces": [
+        {
+          "binding": "TENANT_THEME",
+          "id": "48d5fae2045240cfae007bdd790c64f6",
+        },
+      ],
       "services": [
         {
           "binding": "EMAIL_WORKER",
           "service": "ming-email-worker",
+          "remote": true,
+        },
+        {
+          "binding": "EMAIL_CAMPAIGNS",
+          "service": "ming-email-worker",
+          "entrypoint": "CampaignRpc",
           "remote": true,
         },
         {
@@ -200,10 +333,6 @@
           "service": "ming-exchange-rate-worker",
           "entrypoint": "ExchangeRateRpc",
           "remote": true,
-        },
-        {
-          "binding": "THEME_WORKER",
-          "service": "qmenut-tenant-config",
         },
       ],
       "ratelimits": [
@@ -231,12 +360,61 @@
             "period": 60,
           },
         },
+        {
+          "name": "REFERRAL_LIMITER",
+          "namespace_id": "1005",
+          "simple": {
+            "limit": 10,
+            "period": 60,
+          },
+        },
+        {
+          "name": "RESERVATION_LIMITER",
+          "namespace_id": "1004",
+          "simple": {
+            "limit": 10,
+            "period": 60,
+          },
+        },
+        {
+          "name": "SIGNUP_LIMITER",
+          "namespace_id": "1006",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
       ],
+      "queues": {
+        "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications" }],
+        "consumers": [
+          {
+            "queue": "qmenut-notifications",
+            "max_batch_size": 10,
+            "max_batch_timeout": 1,
+            "max_retries": 5,
+            "dead_letter_queue": "qmenut-notifications-dlq",
+          },
+          {
+            "queue": "ming-msg-events-qmenut",
+            "max_batch_size": 10,
+            "max_retries": 3,
+            "dead_letter_queue": "ming-msg-events-qmenut-dlq",
+          },
+          {
+            "queue": "ming-email-events-qmenut",
+            "max_batch_size": 25,
+            "max_retries": 5,
+            "dead_letter_queue": "ming-email-events-qmenut-dlq",
+          },
+        ],
+      },
       "observability": {
         "enabled": true,
       },
       "vars": {
-        "ALLOWED_ORIGINS": "https://admin.qmenut.app",
+        "ALLOWED_ORIGINS": "https://admin.qmenut.app,https://qmenut.app,https://www.qmenut.app",
+        "TRIAL_HOST_SUFFIX": ".qmenut.app",
         "BETTER_AUTH_URL": "https://api.qmenut.app",
         "ADMIN_APP_URL": "https://admin.qmenut.app",
         "DEEPL_API_URL": "https://api-free.deepl.com",
@@ -246,6 +424,14 @@
         "NODE_ENV": "production",
         "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",
         "DEV_FIXED_OTP": "false",
+        "MSG_PRODUCT_ID": "qmenut",
+        "REFERRAL_DELIVERY": "live",
+        "REFERRALS_APP_URL": "https://referidos.qmenut.app",
+        "CAMPAIGN_PRODUCT_ID": "qmenut",
+        // Cloudflare Access application for lab.qmenut.app; empty keeps Lab closed.
+        "ACCESS_TEAM_DOMAIN": "murga-ing.cloudflareaccess.com",
+        "ACCESS_LAB_AUD": "059620ced34012f2af750af9617fde8d08f7f75f475f29aea90ecab14c1b6e0f",
+        "LAB_STAFF_EMAILS": "juanmurga97@gmail.com,murgapja@pm.me,mariagabrielaroncal@gmail.com",
       },
     },
   },

@@ -7,14 +7,22 @@ import { adminExchangeRatesRouter } from "../modules/admin-exchange-rates/admin-
 import { adminImagesRouter } from "../modules/admin-images/admin-images.router";
 import { adminLoyaltyRouter } from "../modules/admin-loyalty/admin-loyalty.router";
 import { adminMenuRouter } from "../modules/admin-menu/admin-menu.router";
+import { adminMessagingRouter } from "../modules/admin-messaging/admin-messaging.router";
 import { adminPromotionsRouter } from "../modules/admin-promotions/admin-promotions.router";
+import { adminReservationsRouter } from "../modules/admin-reservations/admin-reservations.router";
 import { adminTenantRouter } from "../modules/admin-tenant/admin-tenant.router";
 import { adminTranslationsRouter } from "../modules/admin-translations/admin-translations.router";
 import { adminUsersRouter } from "../modules/admin-users/admin-users.router";
 import { billingRouter } from "../modules/billing/billing.router";
+import { labRouter } from "../modules/lab/lab.router";
 import { loyaltyRouter } from "../modules/loyalty/loyalty.router";
+import { notificationsRouter } from "../modules/notifications/notifications.router";
 import { paymentsRouter } from "../modules/payments/payments.router";
 import { publicMenuRouter } from "../modules/public-menu/public-menu.router";
+import { referralsRouter } from "../modules/referrals/referrals.router";
+import { reservationsRouter } from "../modules/reservations/reservations.router";
+import { onboardingRouter } from "../modules/signup/onboarding.router";
+import { signupRouter } from "../modules/signup/signup.router";
 import { themeRouter } from "../modules/theme/theme.router";
 
 export const appRouter = router({
@@ -22,6 +30,13 @@ export const appRouter = router({
   health: healthRouter,
   menu: publicMenuRouter,
   loyalty: loyaltyRouter,
+  reservations: reservationsRouter,
+  // QMenut staff only (Cloudflare Access); restaurant memberships grant nothing here.
+  lab: labRouter,
+  referrals: referralsRouter,
+  // Self-serve demos from the landing.
+  signup: signupRouter,
+  onboarding: onboardingRouter,
   admin: router({
     analytics: adminAnalyticsRouter,
     tenant: adminTenantRouter,
@@ -34,9 +49,12 @@ export const appRouter = router({
     billing: billingRouter,
     payments: paymentsRouter,
     loyalty: adminLoyaltyRouter,
+    reservations: adminReservationsRouter,
+    notifications: notificationsRouter,
     languages: adminTranslationsRouter.languages,
     translations: adminTranslationsRouter.translations,
     users: adminUsersRouter,
+    messaging: adminMessagingRouter,
   }),
 });
 

@@ -51,7 +51,6 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
             >
               <QmDishRow
                 value={{
-                  comboLabel: dish.comboLabel,
                   desc: dish.desc,
                   name: dish.name,
                   oldPrice: dish.oldPrice,
@@ -65,6 +64,7 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
                   tag: dish.badge?.compactText,
                 }}
               />
+              {dish.note}
             </button>
           );
         })}

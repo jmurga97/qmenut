@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "dev": "wrangler dev --port 8787 --inspector-port 9230 --var NODE_ENV:development --var DEV_FIXED_OTP:true",
+    "dev": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler-shared/dev-registry wrangler dev --port 8787 --inspector-port 9230 --var NODE_ENV:development --var DEV_FIXED_OTP:true --var LAB_DEV_STAFF_EMAIL:lab@qmenut.local",
     "dev:e2e": "bash ../../e2e/scripts/start-api.sh",
     "build": "wrangler types && tsc --noEmit",
     "check": "tsc --noEmit && bun run db:check",
@@ -19,6 +19,7 @@
     "db:check": "drizzle-kit check --config drizzle.config.ts && bun scripts/check-db-migrations.ts",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed": "wrangler d1 execute DB --local --file",
+    "kv:seed:local": "wrangler kv key put tapas.localhost --path seed/tenant-theme/tapas.localhost.json --binding TENANT_THEME --preview --local && wrangler kv key put fine.localhost --path seed/tenant-theme/fine.localhost.json --binding TENANT_THEME --preview --local && wrangler kv key put cafe.localhost --path seed/tenant-theme/cafe.localhost.json --binding TENANT_THEME --preview --local && wrangler kv key put her.localhost --path seed/tenant-theme/her.localhost.json --binding TENANT_THEME --preview --local && wrangler kv key put fast.localhost --path seed/tenant-theme/fast.localhost.json --binding TENANT_THEME --preview --local",
     "db:cleanup:e2e": "wrangler d1 execute DB --local --file ../../e2e/seed/cleanup-e2e.sql"
   },
   "dependencies": {
@@ -26,19 +27,19 @@
     "@qmenut/db": "workspace:*",
     "@qmenut/permissions": "workspace:*",
     "@qmenut/ui": "workspace:*",
-    "@sentry/cloudflare": "^10.63.0",
-    "@trpc/server": "11.18.0",
-    "drizzle-orm": "0.44.7",
-    "stripe": "22.4.0",
-    "xss": "^1.0.15",
-    "zod": "^4.4.3"
+    "@sentry/cloudflare": "^11.10.0",
+    "@trpc/server": "11.22.1",
+    "drizzle-orm": "0.45.4",
+    "stripe": "23.1.0",
+    "xss": "^1.0.17",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260502.0",
-    "@types/bun": "^1.3.6",
-    "@types/node": "^26.0.1",
-    "drizzle-kit": "0.31.10",
+    "@cloudflare/workers-types": "^5.20261031.1",
+    "@types/bun": "^1.4.4",
+    "@types/node": "^26.6.6",
+    "drizzle-kit": "0.31.11",
     "typescript": "7.0.2",
-    "wrangler": "4.151.3"
+    "wrangler": "4.156.0"
   }
 }

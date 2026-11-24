@@ -9,6 +9,20 @@
       "autoPort": true
     },
     {
+      "name": "web-showcase",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=.dev.qmenut.app",
+        "PORT=5183",
+        "bun",
+        "run",
+        "--cwd",
+        "apps/web",
+        "dev"
+      ],
+      "port": 5183
+    },
+    {
       "name": "api",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "--cwd", "apps/api", "dev"],
@@ -21,10 +35,16 @@
       "port": 5174
     },
     {
-      "name": "tenant-config",
+      "name": "lab",
       "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "apps/tenant-config", "dev"],
-      "port": 8788
+      "runtimeArgs": ["run", "--cwd", "apps/lab", "dev"],
+      "port": 5175
+    },
+    {
+      "name": "referrals",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/referrals", "dev"],
+      "port": 5176
     },
     {
       "name": "landing",

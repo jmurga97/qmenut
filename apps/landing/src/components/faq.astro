@@ -1,0 +1,20 @@
+---
+import type { MarketId } from "../lib/markets";
+import { markets } from "../lib/markets";
+interface Props {
+  market: MarketId;
+}
+const { market } = Astro.props;
+---
+
+<section class="container section">
+  <h2>Preguntas frecuentes</h2>
+  <div class="faq">
+    {markets[market].faq.map(([question, answer]) => (
+      <details name="faq">
+        <summary>{question}</summary>
+        <p>{answer}</p>
+      </details>
+    ))}
+  </div>
+</section>

@@ -1,5 +1,7 @@
 import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
+const STAMP_POLL_INTERVAL_MS = 15_000;
+
 interface LoyaltyProgramQueryOptionsInput {
   host: string;
   trpc: TrpcOptionsProxy;
@@ -19,7 +21,18 @@ export function getLoyaltyProgramQueryOptions({ host, trpc, locale }: LoyaltyPro
 }
 
 export function getLoyaltyCardQueryOptions({ cardToken, host, trpc }: LoyaltyCardQueryOptionsInput) {
-  return trpc.loyalty.getCard.queryOptions({ host, cardToken });
+  // Poll only while stamps await staff and the tab is visible; otherwise refresh when the guest comes back.
+  return trpc.loyalty.getCard.queryOptions(
+    { host, cardToken },
+    {
+      refetchInterval: (query) => {
+        const hidden = typeof document !== "undefined" && document.visibilityState !== "visible";
+        return !hidden && (query.state.data?.pendingStamps ?? 0) > 0 ? STAMP_POLL_INTERVAL_MS : false;
+      },
+      refetchOnMount: "always",
+      refetchOnWindowFocus: "always",
+    },
+  );
 }
 
 export function getRedemptionStatusQueryOptions({
@@ -37,7 +50,9 @@ export function getLoyaltyMutationOptions(trpc: TrpcOptionsProxy) {
     acceptConsent: trpc.loyalty.acceptConsent.mutationOptions({ networkMode: "always" }),
     cancelRedemption: trpc.loyalty.cancelRedemption.mutationOptions({ networkMode: "always" }),
     createCard: trpc.loyalty.createCard.mutationOptions({ networkMode: "always" }),
-    earnStamp: trpc.loyalty.earnStamp.mutationOptions({ networkMode: "always" }),
+    cancelStampRequest: trpc.loyalty.cancelStampRequest.mutationOptions({ networkMode: "always" }),
+    dismissStampOutcome: trpc.loyalty.dismissStampOutcome.mutationOptions({ networkMode: "always" }),
+    requestStamps: trpc.loyalty.requestStamps.mutationOptions({ networkMode: "always" }),
     requestRedemption: trpc.loyalty.requestRedemption.mutationOptions({ networkMode: "always" }),
   };
 }

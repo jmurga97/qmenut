@@ -20,6 +20,7 @@ The **QMenut** platform provides the digital-menu technology and hosting service
 - **Technical connection data:** the IP address and basic browser data are processed temporarily to serve the page securely, prevent abuse, and log errors. They are not used to create profiles.
 - **Google reviews, when enabled:** public reviews are requested from Google when you approach that section. QMenut does not store their content. The IP address is used transiently to rate-limit abusive requests.
 - **Loyalty programme, when enabled:** if you choose to participate, your email will be processed to create and manage your card, points, and benefits. Your name and date of birth are not requested. Participation requires expressly accepting this policy at registration.
+- **Reservations, when enabled:** if you make a reservation, your name, phone number and email are processed together with the date, time and party size to manage it: to email you its confirmation and, before the time, a reminder with a link to confirm or cancel your attendance. You only receive messages about your own reservation, never advertising. Anyone who types the email used into this website, or opens the link in those emails, can see, confirm and cancel the reservation; every cancellation is notified to that email.
 
 ## 4. Cookie-free analytics
 
@@ -30,6 +31,7 @@ To understand which dishes and sections attract the most interest, **PostHog** i
 - Technical data, security, and anonymous analytics: the legal basis applicable to secure operation and service improvement.
 - Loading public Google reviews: the legal basis applicable to providing information about the establishment’s public reputation.
 - Loyalty programme: your express consent, which you may withdraw by requesting removal.
+- Reservations: managing the reservation you make, and your agreement, recorded by the checkbox in the last step, to receive emails about that reservation.
 
 ## 6. Recipients and providers
 
@@ -47,6 +49,8 @@ Reviews are fetched by the server and are not stored in the digital menu. If you
 
 The identifier used to rate-limit review requests is retained only for the technical rate-limit window. The email, programme relationship, and consent record are kept while you participate or until you request removal, without prejudice to legal retention obligations.
 
+A reservation's contact data (name, phone number and email) is anonymised 90 days after the reserved date; only the date, time and party size are kept, with nothing that identifies you.
+
 ## 8. Your rights
 
 You may exercise your rights over your data by writing to the controller and proving your identity:
@@ -57,10 +61,10 @@ You may also complain to the competent data protection authority in Venezuela.
 
 ## 9. Cookies and storage technologies
 
-This website does not use cookies or equivalent technologies for advertising or tracking. When you register for loyalty, your card token is stored in the browser’s `localStorage`, associated with the establishment’s domain, so the card remains available on that device. Your selected language may also be stored in `localStorage`; one-time language detection and some installation states use `sessionStorage`. Analytics is kept in memory only.
+This website does not use cookies or equivalent technologies for advertising or tracking. When you register for loyalty, your card token is stored in the browser’s `localStorage`, associated with the establishment’s domain, so the card remains available on that device. Your selected language may also be stored in `localStorage`; one-time language detection and some installation states use `sessionStorage`. Analytics is kept in memory only. If you make or look up a reservation, the email used is stored in the browser's `localStorage` to show your reservations on that device.
 
 ## 10. Changes to this policy
 
 This policy may be updated to reflect regulatory or service changes. The current version will always be published on this page.
 
-<p class="legal-updated">Last updated: 28 August 2026.</p>
+<p class="legal-updated">Last updated: 31 October 2026.</p>

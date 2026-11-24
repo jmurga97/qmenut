@@ -1,22 +1,63 @@
 ---
 import "../styles/fonts.css";
 import "@jmurga97/components/styles.css";
-import "../styles/layout.css";
 import "../styles/landing.css";
-
-import { LinkButton } from "../components/link-button";
-import { ADMIN_URL, START_PATH } from "../lib/content";
-
+import type { MarketId } from "../lib/markets";
+import { adminUrl, markets } from "../lib/markets";
 interface Props {
   title: string;
   description: string;
+  market?: MarketId;
+  page?: "" | "precios" | "empezar";
+  neutral?: boolean;
+  noindex?: boolean;
 }
-
-const { title, description } = Astro.props;
+const { title, description, market, page = "", neutral = false, noindex = false } = Astro.props;
+const path = market ? `/${market}/${page}` : "/";
+const url = (path: string) => new URL(path, "https://qmenut.app").href;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": url("/#organization"), name: "Qmenut", url: url("/") },
+    {
+      "@type": "WebSite",
+      "@id": url("/#website"),
+      name: "Qmenut",
+      url: url("/"),
+      publisher: { "@id": url("/#organization") },
+    },
+    ...(market && page === "precios"
+      ? [
+          {
+            "@type": "SoftwareApplication",
+            name: "Qmenut",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            description,
+            url: url(path),
+            offers: markets[market].plans.map((plan) => ({
+              "@type": "Offer",
+              name: plan.name,
+              price: plan.price,
+              priceCurrency: markets[market].currency,
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: plan.price,
+                priceCurrency: markets[market].currency,
+                unitText: "MONTH",
+                valueAddedTaxIncluded: false,
+              },
+              url: url(path),
+            })),
+          },
+        ]
+      : []),
+  ],
+};
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,6 +65,23 @@ const { title, description } = Astro.props;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={url(market || neutral ? path : Astro.url.pathname)} />
+    <meta property="og:image" content={url("/assets/og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {market && <meta property="og:locale" content={market === "es" ? "es_ES" : "es_VE"} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+    {(noindex || Astro.url.hostname === "landing.dev.qmenut.app") && <meta name="robots" content="noindex" />}
+    {(market || neutral) && <link rel="canonical" href={url(path)} />}
+    {!noindex && (market || neutral) && (
+      <>
+        <link rel="alternate" hreflang="es-ES" href={url(`/es/${page}`)} />
+        <link rel="alternate" hreflang="es-VE" href={url(`/ve/${page}`)} />
+        {page === "" && <link rel="alternate" hreflang="x-default" href={url("/")} />}
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/GeistPixel-Line.woff2" as="font" type="font/woff2" crossorigin />
@@ -34,96 +92,38 @@ const { title, description } = Astro.props;
       Saltar al contenido
     </a>
     <header class="site-nav">
-      <div class="site-nav__inner">
-        <a class="brand" href="/">
-          <span class="brand__mark" aria-hidden="true"></span>
-          <span>QMenut</span>
+      <div class="container">
+        <a class="brand" href={market ? `/${market}/` : "/"}>
+          Qmenut
         </a>
         <nav aria-label="Principal">
-          <ul class="site-nav__links">
-            <li>
-              <a href="/#funcionalidades">Funcionalidades</a>
-            </li>
-            <li>
-              <a href="/#demos">Demos</a>
-            </li>
-            <li>
-              <a href="/precios">Precios</a>
-            </li>
-            <li>
-              <a href={ADMIN_URL}>Entrar</a>
-            </li>
-          </ul>
+          {market && (
+            <>
+              <a href={`/${market}/#funcionalidades`}>Funcionalidades</a>
+              <a href={`/${market}/#demos`}>Demos</a>
+              <a href={`/${market}/precios`}>Precios</a>
+            </>
+          )}
+          <a href={adminUrl}>Entrar</a>
         </nav>
-        <LinkButton href={START_PATH} variant="secondary" size="sm">
-          Prueba 14 días
-        </LinkButton>
+        <nav aria-label="País" class="country-nav">
+          {(["es", "ve"] as const).map((id) => (
+            <a href={`/${id}/${page}`} aria-current={market === id ? "page" : undefined}>
+              {markets[id].country}
+            </a>
+          ))}
+        </nav>
       </div>
     </header>
-
     <main id="contenido">
       <slot />
     </main>
-
-    <footer class="site-footer">
-      <div class="site-footer__inner">
-        <div class="site-footer__brand">
-          <a class="brand" href="/">
-            <span class="brand__mark" aria-hidden="true"></span>
-            <span>QMenut</span>
-          </a>
-          <p>La presencia digital de tu restaurante, a la altura de lo que sirves.</p>
-        </div>
-        <nav class="site-footer__column" aria-labelledby="footer-producto">
-          <p class="ming-eyebrow" id="footer-producto">
-            Producto
-          </p>
-          <ul>
-            <li>
-              <a href="/#funcionalidades">Funcionalidades</a>
-            </li>
-            <li>
-              <a href="/#demos">Demos</a>
-            </li>
-            <li>
-              <a href="/#delivery">Delivery</a>
-            </li>
-            <li>
-              <a href="/precios">Precios</a>
-            </li>
-          </ul>
-        </nav>
-        <nav class="site-footer__column" aria-labelledby="footer-cuenta">
-          <p class="ming-eyebrow" id="footer-cuenta">
-            Cuenta
-          </p>
-          <ul>
-            <li>
-              <a href={START_PATH}>Empezar</a>
-            </li>
-            <li>
-              <a href={ADMIN_URL}>Entrar</a>
-            </li>
-          </ul>
-        </nav>
-        <nav class="site-footer__column" aria-labelledby="footer-legal">
-          <p class="ming-eyebrow" id="footer-legal">
-            Legal
-          </p>
-          <ul>
-            <li>
-              <a href="/aviso-legal">Aviso legal</a>
-            </li>
-            <li>
-              <a href="/privacidad">Privacidad</a>
-            </li>
-            <li>
-              <a href="/condiciones">Condiciones</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-      <p class="site-footer__legal">© {new Date().getFullYear()} QMenut</p>
+    <footer class="container site-footer">
+      <span>© {new Date().getFullYear()} Qmenut</span>
+      <nav aria-label="Pie de página">
+        {market && <a href={`/${market}/precios`}>Precios</a>}
+        <a href={adminUrl}>Entrar</a>
+      </nav>
     </footer>
   </body>
 </html>

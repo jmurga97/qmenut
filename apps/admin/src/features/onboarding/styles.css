@@ -1,0 +1,41 @@
+.onboarding-page {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--ming-space-6) var(--ming-space-4);
+}
+.onboarding-page h1 {
+  margin-block: 0 var(--ming-space-3);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.onboarding-form,
+.onboarding-form fieldset {
+  display: grid;
+  gap: var(--ming-space-4);
+}
+.onboarding-form {
+  gap: var(--ming-space-7);
+}
+.onboarding-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.onboarding-form legend {
+  margin-block-end: var(--ming-space-2);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+.onboarding-note {
+  color: var(--muted-foreground);
+}
+.onboarding-slug {
+  display: flex;
+  align-items: center;
+  gap: var(--ming-space-2);
+}
+.onboarding-slug > :first-child {
+  flex: 1;
+  min-width: 0;
+}

@@ -2,23 +2,16 @@ import { OverviewPanel } from "@jmurga97/components";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import * as api from "~/app/dashboard/api";
-import { useVisitsPeriod } from "~/app/dashboard/hooks/use-visits-period";
 import { i18n } from "~/lib/i18n";
 import { trpc } from "~/lib/trpc";
 import { formatNumber, formatPercent } from "~/shared/services/format";
-import { getVisitsRange, sumVisits } from "~/shared/services/visit-series";
 
-const TITLE = i18n.t("dashboard___Estado del servicio");
-const PERIOD_LABEL = {
-  "12m": i18n.t("dashboard___últimos 12 meses"),
-  "30d": i18n.t("dashboard___últimos 30 días"),
-} as const;
+const TITLE = i18n.t("dashboard___Fidelización");
 const LABELS = {
-  visits: i18n.t("dashboard___Visitas registradas"),
-  new: i18n.t("dashboard___Primeras visitas"),
-  returning: i18n.t("dashboard___Visitas recurrentes"),
-  cards: i18n.t("dashboard___Tarjetas activas"),
-  repeat: i18n.t("dashboard___Visita repetida"),
+  visits: i18n.t("dashboard___Visitas con sello"),
+  customers: i18n.t("dashboard___Clientes con sello"),
+  cards: i18n.t("dashboard___Tarjetas con uso (30 d)"),
+  repeat: i18n.t("dashboard___Tasa de repetición"),
 } as const;
 
 export function ServiceMetricsSkeleton() {
@@ -32,26 +25,38 @@ export function ServiceMetricsSkeleton() {
   );
 }
 
+/** One request, one period: every number comes from the 30-day snapshot. New vs returning lives in the chart. */
 export function ServiceMetrics() {
-  const { period, refreshing } = useVisitsPeriod();
-  const { data: summary } = useSuspenseQuery(api.getLoyaltySummaryQueryOptions({ trpc }));
-  const { data: visits } = useSuspenseQuery(api.getLoyaltyVisitsQueryOptions({ ...getVisitsRange(period), trpc }));
-  const totals = sumVisits(visits);
+  const { data: snapshot } = useSuspenseQuery(api.getAnalyticsSnapshotQueryOptions({ period: "30d", trpc }));
+  const loyalty = snapshot.current.loyalty;
   return (
     <OverviewPanel
-      className={refreshing ? "admin-refreshing" : undefined}
       title={TITLE}
       stats={[
         {
           id: "visits",
           label: LABELS.visits,
-          value: formatNumber(totals.newVisits + totals.returningVisits),
-          description: PERIOD_LABEL[period],
+          value: formatNumber(loyalty.stampVisits),
+          description: i18n.t("dashboard___Veces que un cliente sumó un sello en los últimos 30 días."),
         },
-        { id: "new", label: LABELS.new, value: formatNumber(totals.newVisits) },
-        { id: "returning", label: LABELS.returning, value: formatNumber(totals.returningVisits) },
-        { id: "cards", label: LABELS.cards, value: formatNumber(summary.activeCards) },
-        { id: "repeat", label: LABELS.repeat, value: formatPercent(summary.repeatVisitRate) },
+        {
+          id: "customers",
+          label: LABELS.customers,
+          value: formatNumber(loyalty.visits),
+          description: i18n.t("dashboard___Clientes distintos que sellaron en los últimos 30 días."),
+        },
+        {
+          id: "cards",
+          label: LABELS.cards,
+          value: formatNumber(loyalty.cardsActiveLast30Days),
+          description: i18n.t("dashboard___Clientes con al menos un sello en los últimos 30 días."),
+        },
+        {
+          id: "repeat",
+          label: LABELS.repeat,
+          value: loyalty.repeatVisitRate === null ? "—" : formatPercent(loyalty.repeatVisitRate),
+          description: i18n.t("dashboard___Porcentaje de clientes con dos o más visitas en el periodo."),
+        },
       ]}
     />
   );
