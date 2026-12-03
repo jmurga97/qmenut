@@ -13,10 +13,6 @@
       "types": "./src/theme/presets.ts",
       "import": "./src/theme/presets.ts"
     },
-    "./theme/derive": {
-      "types": "./src/theme/derive.ts",
-      "import": "./src/theme/derive.ts"
-    },
     "./theme/apply-theme": {
       "types": "./src/theme/apply-theme.ts",
       "import": "./src/theme/apply-theme.ts"
@@ -325,7 +321,8 @@
     "@lit/react": "^1.0.8",
     "culori": "^4.0.2",
     "leaflet": "1.9.4",
-    "lit": "^3.3.3"
+    "lit": "^3.3.3",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "^19.2.3"

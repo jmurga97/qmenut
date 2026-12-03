@@ -1,5 +1,6 @@
-import { isBodyFontId, isHeadingFontId, QM_FONT_IDS } from "@qmenut/ui/theme/font-catalog";
+import { qmTenantThemeEditableSchema } from "@qmenut/ui/theme/tenant-theme-config";
 import { z } from "zod";
+import { partial } from "zod/mini";
 
 import { requireFeature } from "../../lib/billing/entitlement";
 import { bumpPublicContentVersion, getTheme, putTheme } from "../../lib/theme/tenant-theme-store";
@@ -9,25 +10,8 @@ import { resolveBranchHost } from "../admin-tenant/resolve-branch-host";
 
 const branchIdSchema = z.object({ branchId: z.string().trim().min(1) });
 
-const hexColor = z
-  .string()
-  .trim()
-  .regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, { message: "Color hexadecimal no válido" });
-
-const fontId = z.enum(QM_FONT_IDS);
-
-const saveThemeSchema = z.object({
-  branchId: z.string().trim().min(1),
-  config: z.object({
-    template: z.enum(["fine", "her", "fast", "cafe", "tapas"]),
-    primary: hexColor,
-    secondary: hexColor,
-    tagline: z.string().trim().max(120).optional(),
-    showMenuPhotos: z.boolean().optional(),
-    showDishPhoto: z.boolean().optional(),
-    headingFont: fontId.refine(isHeadingFontId, { message: "La fuente no es válida para títulos" }).optional(),
-    bodyFont: fontId.refine(isBodyFontId, { message: "La fuente no es válida para el cuerpo" }).optional(),
-  }),
+const saveThemeSchema = branchIdSchema.extend({
+  config: partial(qmTenantThemeEditableSchema, { showMenuPhotos: true, showDishPhoto: true }),
 });
 
 export const themeRouter = router({

@@ -19,7 +19,7 @@ import type { MenuDishViewModel } from "~/shared/public-menu/menu-view-model";
 
 export function HighlightsPage() {
   const content = useHighlightsContent();
-  const { template, tenant, theme } = usePublicRouteLayout();
+  const { template, tenant } = usePublicRouteLayout();
   const showDishPhotos = tenant.showMenuPhotos;
   const { t } = useTranslation();
   const dishParam = useDishParam(content.recommended.dishes);
@@ -35,7 +35,7 @@ export function HighlightsPage() {
   const hasPromos = content.promos.promos.length > 0;
   const featuredSource = responsivePhotoSource({
     canonicalUrl: content.featured?.photoUrl,
-    ...getPhotoLayout({ template, theme }).featured,
+    ...getPhotoLayout({ template }).featured,
     variants: content.featured?.photoVariants,
   });
 

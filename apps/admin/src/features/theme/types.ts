@@ -1,7 +1,13 @@
 import { isBodyFontId, isHeadingFontId, QM_FONT_CATALOG, QM_FONT_IDS } from "@qmenut/ui/theme/font-catalog";
 import { TEMPLATES } from "@qmenut/ui/theme/presets";
-import { DEFAULT_TEMPLATE, DEFAULT_TENANT_COLORS } from "@qmenut/ui/theme/tenant-theme-config";
+import {
+  DEFAULT_TEMPLATE,
+  DEFAULT_TENANT_COLORS,
+  QM_HEX_COLOR_PATTERN,
+  qmTenantThemeEditableSchema,
+} from "@qmenut/ui/theme/tenant-theme-config";
 import { z } from "zod";
+import { extend } from "zod/mini";
 
 import { i18n } from "~/lib/i18n";
 
@@ -29,29 +35,16 @@ function buildFontOptions(isAllowed: (fontId: QmFontId) => boolean) {
 export const HEADING_FONT_OPTIONS = buildFontOptions(isHeadingFontId);
 export const BODY_FONT_OPTIONS = buildFontOptions(isBodyFontId);
 
-const headingFontSchema = z
-  .union([z.literal(THEME_TEMPLATE_FONT_ID), z.enum(QM_FONT_IDS)])
-  .refine(
-    (value) => value === THEME_TEMPLATE_FONT_ID || isHeadingFontId(value),
-    i18n.t("theme___La fuente no es válida para títulos"),
-  );
+const colorSchema = z.string().regex(QM_HEX_COLOR_PATTERN, i18n.t("theme___Color no válido"));
+const { headingFont, bodyFont } = qmTenantThemeEditableSchema.shape;
 
-const bodyFontSchema = z
-  .union([z.literal(THEME_TEMPLATE_FONT_ID), z.enum(QM_FONT_IDS)])
-  .refine(
-    (value) => value === THEME_TEMPLATE_FONT_ID || isBodyFontId(value),
-    i18n.t("theme___La fuente no es válida para el cuerpo"),
-  );
-
-export const themeFormSchema = z.object({
-  template: z.enum(["fine", "her", "fast", "cafe", "tapas"]),
-  primary: z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, i18n.t("theme___Color no válido")),
-  secondary: z.string().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, i18n.t("theme___Color no válido")),
+/** The shared editable schema, with the `"template"` font sentinel, `""` tagline and translated messages. */
+export const themeFormSchema = extend(qmTenantThemeEditableSchema, {
+  primary: colorSchema,
+  secondary: colorSchema,
   tagline: z.string().trim().max(120, i18n.t("theme___Máximo 120 caracteres")),
-  showMenuPhotos: z.boolean(),
-  showDishPhoto: z.boolean(),
-  headingFont: headingFontSchema,
-  bodyFont: bodyFontSchema,
+  headingFont: z.literal(THEME_TEMPLATE_FONT_ID).or(headingFont.def.innerType),
+  bodyFont: z.literal(THEME_TEMPLATE_FONT_ID).or(bodyFont.def.innerType),
 });
 
 /** Defaults derived from a template's preset so the photo flags match what the public menu shows. */

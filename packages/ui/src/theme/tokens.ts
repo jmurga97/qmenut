@@ -12,7 +12,7 @@
  * are chroma-clamped `oklch(...)` strings, and everything mixed from them (`--qm-bg`,
  * `--qm-ink`, `--qm-muted`, `--qm-hairline`, `--qm-tint`, `--qm-emph-ink`) is a
  * `color-mix(in oklab, ...)` string — the browser resolves the actual paint color, matching
- * `theme/derive.ts`.
+ * `theme/color-engine.ts`.
  *
  * The photography, badge, and navigation groups below are *expansions*: a single
  * `photoMode` / `badgeShape` / `navStyle` choice on a `QmTemplatePreset` (see
@@ -151,7 +151,6 @@ export interface QmThemeTokens {
   "--qm-card-shadow": string;
   "--qm-ph": string;
   "--qm-divider": string;
-  "--qm-divider2": string;
 
   // Color — see the file docstring: `oklch()`/`color-mix()` CSS expressions, not hex.
   "--qm-primary": string;
@@ -183,14 +182,8 @@ export interface QmThemeTokens {
   "--qm-featured-iw": string;
   "--qm-featured-ih": string;
   "--qm-featured-img-order": string;
-  "--qm-item-dir": "row" | "column";
   "--qm-item-align": "baseline" | "center";
-  "--qm-promo-img": "block" | "none";
   "--qm-hero-h"?: string;
-  "--qm-modal-order-photo": string;
-  "--qm-modal-order-desc": string;
-  "--qm-modal-order-extras": string;
-  "--qm-modal-order-allergens": string;
 
   // Badges — expanded from `badgeShape` (`outline | block | pill`).
   "--qm-badge-bg": string;
@@ -217,7 +210,6 @@ export interface QmThemeTokens {
   "--qm-nav-active-color": string;
   "--qm-nav-active-bd": string;
   "--qm-nav-active-radius": string;
-  "--qm-nav-active-pad": string;
   "--qm-nav-muted": string;
   "--qm-nav-icon-display": string;
   /** `signal` nav only: shows the red dot on the current item. */

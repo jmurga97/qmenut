@@ -14,7 +14,7 @@ This document defines the mandatory rules for contributing components to this Li
 
 This package exports a collection of Web Components built with **Lit 3**. Unlike some component libraries, it does not depend on an external CSS or icon package — styling and theming are fully self-contained:
 
-- **`src/theme/`** — the design-token engine (`tokens.ts`, `presets.ts`, `derive.ts`, `apply-theme.ts`). Template presets (`fine`, `her`, `fast`, `cafe`, `tapas`) and tenant colors drive CSS custom properties applied at runtime via `applyQmTheme()` — components must never hardcode colors/typography, only reference `var(--qm-*, fallback)`.
+- **`src/theme/`** — the design-token engine (`tokens.ts`, `presets.ts`, `color-engine.ts`, `apply-theme.ts`). Template presets (`fine`, `her`, `fast`, `cafe`, `tapas`) and tenant colors drive CSS custom properties applied at runtime via `applyQmTheme()` — components must never hardcode colors/typography, only reference `var(--qm-*, fallback)`.
 - **`src/internal/component-styles.ts`** (`createComponentStyles()`) + **`src/internal/base-styles.ts`** (`qmHostResetStyles`) — every component composes `static styles = [qmHostResetStyles, componentStyles]`, where `componentStyles` comes from the component's own co-located `styles.css` (imported with the `?inline` Vite suffix).
 - Icons are not a separate package — compose them via slots (see `qm-button`'s `icon-start`/`icon-end` slots) so any icon source the consumer already has works.
 

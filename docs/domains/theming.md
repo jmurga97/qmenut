@@ -6,10 +6,10 @@ A branch picks a **template** (`fine`, `her`, `fast`, `cafe`, `tapas`; default `
 flowchart LR
   ed["Admin theme editor<br/>primary · secondary · template"] -->|admin.theme.save| api
   api["theme.router.ts<br/>theme.write · resolveBranchHost"] --> put["putTheme<br/>resolveTenantThemeConfig"]
-  put --> kv[("TENANT_THEME[host]<br/>complete config")]
+  put --> kv[("TENANT_THEME[host]<br/>tenant choices only")]
   put --> v[bump content version]
   kv -->|getTenantContext| ssr[web SSR]
-  ssr --> vars["buildQmThemeVars<br/>qmColorEngine.derive"] --> shell["public-page-shell<br/>--qm-* on the page"]
+  ssr --> vars["buildQmThemeVars<br/>deriveQmTheme"] --> shell["public-page-shell<br/>--qm-* on the page"]
   shell --> lit[Lit components inherit via cascade + shadow DOM]
 ```
 
@@ -17,10 +17,10 @@ flowchart LR
 
 | File                     | Does                                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `color-engine.ts`        | `qmColorEngine.derive()` → `bg`, `card`, `ink`, `muted`, `hairline`, `tint`, `emph`, `price`, `accent` and on-colors.      |
+| `color-engine.ts`        | `deriveQmTheme()` → `bg`, `card`, `ink`, `muted`, `hairline`, `tint`, `emph`, `price`, `accent` and on-colors.             |
 | `presets.ts`             | The 5 templates: fonts, scale, radius/border geometry, `photoMode`, `badgeShape`, `navStyle`, `saturationCap`, tone mixes. |
 | `apply-theme.ts`         | `buildQmThemeVars(input)` (pure) builds every `--qm-*` token; `applyQmTheme` writes them.                                  |
-| `tenant-theme-config.ts` | KV shape `QmTenantThemeConfig` and `resolveTenantThemeConfig` (invalid → default; partial → overlaid on its template).     |
+| `tenant-theme-config.ts` | `qmTenantThemeEditableSchema` (API, admin form, preview messages) and `resolveTenantThemeConfig` (choices + `TEMPLATES`).  |
 | `font-catalog.ts`        | Allowed fonts and stacks.                                                                                                  |
 | `tokens.ts`              | Typed CSS-variable contract.                                                                                               |
 
@@ -34,7 +34,7 @@ Primitives:
 
 ## Rules
 
-- KV always stores the **complete** config, so readers never need the template catalog.
+- KV stores only the tenant's **choices** (template, colors, tagline, photo flags, fonts) plus `plan`. Preset fields always come from the current `TEMPLATES`, so tuning `presets.ts` reaches every tenant; `resolveTenantThemeConfig` ignores preset fields left in older full-snapshot entries.
 - `getCachedTenantContext` reuses the theme across client navigations, never across SSR requests.
 - A branch without `customDomain` has nowhere to store a theme (`PRECONDITION_FAILED`).
 - The engine mirrors `derive()` from a reference `qmenut-theme.js`; keep them in step if that file is still authoritative.

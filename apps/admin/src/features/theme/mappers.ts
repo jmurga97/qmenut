@@ -33,9 +33,7 @@ export function toThemeInput({ branchId, current, values }: ThemeMapperInput) {
   };
 }
 
-export function toThemeDraft({
-  values,
-}: Omit<ThemeMapperInput, "branchId">): QmTenantThemeEditableConfig & Pick<ThemeFormValues, "template"> {
+export function toThemeDraft({ values }: Omit<ThemeMapperInput, "branchId">): QmTenantThemeEditableConfig {
   const { bodyFont, headingFont, ...editableValues } = values;
 
   return {

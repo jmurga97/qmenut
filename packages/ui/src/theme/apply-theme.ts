@@ -1,24 +1,21 @@
-import { deriveQmTheme, mix } from "./derive";
+import { deriveQmTheme, mix } from "./color-engine";
 import { getFontStack } from "./font-catalog";
 import { TEMPLATES } from "./presets";
 
-import type { QmDerivedColors, QmThemeConfig } from "./derive";
+import type { QmDerivedColors, QmThemeConfig } from "./color-engine";
 import type { QmFontId } from "./font-catalog";
-import type { QmBadgeShape, QmNavStyle, QmPhotoMode, QmTemplateLayoutDefaults, QmTemplatePreset } from "./presets";
+import type { QmBadgeShape, QmNavStyle, QmPhotoMode, QmTemplateLayoutDefaults } from "./presets";
 
 /**
- * Tenant input: a template name + color overrides (`QmThemeConfig`), plus optional
- * per-tenant overrides of any template default (typography, geometry, photo/badge/nav
- * mode) and optional font-catalog picks. Anything omitted falls back to the template preset.
+ * Tenant input: a template name + brand colors (`QmThemeConfig`) plus the tenant's font-catalog
+ * picks and photo flags. Every other visual decision comes from the template preset.
  */
-export type QmThemeInput = QmThemeConfig &
-  Partial<Omit<QmTemplatePreset, "layout" | "tone" | "saturationCap" | "paper">> & {
-    headingFont?: QmFontId;
-    bodyFont?: QmFontId;
-    layout?: Partial<QmTemplateLayoutDefaults>;
-    showMenuPhotos?: boolean;
-    showDishPhoto?: boolean;
-  };
+export type QmThemeInput = QmThemeConfig & {
+  headingFont?: QmFontId;
+  bodyFont?: QmFontId;
+  showMenuPhotos?: boolean;
+  showDishPhoto?: boolean;
+};
 
 const PHOTO_GROUPS: Record<QmPhotoMode, Record<string, string>> = {
   none: {
@@ -26,14 +23,8 @@ const PHOTO_GROUPS: Record<QmPhotoMode, Record<string, string>> = {
     "--qm-dish-photo": "none",
     "--qm-featured-img": "none",
     "--qm-featured-dir": "row",
-    "--qm-item-dir": "row",
     "--qm-item-align": "baseline",
     "--qm-row-gap": "14px",
-    "--qm-promo-img": "none",
-    "--qm-modal-order-photo": "0",
-    "--qm-modal-order-desc": "0",
-    "--qm-modal-order-extras": "1",
-    "--qm-modal-order-allergens": "2",
   },
   thumb: {
     "--qm-photo": "block",
@@ -47,14 +38,8 @@ const PHOTO_GROUPS: Record<QmPhotoMode, Record<string, string>> = {
     // full-height band instead of a floating square, filling the dead whitespace.
     "--qm-featured-ih": "auto",
     "--qm-featured-img-order": "2",
-    "--qm-item-dir": "row",
     "--qm-item-align": "center",
     "--qm-row-gap": "11px",
-    "--qm-promo-img": "block",
-    "--qm-modal-order-photo": "0",
-    "--qm-modal-order-desc": "1",
-    "--qm-modal-order-extras": "2",
-    "--qm-modal-order-allergens": "3",
   },
   hero: {
     "--qm-photo": "block",
@@ -66,15 +51,9 @@ const PHOTO_GROUPS: Record<QmPhotoMode, Record<string, string>> = {
     "--qm-featured-iw": "100%",
     "--qm-featured-ih": "116px",
     "--qm-featured-img-order": "0",
-    "--qm-item-dir": "row",
     "--qm-item-align": "center",
     "--qm-row-gap": "11px",
     "--qm-hero-h": "148px",
-    "--qm-promo-img": "block",
-    "--qm-modal-order-photo": "0",
-    "--qm-modal-order-desc": "1",
-    "--qm-modal-order-extras": "2",
-    "--qm-modal-order-allergens": "3",
   },
   heroxl: {
     "--qm-photo": "block",
@@ -86,15 +65,9 @@ const PHOTO_GROUPS: Record<QmPhotoMode, Record<string, string>> = {
     "--qm-featured-iw": "100%",
     "--qm-featured-ih": "132px",
     "--qm-featured-img-order": "0",
-    "--qm-item-dir": "row",
     "--qm-item-align": "center",
     "--qm-row-gap": "12px",
     "--qm-hero-h": "166px",
-    "--qm-promo-img": "block",
-    "--qm-modal-order-photo": "0",
-    "--qm-modal-order-desc": "1",
-    "--qm-modal-order-extras": "2",
-    "--qm-modal-order-allergens": "3",
   },
 };
 
@@ -187,7 +160,6 @@ function buildNavTokens({ navStyle, colors, rule }: BuildNavTokensArgs): Record<
       "--qm-nav-active-color": colors.accentInk,
       "--qm-nav-active-bd": `2px solid ${colors.accent}`,
       "--qm-nav-active-radius": "0px",
-      "--qm-nav-active-pad": "6px 10px",
       "--qm-nav-muted": colors.muted,
     },
     floating: {
@@ -201,7 +173,6 @@ function buildNavTokens({ navStyle, colors, rule }: BuildNavTokensArgs): Record<
       "--qm-nav-active-color": colors.accentInk,
       "--qm-nav-active-bd": "none",
       "--qm-nav-active-radius": "15px",
-      "--qm-nav-active-pad": "8px 13px",
       "--qm-nav-muted": colors.muted,
     },
     solid: {
@@ -215,7 +186,6 @@ function buildNavTokens({ navStyle, colors, rule }: BuildNavTokensArgs): Record<
       "--qm-nav-active-color": colors.onPrimary,
       "--qm-nav-active-bd": `2px solid ${colors.onPrimary}`,
       "--qm-nav-active-radius": "0px",
-      "--qm-nav-active-pad": "6px 12px",
       "--qm-nav-muted": mix({ from: colors.onPrimary, percent: 72, to: colors.primary }),
     },
     // Ming: hairline bar, ink label and a red signal dot on the current item.
@@ -230,48 +200,11 @@ function buildNavTokens({ navStyle, colors, rule }: BuildNavTokensArgs): Record<
       "--qm-nav-active-color": colors.ink,
       "--qm-nav-active-bd": "2px solid transparent",
       "--qm-nav-active-radius": "0px",
-      "--qm-nav-active-pad": "6px 10px",
       "--qm-nav-muted": colors.muted,
       "--qm-nav-dot": "inline-block",
     },
   };
   return navByStyle[navStyle];
-}
-
-/** Template preset with any tenant-supplied field (typography/geometry/mode) overlaid. */
-function resolveTemplate(input: QmThemeInput): QmTemplatePreset {
-  const template = TEMPLATES[input.template];
-  return {
-    label: input.label ?? template.label,
-    layout: { ...template.layout, ...input.layout },
-    headingFontId: template.headingFontId,
-    bodyFontId: template.bodyFontId,
-    monoFontId: template.monoFontId,
-    // Catalog font pick wins, then any raw `heading`/`body` override, then the template preset.
-    heading: getFontStack(input.headingFont) ?? input.heading ?? template.heading,
-    body: getFontStack(input.bodyFont) ?? input.body ?? template.body,
-    headingWeight: input.headingWeight ?? template.headingWeight,
-    dishWeight: input.dishWeight ?? template.dishWeight,
-    numWeight: input.numWeight ?? template.numWeight,
-    priceWeight: input.priceWeight ?? template.priceWeight,
-    fontScale: input.fontScale ?? template.fontScale,
-    tracking: input.tracking ?? template.tracking,
-    eyebrowCase: input.eyebrowCase ?? template.eyebrowCase,
-    eyebrowSpacing: input.eyebrowSpacing ?? template.eyebrowSpacing,
-    dishCase: input.dishCase ?? template.dishCase,
-    radius: input.radius ?? template.radius,
-    borderWidth: input.borderWidth ?? template.borderWidth,
-    rule: input.rule ?? template.rule,
-    photoMode: input.photoMode ?? template.photoMode,
-    badgeShape: input.badgeShape ?? template.badgeShape,
-    navStyle: input.navStyle ?? template.navStyle,
-    numbers: input.numbers ?? template.numbers,
-    saturationCap: template.saturationCap,
-    paper: template.paper,
-    cardShadow: input.cardShadow ?? template.cardShadow,
-    rowPad: input.rowPad ?? template.rowPad,
-    tone: template.tone,
-  };
 }
 
 /**
@@ -304,7 +237,7 @@ function buildTextScaleTokens(fontScale: number): Record<string, string> {
  * DOM access — so it can also be used to preview or diff a theme before applying it.
  */
 export function buildQmThemeVars(input: QmThemeInput): Record<string, string> {
-  const resolved = resolveTemplate(input);
+  const resolved = TEMPLATES[input.template];
   const colors = deriveQmTheme(input);
   const mono = getFontStack(resolved.monoFontId);
   const hasDivider = resolved.photoMode === "none" || resolved.photoMode === "thumb";
@@ -338,8 +271,9 @@ export function buildQmThemeVars(input: QmThemeInput): Record<string, string> {
     "--qm-price": colors.price,
     "--qm-fill": mix({ from: colors.ink, percent: 12, to: "#FFFFFF" }),
 
-    "--qm-heading": resolved.heading,
-    "--qm-body": resolved.body,
+    // Catalog font picks win over the template preset.
+    "--qm-heading": getFontStack(input.headingFont) ?? resolved.heading,
+    "--qm-body": getFontStack(input.bodyFont) ?? resolved.body,
     "--qm-hw": String(resolved.headingWeight),
     "--qm-dish-weight": String(resolved.dishWeight),
     "--qm-num-weight": String(resolved.numWeight),
@@ -362,7 +296,6 @@ export function buildQmThemeVars(input: QmThemeInput): Record<string, string> {
     "--qm-card-shadow": resolved.cardShadow ?? "none",
     "--qm-ph": `repeating-linear-gradient(45deg,${mix({ from: colors.primary, percent: 9, to: colors.paper })} 0 9px,${mix({ from: colors.primary, percent: 4, to: colors.paper })} 9px 18px)`,
     "--qm-divider": hasDivider ? `1px solid ${colors.hairline}` : "none",
-    "--qm-divider2": `1px solid ${colors.hairline}`,
 
     ...photoGroup,
     // Semantic tenant choices win over the template's photo display defaults.

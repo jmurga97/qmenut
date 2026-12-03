@@ -9,16 +9,7 @@ export function PublicPageSkeleton() {
   const { theme } = useTenantContext();
   const useHeroHeader =
     TEMPLATES[theme.template].photoMode === "hero" || TEMPLATES[theme.template].photoMode === "heroxl";
-  const themeVars = useMemo(
-    () =>
-      buildQmThemeVars({
-        ...theme,
-        template: theme.template,
-        primary: theme.primary,
-        secondary: theme.secondary,
-      }),
-    [theme],
-  );
+  const themeVars = useMemo(() => buildQmThemeVars(theme), [theme]);
 
   return (
     <div className="home-shell" data-template={theme.template} style={themeVars}>

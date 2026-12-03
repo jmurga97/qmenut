@@ -3,7 +3,7 @@ import type { QmThemeTokens } from "./tokens";
 
 /**
  * The QMenut templates — everything a tenant does NOT choose. A tenant only supplies a
- * template name plus `primary`/`secondary` colors (see `theme/derive.ts`); every other
+ * template name plus `primary`/`secondary` colors (see `theme/color-engine.ts`); every other
  * visual decision (typography, geometry, photo layout, badge shape, nav chrome) comes from
  * here.
  *

@@ -97,7 +97,7 @@ function getLcpPhotoSource({
   return responsivePhotoSource({
     canonicalUrl: dish?.imageUrl ?? undefined,
     variants: dish?.variants,
-    ...getPhotoLayout({ template: theme.template, theme }).featured,
+    ...getPhotoLayout(theme).featured,
   });
 }
 

@@ -18,25 +18,18 @@ interface PublicPageShellProps {
 }
 
 export function PublicPageShell({ children, template, tenant, theme }: PublicPageShellProps) {
-  const themeVars = useMemo(() => {
-    // KV preset overrides only apply while the tenant's own template is active; switching
-    // templates (dev switcher) falls back to that template's stock preset.
-    const overrides = template === theme.template ? theme : {};
-
-    return buildQmThemeVars({
-      ...overrides,
-      template,
-      primary: tenant.primary,
-      secondary: tenant.secondary,
-    });
-  }, [template, tenant.primary, tenant.secondary, theme]);
+  // The dev template switcher shows the switched template's stock fonts and photo flags.
+  const activeTheme = useMemo(() => (template === theme.template ? theme : { template }), [template, theme]);
+  const themeVars = useMemo(
+    () => buildQmThemeVars({ ...activeTheme, primary: tenant.primary, secondary: tenant.secondary }),
+    [activeTheme, tenant.primary, tenant.secondary],
+  );
 
   const fontIds = useMemo(() => {
-    const activeTheme = template === theme.template ? theme : { template };
     const { heading, body, mono } = resolveTenantFontIds(activeTheme);
 
     return [...new Set([heading, body, mono ?? body])] as QmFontId[];
-  }, [template, theme]);
+  }, [activeTheme]);
 
   useEffect(() => {
     for (const fontId of fontIds) {

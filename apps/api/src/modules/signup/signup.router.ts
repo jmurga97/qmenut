@@ -1,6 +1,7 @@
 import { normalizeTenantHost } from "@qmenut/db/domain/tenant";
 import { createTrialTenant, hasAnyMembership, isHostTaken } from "@qmenut/db/repositories/trials.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
+import { qmEditableTemplateSchema } from "@qmenut/ui/theme/tenant-theme-config";
 import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -72,7 +73,7 @@ const createTrialInput = z.object({
     slug: slugSchema,
   }),
   theme: z.object({
-    template: z.enum(["fine", "her", "fast", "cafe", "tapas"]),
+    template: qmEditableTemplateSchema,
     primary: hexColor,
     secondary: hexColor,
   }),

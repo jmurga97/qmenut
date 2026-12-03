@@ -31,7 +31,7 @@ sequenceDiagram
 
 | Key                  | Value                                                           | Written by                 |
 | -------------------- | --------------------------------------------------------------- | -------------------------- |
-| `{host}`             | Full `QmTenantThemeConfig` ([Theming](theming.md))              | `putTheme`                 |
+| `{host}`             | Tenant theme choices ([Theming](theming.md))                    | `putTheme`                 |
 | `menuVersion:{host}` | `Date.now()`; public content version (all content, legacy name) | `bumpPublicContentVersion` |
 
 - Only `apps/api/src/lib/theme/tenant-theme-store.ts` touches it (lint-enforced). Web reads it with a read-only type.
