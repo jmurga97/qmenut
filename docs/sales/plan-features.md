@@ -77,7 +77,9 @@ Status: Basic and Business decided, 23 October 2026, and enforced in the app (se
 
 ### Ordering (Delivery add-on)
 
-Nothing below exists yet. Pickup ships first as the €60 add-on; delivery folds it in.
+Nothing below exists yet. Pickup ships first. Ordering sits outside the plan ladder: it is
+agreed with each restaurant, and Qmenut staff switch it on per branch from Lab, whatever
+the branch's plan. The add-on prices above are a proposal until ordering is sold.
 
 | Feature                                                        | Key                 | Pickup add-on | Delivery |
 | -------------------------------------------------------------- | ------------------- | ------------- | -------- |

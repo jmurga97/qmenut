@@ -290,3 +290,85 @@ _Avoid_: Broadcast, newsletter, message
 A phone, tablet or computer on which a member has turned on push notifications; it follows
 one or more of the restaurant's branches and receives pushes only for those.
 _Avoid_: Subscription, endpoint, browser
+
+## Ordering
+
+**Pickup order**:
+A guest's order for dishes from one branch's public menu, collected by the guest at that
+branch. It reaches the restaurant as soon as the guest sends it, paid online or to be paid
+at pickup.
+_Avoid_: Takeaway, delivery, cart
+
+**Payment option**:
+A way a branch lets guests pay for a pickup order: online, through the restaurant's own
+payment account, or at pickup, at the counter by whatever means the restaurant accepts.
+The restaurant chooses which options each branch offers; Qmenut never holds the money.
+_Avoid_: Payment method when speaking of the branch setting, checkout type
+
+**Unpaid order**:
+A pickup order the guest will pay at pickup. Staff mark it paid when the guest collects it.
+_Avoid_: Pending payment, cash order
+
+**Pickup time**:
+When the guest will collect a pickup order: as soon as possible, or a time later the same
+day within the branch's opening hours. As soon as possible means now plus the prep time.
+_Avoid_: Slot, delivery time
+
+**Prep time**:
+The minutes a branch needs to have a typical pickup order ready, set by the restaurant.
+It sets the earliest pickup time.
+_Avoid_: Wait time, ETA
+
+**Paused ordering**:
+A branch temporarily taking no new pickup orders, switched by staff, for example during a
+rush, or switched automatically after two orders in a row expire. Orders already sent are
+unaffected; only staff turn ordering back on.
+_Avoid_: Closed, offline
+
+**Order link**:
+The link in a pickup order's emails that opens the order's live status. Knowing it is
+enough to view the order; the guest needs no account or code.
+_Avoid_: Tracking link, magic link
+
+**Order contact**:
+The name, phone and email a guest gives with a pickup order. Staff use the phone to reach
+the guest; emails go to the address. Giving them does not join the restaurant's loyalty
+program.
+_Avoid_: Customer account, guest profile
+
+**Order acceptance**:
+Staff accepting or rejecting a pickup order. On acceptance they may move the pickup time
+later. Online payment is only charged once the order is accepted.
+_Avoid_: Confirmation, approval
+
+**Expired order**:
+A pickup order no one accepted or rejected within 10 minutes. It ends without being
+prepared or charged, and the guest is told by email.
+_Avoid_: Missed order, auto-cancelled order
+
+**Orderable dish**:
+A dish a guest can add to a pickup order: its category is open for pickup and the dish is
+available at the chosen pickup time. The restaurant closes whole categories to pickup,
+such as wines or the set menu; their dishes still show on the menu.
+_Avoid_: Takeaway item, pickup product
+
+**Order line**:
+One dish in a pickup order, with its chosen options, extras, quantity and price, copied
+when the guest sends the order so later menu edits never change it.
+_Avoid_: Cart item, order item
+
+**Ordering access**:
+Whether a branch can take pickup orders. Qmenut staff switch it on per branch after
+agreeing terms with the restaurant; it does not depend on the branch's plan.
+_Avoid_: Pickup plan, ordering add-on
+
+**Cancelled order**:
+A pickup order called off before it was collected: by the guest until staff accept it, or
+by staff at any time. A cancelled order paid online is refunded in full; partial refunds
+are made in the restaurant's own payment account.
+_Avoid_: Rejected order, refunded order
+
+**Not-collected order**:
+An accepted pickup order the guest never collected, marked so by staff. It records the
+outcome only.
+_Avoid_: No-show, abandoned order

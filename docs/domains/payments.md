@@ -10,7 +10,7 @@ monthly fee. The two never mix. The monthly fee stays on qmenut's own Stripe acc
 ## Status
 
 Onboarding only. An owner can connect a Stripe account from the Billing page, and the
-admin shows its status. Nothing charges diners yet; delivery is the first consumer.
+admin shows its status. Nothing charges diners yet; pickup ordering is the first consumer ([plans](../plans/pickup/0-order-model.md)).
 
 ## Model
 
