@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { Button } from "@jmurga97/components";
+import { Fragment, Suspense } from "react";
 import { FormProvider } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";
@@ -15,9 +16,10 @@ import { useCan } from "~/shared/hooks/use-can";
 import { useEditorGuard } from "~/shared/hooks/use-editor-guard";
 import { useSelectedBranch } from "~/shared/hooks/use-selected-branch";
 
+import { PresetGallery, ThemeChoice } from "../components/theme-choices";
 import { ThemePreview } from "../components/theme-preview";
 import { useThemeController } from "../hooks/use-theme-controller";
-import { BODY_FONT_OPTIONS, HEADING_FONT_OPTIONS, THEME_OPTIONS } from "../types";
+import { BODY_FONT_OPTIONS, HEADING_FONT_OPTIONS, KNOB_GROUPS, VARIANT_CHOICES } from "../types";
 
 import type { ThemeFormValues } from "../types";
 
@@ -61,34 +63,12 @@ function ThemeForm({ branchId, host }: { branchId: string; host: string }) {
               {i18n.t("theme___Elige el estilo, los colores de marca y el mensaje de bienvenida.")}
             </p>
             <div className="admin-form-grid">
-              <FormSelect<ThemeFormValues>
-                label={i18n.t("theme___Plantilla")}
-                name={"template"}
-                options={THEME_OPTIONS}
-              />
+              <PresetGallery disabled={!canWrite} />
               <fieldset className={"admin-form-grid admin-form-grid--two"}>
                 <FormColorInput<ThemeFormValues> label={i18n.t("theme___Color primario")} name={"primary"} />
                 <FormColorInput<ThemeFormValues> label={i18n.t("theme___Color secundario")} name={"secondary"} />
               </fieldset>
               <FormTextInput<ThemeFormValues> label={i18n.t("theme___Eslogan")} maxLength={120} name={"tagline"} />
-            </div>
-          </section>
-          <section className="admin-editor-section">
-            <h2 className={"ming-section__title"}>{i18n.t("theme___Tipografía")}</h2>
-            <p className={"ming-section__description"}>
-              {i18n.t("theme___Combina una familia para los títulos con otra para el contenido de la carta.")}
-            </p>
-            <div className={"admin-form-grid admin-form-grid--two"}>
-              <FormSelect<ThemeFormValues>
-                label={i18n.t("theme___Tipografía de títulos")}
-                name={"headingFont"}
-                options={HEADING_FONT_OPTIONS}
-              />
-              <FormSelect<ThemeFormValues>
-                label={i18n.t("theme___Tipografía de cuerpo")}
-                name={"bodyFont"}
-                options={BODY_FONT_OPTIONS}
-              />
             </div>
           </section>
           <section className="admin-editor-section">
@@ -107,6 +87,45 @@ function ThemeForm({ branchId, host }: { branchId: string; host: string }) {
               />
             </div>
           </section>
+          <details className="admin-editor-section admin-theme-customize">
+            <summary>
+              <h2 className={"ming-section__title"}>{i18n.t("theme___Personalizar")}</h2>
+              <p className={"ming-section__description"}>
+                {i18n.t(
+                  "theme___Ajusta la plantilla: tipografía, estructura y detalles. Lo que no toques sigue la plantilla.",
+                )}
+              </p>
+            </summary>
+            <div className={"admin-form-grid admin-form-grid--two"}>
+              <FormSelect<ThemeFormValues>
+                label={i18n.t("theme___Tipografía de títulos")}
+                name={"headingFont"}
+                options={HEADING_FONT_OPTIONS}
+              />
+              <FormSelect<ThemeFormValues>
+                label={i18n.t("theme___Tipografía de cuerpo")}
+                name={"bodyFont"}
+                options={BODY_FONT_OPTIONS}
+              />
+            </div>
+            <h3>{i18n.t("theme___Estructura")}</h3>
+            {VARIANT_CHOICES.map((choice) => (
+              <ThemeChoice disabled={!canWrite} key={choice.name} {...choice} />
+            ))}
+            {KNOB_GROUPS.map((group) => (
+              <Fragment key={group.title}>
+                <h3>{group.title}</h3>
+                {group.choices.map((choice) => (
+                  <ThemeChoice disabled={!canWrite} key={choice.name} {...choice} />
+                ))}
+              </Fragment>
+            ))}
+            <div>
+              <Button disabled={!canWrite} onClick={controller.resetOverrides} type="button" variant="secondary">
+                {i18n.t("theme___Restablecer plantilla")}
+              </Button>
+            </div>
+          </details>
         </FormShell>
         <ThemePreview draft={controller.preview} host={host} />
       </div>

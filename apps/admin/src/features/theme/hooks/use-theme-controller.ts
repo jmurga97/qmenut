@@ -22,29 +22,22 @@ export function useThemeController(branchId: string) {
     defaultValues: toThemeFormValues(current),
   });
   const save = useMutation(getSaveThemeMutationOptions({ branchId, queryClient, trpc }));
-  const watchedValues = useWatch({
-    control: form.control,
-  });
-  const { bodyFont, headingFont, primary, secondary, showDishPhoto, showMenuPhotos, tagline, template } = watchedValues;
-  // Keyed on the parsed values' primitives so the draft keeps referential identity across
-  // unrelated re-renders and ThemePreview only postMessages when the draft really changes.
+  const watchedValues = useWatch({ control: form.control });
+  // Keyed on the serialized values so the draft keeps referential identity across unrelated
+  // re-renders and ThemePreview only postMessages when the draft really changes.
+  const watchedKey = JSON.stringify(watchedValues);
   const preview = useMemo(() => {
-    const parsed = themeFormSchema.safeParse({
-      bodyFont,
-      headingFont,
-      primary,
-      secondary,
-      showDishPhoto,
-      showMenuPhotos,
-      tagline,
-      template,
-    });
+    const parsed = themeFormSchema.safeParse(JSON.parse(watchedKey));
     return parsed.success ? toThemeDraft({ current, values: parsed.data }) : null;
-  }, [bodyFont, current, headingFont, primary, secondary, showDishPhoto, showMenuPhotos, tagline, template]);
+  }, [current, watchedKey]);
   return {
     form,
     pending: save.isPending,
     preview,
+    resetOverrides: () => {
+      form.setValue("knobs", {}, { shouldDirty: true });
+      form.setValue("variants", {}, { shouldDirty: true });
+    },
     submit: form.handleSubmit((values) =>
       save.mutate(toThemeInput({ branchId, current, values }), {
         onSuccess: () => {

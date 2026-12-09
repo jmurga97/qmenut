@@ -31,8 +31,194 @@
   margin: 0;
 }
 
-.admin-theme-preview__header p {
+/* Preset gallery: radio cards. The sample inside is the tenant's menu, so it paints with --qm-* tokens. */
+.admin-theme-presets,
+.admin-theme-choice {
+  min-width: 0;
   margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-theme-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--ming-space-3);
+}
+
+.admin-theme-presets legend,
+.admin-theme-choice legend {
+  margin-block-end: var(--ming-space-2);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--admin-text-caption);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-theme-presets label {
+  display: grid;
+  gap: var(--ming-space-2);
+  padding: var(--ming-space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.admin-theme-presets label:has(:checked) {
+  border-color: var(--foreground);
+  outline: 1px solid var(--foreground);
+}
+
+.admin-theme-presets label:has(:focus-visible),
+.admin-theme-choice label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.admin-theme-presets input,
+.admin-theme-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.admin-theme-presets__label {
+  font-size: var(--admin-text-body-sm);
+  font-weight: 600;
+}
+
+.admin-theme-sample {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--ming-radius-control);
+  background: var(--qm-bg);
+  color: var(--qm-ink);
+  font-family: var(--qm-body);
+  font-size: 10px;
+}
+
+.admin-theme-sample__head {
+  font-family: var(--qm-heading);
+  font-size: 22px;
+  font-weight: var(--qm-hw);
+  line-height: 1;
+}
+
+.admin-theme-sample__head[data-hero] {
+  margin: -10px -10px 0;
+  padding: 18px 10px 6px;
+  border-radius: var(--ming-radius-control) var(--ming-radius-control) 0 0;
+  background: var(--qm-primary);
+  color: var(--qm-on-primary);
+}
+
+.admin-theme-sample__section {
+  padding: var(--qm-section-pad);
+  border-block-end: var(--qm-section-border);
+  border-inline-start: var(--qm-section-rail);
+  border-radius: var(--qm-section-radius);
+  background: var(--qm-section-bg);
+  color: var(--qm-section-ink);
+  font-family: var(--qm-heading);
+  font-size: 11px;
+  text-transform: var(--qm-eyebrow-tt);
+  letter-spacing: var(--qm-eyebrow-ls);
+}
+
+.admin-theme-sample__row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 18px;
+  padding: 4px 6px;
+  border: var(--qm-row-border);
+  border-radius: var(--qm-row-radius);
+  background: var(--qm-row-bg);
+  box-shadow: var(--qm-row-shadow);
+}
+
+.admin-theme-sample__row span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--qm-muted);
+  opacity: 0.5;
+}
+
+.admin-theme-sample__row b {
+  color: var(--qm-price);
+  font-weight: var(--qm-price-weight);
+}
+
+/* Customize: segmented radio groups (Select would hide the 2–6 options the owner compares). */
+.admin-theme-customize > summary {
+  display: grid;
+  gap: var(--ming-space-1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-theme-customize > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-theme-customize > summary h2::after {
+  margin-inline-start: var(--ming-space-2);
+  color: var(--muted-foreground);
+  content: "+";
+}
+
+.admin-theme-customize[open] > summary h2::after {
+  content: "−";
+}
+
+.admin-theme-customize[open] {
+  display: grid;
+  gap: var(--ming-space-4);
+}
+
+.admin-theme-customize h3 {
+  margin: var(--ming-space-2) 0 0;
+  font-size: var(--admin-text-body);
+  font-weight: 600;
+}
+
+.admin-theme-choice__options {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: var(--ming-radius-control);
+  overflow: hidden;
+}
+
+.admin-theme-choice label {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0 var(--ming-space-3);
+  place-items: center;
+  border-inline-end: 1px solid var(--border);
+  background: var(--card);
+  font-size: var(--admin-text-body-sm);
+  cursor: pointer;
+}
+
+.admin-theme-choice label:last-child {
+  border-inline-end: 0;
+}
+
+.admin-theme-choice label:has(:checked) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.admin-theme-choice:disabled label,
+.admin-theme-presets:disabled label {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .admin-theme-section__heading h2 {

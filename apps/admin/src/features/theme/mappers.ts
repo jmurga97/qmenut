@@ -13,6 +13,8 @@ export function toThemeFormValues(theme: ThemeConfig): ThemeFormValues {
     tagline: theme?.tagline ?? "",
     headingFont: theme?.headingFont ?? THEME_TEMPLATE_FONT_ID,
     bodyFont: theme?.bodyFont ?? THEME_TEMPLATE_FONT_ID,
+    knobs: theme?.knobs ?? {},
+    variants: theme?.variants ?? {},
   });
   if (parsed.success) return parsed.data;
   // Fall back to the tenant's own template so the photo flags match its preset (a photo-less
