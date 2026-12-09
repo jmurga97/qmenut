@@ -13,6 +13,8 @@ function writableTheme(theme: Record<string, unknown>) {
     showDishPhoto: theme.showDishPhoto,
     headingFont: theme.headingFont,
     bodyFont: theme.bodyFont,
+    knobs: theme.knobs,
+    variants: theme.variants,
   };
 }
 
@@ -33,6 +35,7 @@ test("publishes a normalized theme through the API and the public worker", async
   await expect(page.getByText("En directo", { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(previewShell).toHaveAttribute("data-template", "tapas");
 
+  await page.getByText("Personalizar", { exact: true }).click();
   await headingFont.click();
   await expect(page.getByRole("option", { name: "Playfair Display", exact: true })).toBeVisible();
   await expect(page.getByRole("option", { name: "DM Sans", exact: true })).toHaveCount(0);
@@ -53,7 +56,7 @@ test("publishes a normalized theme through the API and the public worker", async
     .toBe("'DM Sans',sans-serif");
 
   // The explicit choice survives a template whose preset hides photos.
-  await selectMingOption(page, "Plantilla", "Alta cocina");
+  await page.getByText("Alta cocina", { exact: true }).click();
   await expect(showMenuPhotos).toBeChecked();
   await expect(previewShell).toHaveAttribute("data-template", "fine");
   await expect(preview.locator("qm-dish-row").first().locator('[part="photo"]')).toBeVisible();
@@ -76,7 +79,7 @@ test("publishes a normalized theme through the API and the public worker", async
 
   // The explicit hidden state also survives a template whose preset shows photos.
   await showMenuPhotos.click();
-  await selectMingOption(page, "Plantilla", "Comida rápida");
+  await page.getByText("Comida rápida", { exact: true }).click();
   await expect(showMenuPhotos).not.toBeChecked();
   await expect(showDishPhoto).not.toBeChecked();
   await expect(previewShell).toHaveAttribute("data-template", "fast");
@@ -86,6 +89,11 @@ test("publishes a normalized theme through the API and the public worker", async
   await expect(taglineInput).toHaveValue("Tema E2E publicado");
   await expect(headingFont).toHaveText("Playfair Display");
   await expect(bodyFont).toHaveText("DM Sans");
+
+  // A zone variant overrides the preset's structure in the live preview.
+  await expect(preview.locator("qm-featured").first()).toHaveAttribute("layout", "stack");
+  await page.getByText("Foto al lado", { exact: true }).click();
+  await expect(preview.locator("qm-featured").first()).toHaveAttribute("layout", "side");
 
   expect(await getTenantTheme("tapas.localhost")).toEqual(original);
   expect(await getContentVersion("tapas.localhost")).toBe(versionBeforeDraft);
@@ -105,14 +113,15 @@ test("publishes a normalized theme through the API and the public worker", async
       headingFont: "playfair-display",
       bodyFont: "dm-sans",
     });
-    expect(stored.layout).toBeTruthy();
-    expect(stored.heading).toBeTruthy();
-    expect(stored.body).toBeTruthy();
+    // Only the overrides that differ from the preset are stored.
+    expect(stored.variants).toEqual({ featured: "side" });
+    expect(stored.knobs).toBeUndefined();
     await expect.poll(() => getContentVersion("tapas.localhost")).not.toBe(versionBeforeDraft);
 
     await page.goto(`http://tapas.localhost:4011/?theme=${Date.now()}`);
     const shell = page.locator(".home-shell");
     await expect(shell).toHaveAttribute("data-template", "fast");
+    await expect(page.locator("qm-featured").first()).toHaveAttribute("layout", "side");
     await expect
       .poll(() => shell.evaluate((element) => getComputedStyle(element).getPropertyValue("--qm-heading").trim()))
       .toBe("'Playfair Display',serif");
