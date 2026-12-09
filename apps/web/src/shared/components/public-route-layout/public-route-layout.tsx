@@ -1,4 +1,4 @@
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
+import { resolveQmDesign } from "@qmenut/ui/theme/tenant-theme-config";
 import { useRouterState } from "@tanstack/react-router";
 import { useMemo, useRef } from "react";
 
@@ -30,8 +30,10 @@ export function PublicRouteLayout({
   const { template } = useTemplateSelection(tenant);
   const routeId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId });
   const isMenuRoute = routeId === "/{-$locale}/";
-  const useHeroHeader =
-    isMenuRoute && (TEMPLATES[template].photoMode === "hero" || TEMPLATES[template].photoMode === "heroxl");
+  // The dev template switcher shows the switched preset with its stock fonts, knobs and photo flags.
+  const activeTheme = useMemo(() => (template === theme.template ? theme : { template }), [template, theme]);
+  const design = useMemo(() => resolveQmDesign(activeTheme), [activeTheme]);
+  const useHeroHeader = isMenuRoute && design.variants.header === "hero";
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const currency = usePublicCurrency({
     sourceCurrency: tenant?.sourceCurrency ?? "USD",
@@ -39,8 +41,8 @@ export function PublicRouteLayout({
     vesPricesEnabled: tenant?.vesPricesEnabled ?? false,
   });
   const layoutContextValue = useMemo(
-    () => (tenant ? { ...currency, scrollContainerRef, template, tenant, theme } : null),
-    [currency, template, tenant, theme],
+    () => (tenant ? { ...currency, design, scrollContainerRef, template, tenant, theme } : null),
+    [currency, design, template, tenant, theme],
   );
 
   if (!tenant || !layoutContextValue) {
@@ -48,14 +50,10 @@ export function PublicRouteLayout({
   }
 
   const layout = (
-    <PublicPageShell tenant={tenant} template={template} theme={theme}>
-      {useHeroHeader ? (
-        <PublicRouteHeader scrollContainerRef={scrollContainerRef} template={template} tenant={tenant} />
-      ) : null}
+    <PublicPageShell design={design} tenant={tenant} template={template} theme={activeTheme}>
+      {useHeroHeader ? <PublicRouteHeader scrollContainerRef={scrollContainerRef} tenant={tenant} /> : null}
       <div className="home-scroll" ref={scrollContainerRef}>
-        {useHeroHeader ? null : (
-          <PublicRouteHeader scrollContainerRef={scrollContainerRef} template={template} tenant={tenant} />
-        )}
+        {useHeroHeader ? null : <PublicRouteHeader scrollContainerRef={scrollContainerRef} tenant={tenant} />}
         <PublicRouteContentTransition />
         <footer className="public-footer">
           <a href="https://qmenut.app">Powered by qmenut.app</a>

@@ -19,7 +19,7 @@ import type { MenuDishViewModel } from "~/shared/public-menu/menu-view-model";
 
 export function HighlightsPage() {
   const content = useHighlightsContent();
-  const { template, tenant } = usePublicRouteLayout();
+  const { design, template, tenant } = usePublicRouteLayout();
   const showDishPhotos = tenant.showMenuPhotos;
   const { t } = useTranslation();
   const dishParam = useDishParam(content.recommended.dishes);
@@ -35,7 +35,7 @@ export function HighlightsPage() {
   const hasPromos = content.promos.promos.length > 0;
   const featuredSource = responsivePhotoSource({
     canonicalUrl: content.featured?.photoUrl,
-    ...getPhotoLayout({ template }).featured,
+    ...getPhotoLayout(design).featured,
     variants: content.featured?.photoVariants,
   });
 
@@ -56,6 +56,7 @@ export function HighlightsPage() {
       {content.featured ? (
         <div className="highlights-featured-frame">
           <QmFeatured
+            layout={design.variants.featured}
             value={{
               desc: content.featured.desc,
               name: content.featured.name,
@@ -67,7 +68,7 @@ export function HighlightsPage() {
               photoSizes: featuredSource?.sizes,
               price: content.featured.price,
               prices: content.featured.prices,
-              secondaryTag: t(`menu.featuredBadges.${template}`),
+              secondaryTag: t(`menu.featuredBadges.${template}`, { defaultValue: t("menu.featuredBadges.qmenut") }),
               tag: content.featured.badge?.compactText,
             }}
           />

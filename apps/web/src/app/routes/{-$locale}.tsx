@@ -1,4 +1,4 @@
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
+import { isQmTemplateName } from "@qmenut/ui/theme/presets";
 import { SHOWCASE_VALUE } from "@qmenut/ui/theme/showcase";
 import { QM_THEME_PREVIEW_SEARCH_VALUE } from "@qmenut/ui/theme/tenant-theme-config";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
@@ -54,10 +54,6 @@ interface LocaleSearch {
 /** Unknown or deactivated tenant: a real 404 so search engines drop it. */
 function assertTenantFound(data: PublicMenuData | null): asserts data is PublicMenuData {
   if (!data) notFound({ data: TENANT_NOT_FOUND, throw: true });
-}
-
-function isQmTemplateName(value: unknown): value is QmTemplateName {
-  return typeof value === "string" && Object.hasOwn(TEMPLATES, value);
 }
 
 export const Route = createFileRoute("/{-$locale}")({

@@ -1,5 +1,4 @@
 import { QmFeatured } from "@qmenut/ui/components/qm-featured/react";
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 
 import { track } from "~/lib/analytics/posthog";
@@ -27,12 +26,13 @@ export function MenuFeatured({
   onSelectDish,
   showDishPhotos,
 }: MenuFeaturedProps) {
-  const layout = usePublicRouteLayout();
-  const photoMode = TEMPLATES[layout.template].photoMode;
-  const hasHeroHeader = photoMode === "hero" || photoMode === "heroxl";
+  const { design } = usePublicRouteLayout();
+  const hasHeroHeader = design.variants.header === "hero";
+  // Only a stacked featured photo under a text header can be the page's LCP.
+  const isLcpCandidate = !hasHeroHeader && design.variants.featured === "stack";
   const source = responsivePhotoSource({
     canonicalUrl: featured?.photoUrl,
-    ...getPhotoLayout(layout).featured,
+    ...getPhotoLayout(design).featured,
     variants: featured?.photoVariants,
   });
   const navigate = useNavigate();
@@ -61,6 +61,7 @@ export function MenuFeatured({
           onClick={(event) => onSelectDish({ dish: featured, source: "featured", trigger: event.currentTarget })}
         >
           <QmFeatured
+            layout={design.variants.featured}
             value={{
               desc: featured.desc,
               name: featured.name,
@@ -68,7 +69,7 @@ export function MenuFeatured({
               photo: showDishPhotos,
               photoUrl: source?.src,
               photoFallbackUrl: featured.photoUrl,
-              photoFetchPriority: hasHeroHeader || layout.template === "her" ? "auto" : "high",
+              photoFetchPriority: isLcpCandidate ? "high" : "auto",
               photoLoading: hasHeroHeader ? "lazy" : "eager",
               photoSrcSet: source?.srcSet,
               photoSizes: source?.sizes,
@@ -89,7 +90,7 @@ export function MenuFeatured({
           onTouchStart={preloadHighlights}
           onClick={handlePromoSelect}
         >
-          <QmFeatured value={featuredPromo} />
+          <QmFeatured layout={design.variants.featured} value={featuredPromo} />
         </button>
       ) : null}
     </>

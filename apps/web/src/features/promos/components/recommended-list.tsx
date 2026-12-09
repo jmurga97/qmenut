@@ -19,8 +19,9 @@ interface RecommendedListProps {
 export function RecommendedList({ content, onSelectDish, showDishPhotos }: RecommendedListProps) {
   const emptyLabel = content.dishes.length === 0 ? content.emptyLabel : undefined;
 
-  const layout = usePublicRouteLayout();
-  const photoLayout = getPhotoLayout(layout).thumbnail;
+  const { design } = usePublicRouteLayout();
+  // Recommended dishes stay a list in every variant, so they use thumbnail sizing.
+  const photoLayout = getPhotoLayout({ ...design, variants: { ...design.variants, dishes: "lines" } }).thumbnail;
 
   return (
     <QmRecommendedList value={{ emptyLabel }}>

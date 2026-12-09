@@ -5,20 +5,18 @@ import { usePublicRouteLayout } from "~/shared/components/public-route-layout/pu
 import { StandardRouteHeader } from "~/shared/components/public-route-layout/standard-route-header";
 import { useLocale } from "~/shared/hooks/use-locale";
 
-import type { QmTemplateName } from "@qmenut/ui/theme/presets";
 import type { RefObject } from "react";
 import type { PublicTenant } from "~/shared/types/public-tenant";
 
 interface PublicRouteHeaderProps {
   scrollContainerRef: RefObject<HTMLDivElement | null>;
-  template: QmTemplateName;
   tenant: PublicTenant;
 }
 
-export function PublicRouteHeader({ scrollContainerRef, template, tenant }: PublicRouteHeaderProps) {
+export function PublicRouteHeader({ scrollContainerRef, tenant }: PublicRouteHeaderProps) {
   const routeId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId });
   const locale = useLocale();
-  const { currencyLabel, currencyOptions, displayCurrency, handleCurrencyChange } = usePublicRouteLayout();
+  const { currencyLabel, currencyOptions, design, displayCurrency, handleCurrencyChange } = usePublicRouteLayout();
 
   if (routeId === "/{-$locale}/") {
     return (
@@ -26,7 +24,7 @@ export function PublicRouteHeader({ scrollContainerRef, template, tenant }: Publ
         key={routeId}
         locale={locale}
         scrollContainerRef={scrollContainerRef}
-        template={template}
+        hero={design.variants.header === "hero"}
         tenant={tenant}
         currencyLabel={currencyLabel}
         currencyOptions={currencyOptions}

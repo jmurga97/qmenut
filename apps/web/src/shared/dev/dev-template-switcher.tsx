@@ -1,10 +1,13 @@
+import { PRESETS } from "@qmenut/ui/theme/presets";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import "~/shared/styles/dev.css";
+
 import type { QmTemplateName } from "@qmenut/ui/theme/presets";
 
-const TEMPLATE_ORDER: QmTemplateName[] = ["fine", "her", "fast", "cafe", "tapas", "qmenut"];
+/** Cmd/Ctrl+1…9 cycles every preset, `qmenut` included. */
+const TEMPLATE_ORDER = Object.keys(PRESETS) as QmTemplateName[];
 
 export function DevTemplateSwitcher() {
   const devTemplate = useRouteContext({ from: "/{-$locale}", select: (context) => context.devTemplate });
