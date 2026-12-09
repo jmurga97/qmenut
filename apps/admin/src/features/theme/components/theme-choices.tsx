@@ -5,7 +5,7 @@ import { useController, useFormContext, useWatch } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";
 
-import { THEME_OPTIONS } from "../types";
+import { NO_OVERRIDES, THEME_OPTIONS } from "../types";
 
 import type { ThemeFormValues } from "../types";
 import type { CSSProperties } from "react";
@@ -62,8 +62,8 @@ export function PresetGallery({ disabled }: { disabled?: boolean }) {
             onChange={() => {
               field.onChange(option.id);
               // A new preset starts clean: overrides tuned for the previous one rarely fit.
-              setValue("knobs", {}, { shouldDirty: true });
-              setValue("variants", {}, { shouldDirty: true });
+              setValue("knobs", NO_OVERRIDES.knobs, { shouldDirty: true });
+              setValue("variants", NO_OVERRIDES.variants, { shouldDirty: true });
             }}
             type="radio"
             value={option.id}

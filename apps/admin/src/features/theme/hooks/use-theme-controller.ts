@@ -10,7 +10,7 @@ import { getThemeQueryOptions } from "~/shared/api";
 
 import { getSaveThemeMutationOptions } from "../api";
 import { toThemeDraft, toThemeFormValues, toThemeInput } from "../mappers";
-import { themeFormSchema } from "../types";
+import { NO_OVERRIDES, themeFormSchema, withAllOverrideKeys } from "../types";
 
 import type { ThemeFormValues } from "../types";
 
@@ -35,13 +35,13 @@ export function useThemeController(branchId: string) {
     pending: save.isPending,
     preview,
     resetOverrides: () => {
-      form.setValue("knobs", {}, { shouldDirty: true });
-      form.setValue("variants", {}, { shouldDirty: true });
+      form.setValue("knobs", NO_OVERRIDES.knobs, { shouldDirty: true });
+      form.setValue("variants", NO_OVERRIDES.variants, { shouldDirty: true });
     },
     submit: form.handleSubmit((values) =>
       save.mutate(toThemeInput({ branchId, current, values }), {
         onSuccess: () => {
-          form.reset(values);
+          form.reset(withAllOverrideKeys(values));
           toast.success(i18n.t("theme___Tema guardado."));
         },
       }),

@@ -1,4 +1,5 @@
 import { isBodyFontId, isHeadingFontId, QM_FONT_CATALOG, QM_FONT_IDS } from "@qmenut/ui/theme/font-catalog";
+import { QM_KNOB_VALUES, QM_VARIANT_VALUES } from "@qmenut/ui/theme/presets";
 import {
   DEFAULT_TEMPLATE,
   DEFAULT_TENANT_COLORS,
@@ -237,8 +238,24 @@ export function defaultThemeFormValues(template: ThemeFormValues["template"] = D
     showDishPhoto: presetShowsPhotos(template),
     headingFont: THEME_TEMPLATE_FONT_ID,
     bodyFont: THEME_TEMPLATE_FONT_ID,
-    knobs: {},
-    variants: {},
+    ...NO_OVERRIDES,
+  };
+}
+
+const blank = (values: object) => Object.fromEntries(Object.keys(values).map((key) => [key, undefined]));
+
+/** Every knob/variant key present but unset. `ThemeChoice` registers one field per key, so form
+ *  values and defaults must carry the same keys or react-hook-form never clears `isDirty`. */
+export const NO_OVERRIDES = {
+  knobs: blank(QM_KNOB_VALUES) as ThemeFormValues["knobs"],
+  variants: blank(QM_VARIANT_VALUES) as ThemeFormValues["variants"],
+};
+
+export function withAllOverrideKeys(values: ThemeFormValues): ThemeFormValues {
+  return {
+    ...values,
+    knobs: { ...NO_OVERRIDES.knobs, ...values.knobs },
+    variants: { ...NO_OVERRIDES.variants, ...values.variants },
   };
 }
 export type ThemeFormValues = z.infer<typeof themeFormSchema>;
