@@ -22,7 +22,7 @@ describe("tenant colors", () => {
     const parsed = resolveTenantThemeConfig({
       template: "cafe",
       knobs: { density: "regular", corners: "square", bogus: "x" },
-      variants: { dishes: "grid", nav: "nope" },
+      variants: { dishes: "grid", nav: "signal" },
     });
 
     expect(parsed.knobs).toEqual({ corners: "square" });

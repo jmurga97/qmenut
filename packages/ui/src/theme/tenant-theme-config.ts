@@ -163,6 +163,9 @@ export function buildDefaultTenantThemeConfig(template: QmTemplateName = DEFAULT
   };
 }
 
+/** `signal` nav is the fixed QMenut look: never kept as a tenant override. */
+const TENANT_VARIANT_VALUES = { ...QM_VARIANT_VALUES, nav: QM_VARIANT_VALUES.nav.filter((nav) => nav !== "signal") };
+
 /** Keeps valid overrides that differ from the preset, so tuning a preset still reaches the tenant. */
 function pickOverrides<T extends Record<string, string>>({
   raw,
@@ -214,7 +217,7 @@ export function resolveTenantThemeConfig(
     headingFont: isHeadingFontId(candidate.headingFont) ? candidate.headingFont : undefined,
     bodyFont: isBodyFontId(candidate.bodyFont) ? candidate.bodyFont : undefined,
     knobs: pickOverrides({ raw: candidate.knobs, allowed: QM_KNOB_VALUES, preset: preset.knobs }),
-    variants: pickOverrides({ raw: candidate.variants, allowed: QM_VARIANT_VALUES, preset: preset.variants }),
+    variants: pickOverrides({ raw: candidate.variants, allowed: TENANT_VARIANT_VALUES, preset: preset.variants }),
     plan: candidate.plan === "basic" ? "basic" : undefined,
   };
 }
