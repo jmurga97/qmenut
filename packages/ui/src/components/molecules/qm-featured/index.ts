@@ -15,10 +15,9 @@ export const QM_FEATURED_TAG_NAME = "qm-featured";
 const componentStyles = createComponentStyles(componentStylesText);
 
 /**
- * Featured-dish card: optional hero/thumb photo, tags, name, description, and price. Photo
- * layout (direction, size, order) is fully theme-driven via `--qm-featured-*` tokens, so a
- * template can render it as a hero (image on top/full-width) or thumb (image beside text)
- * without any prop changes here. The tag composes `qm-badge` and maps its local tag tokens
+ * Featured-dish card: optional photo, tags, name, description, and price. `layout` is the theme's
+ * `featured` variant: `stack` puts the photo on top, `side` and `minimal` beside the text (`minimal`
+ * drops the card chrome through tokens). The tag composes `qm-badge` and maps its local tag tokens
  * into the atom's customization variables. Reuses `qm-price` for price — that atom's
  * font-size is fixed (not configurable), so
  * this molecule renders slightly larger than the design's literal spec; accepted since
@@ -41,8 +40,13 @@ export interface QmFeaturedValue {
   photoSizes?: string;
 }
 
+export type QmFeaturedLayout = "stack" | "side" | "minimal";
+
 export class QmFeatured extends LitElement {
   static styles = [qmHostResetStyles, componentStyles];
+
+  @property({ reflect: true })
+  layout: QmFeaturedLayout = "side";
 
   @property({ attribute: false })
   value?: QmFeaturedValue;
@@ -72,7 +76,7 @@ export class QmFeatured extends LitElement {
     const tags = this.renderTags();
 
     return html`
-      <div part="card" class="card">
+      <div part="card" class=${this.layout === "stack" ? "card card--stack" : "card"}>
         ${this.value?.photo ? html` <span part="photo" class="photo">${photoImage}</span> ` : nothing}
         <div class="body">
           ${tags}
@@ -121,7 +125,7 @@ export function defineQmFeatured() {
   }
 }
 
-export type QmFeaturedArgs = Partial<Pick<QmFeatured, "value">>;
+export type QmFeaturedArgs = Partial<Pick<QmFeatured, "layout" | "value">>;
 
 declare global {
   interface HTMLElementTagNameMap {

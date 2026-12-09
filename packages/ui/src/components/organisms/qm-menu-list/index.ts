@@ -22,18 +22,18 @@ const CASCADE_EASING = "cubic-bezier(0.23, 1, 0.32, 1)";
 /**
  * Menu body: a `featured` slot (single `qm-featured`), a `section-header` slot (single
  * `qm-section-header`), and a default slot for repeated `qm-dish-row` children — slot
- * composition rather than an `items[]` prop, per CONTRIBUTING RULE 4. `qm-dish-row` already
- * bakes its own inter-row spacing/divider (`--qm-row-pad`/`--qm-divider`) into its own
- * `:host`, so this organism doesn't add any extra per-row gap; the only spacing it owns is
- * the 16px gap between the three major blocks (featured card / section header / dish list),
- * a literal from the reference mockup with no backing `--qm-*` token yet — flagged as
- * hardcoded geometry pending a future token, same as `qm-promo-list`'s 16px card gap.
+ * composition rather than an `items[]` prop, per CONTRIBUTING RULE 4. Rows carry their own
+ * padding and divider; this organism owns the block gap (`--qm-list-gap`), the row gap
+ * (`--qm-row-stack-gap`) and `layout`: the theme's `grid` dish list lays rows out in two columns.
  */
 export class QmMenuList extends LitElement {
   static styles = [qmHostResetStyles, componentStyles];
 
   @property({ type: Boolean, reflect: true })
   cascade = false;
+
+  @property({ reflect: true })
+  layout: "list" | "grid" = "list";
 
   @property({ type: Number, attribute: "cascade-index" })
   cascadeIndex = 0;
@@ -101,7 +101,7 @@ export class QmMenuList extends LitElement {
       <div part="frame" class="frame">
         <slot name="featured"></slot>
         <slot name="section-header"></slot>
-        <div part="rows" class="rows">
+        <div part="rows" class=${this.layout === "grid" ? "rows rows--grid" : "rows"}>
           <slot @slotchange=${this.handleSlotChange}></slot>
           ${!this.hasDishes && this.emptyLabel ? html`<p part="empty" class="empty">${this.emptyLabel}</p>` : nothing}
         </div>
@@ -120,7 +120,7 @@ export function defineQmMenuList() {
   }
 }
 
-export type QmMenuListArgs = Partial<Pick<QmMenuList, "cascade" | "cascadeIndex" | "emptyLabel">>;
+export type QmMenuListArgs = Partial<Pick<QmMenuList, "cascade" | "cascadeIndex" | "emptyLabel" | "layout">>;
 
 declare global {
   interface HTMLElementTagNameMap {

@@ -14,10 +14,10 @@
  * `color-mix(in oklab, ...)` string — the browser resolves the actual paint color, matching
  * `theme/color-engine.ts`.
  *
- * The photography, badge, and navigation groups below are *expansions*: a single
- * `photoMode` / `badgeShape` / `navStyle` choice on a `QmTemplatePreset` (see
- * `theme/presets.ts`) fans out into the concrete tokens components actually consume, via
- * `theme/apply-theme.ts`.
+ * Every token is derived in `theme/apply-theme.ts` from the preset's knobs and variants (see
+ * `theme/presets.ts`), the tenant's colors and the heading face's metrics. Structure lives in
+ * component attributes (`qm-featured[layout]`, `qm-menu-list[layout]`, `qm-dish-row[layout]`),
+ * not in tokens.
  */
 export interface QmThemeTokens {
   // Typography
@@ -32,10 +32,10 @@ export interface QmThemeTokens {
   "--qm-eyebrow-tt": "uppercase" | "none";
   "--qm-eyebrow-ls": string;
   "--qm-dish-tt": "uppercase" | "none";
-  /** Face for prices, numerals and eyebrows; only set by templates with a `monoFontId`. */
+  /** Face for prices, numerals and eyebrows; only set by presets with a mono font. */
   "--qm-mono"?: string;
 
-  // Type scale — concrete px values already multiplied by the template's `fontScale`
+  // Type scale — concrete px values already multiplied by the heading face's scale
   // (components must NOT multiply by `--qm-fs` again). `2xs` has a 10px legibility floor.
   "--qm-text-2xs": string;
   "--qm-text-xs": string;
@@ -46,7 +46,7 @@ export interface QmThemeTokens {
   "--qm-text-2xl": string;
   "--qm-text-display": string;
 
-  // Governed mobile layout defaults supplied by the selected template
+  // Layout — density, corners, type size and the zone variants
   "--qm-shell-max": string;
   "--qm-shell-pad-x": string;
   "--qm-content-top": string;
@@ -150,7 +150,6 @@ export interface QmThemeTokens {
   "--qm-row-gap": string;
   "--qm-card-shadow": string;
   "--qm-ph": string;
-  "--qm-divider": string;
 
   // Color — see the file docstring: `oklch()`/`color-mix()` CSS expressions, not hex.
   "--qm-primary": string;
@@ -172,20 +171,17 @@ export interface QmThemeTokens {
   "--qm-price": string;
   "--qm-fill": string;
 
-  // Photography — expanded from `photoMode` (`none | thumb | hero | heroxl`).
+  // Photography — `photoSize` knob and the tenant's photo flags. `--qm-photo` shows the dish
+  // modal's photo slot; list photos are rendered only when the tenant shows them.
   "--qm-photo": "block" | "none";
-  "--qm-dish-photo": "block" | "none";
   "--qm-dish-pw": string;
   "--qm-dish-ph": string;
-  "--qm-featured-img": "block" | "none";
-  "--qm-featured-dir": "row" | "column";
-  "--qm-featured-iw": string;
+  /** Height of the `stack` featured photo. */
   "--qm-featured-ih": string;
-  "--qm-featured-img-order": string;
   "--qm-item-align": "baseline" | "center";
-  "--qm-hero-h"?: string;
+  "--qm-hero-h": string;
 
-  // Badges — expanded from `badgeShape` (`outline | block | pill`).
+  // Badges — `badges` knob (`outline | solid | soft`).
   "--qm-badge-bg": string;
   "--qm-badge-color": string;
   "--qm-badge-bd": string;
@@ -197,7 +193,7 @@ export interface QmThemeTokens {
   "--qm-tag-color": string;
   "--qm-tag-bd": string;
 
-  // Navigation — expanded from `navStyle` (`bar | floating | solid`). `-active-*` and
+  // Navigation — `nav` variant (`bar | text | floating | solid | signal`). `-active-*` and
   // `-muted` are generic state tokens: a nav item component applies `-active-*` when its
   // `active` prop is true, and `-muted`/transparent otherwise.
   "--qm-nav-m": string;

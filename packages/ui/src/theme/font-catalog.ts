@@ -1,9 +1,7 @@
 /**
  * Curated catalog of the font families QMenut self-hosts (see `packages/ui/src/fonts/`). A
- * tenant may pick a `headingFont` and/or a
- * `bodyFont` by catalog id; the theme engine resolves the id to its CSS `stack` and feeds it
- * into `--qm-heading` / `--qm-body` (see `theme/apply-theme.ts`). Anything not chosen falls
- * back to the template preset's own `heading` / `body` string.
+ * tenant may pick a `headingFont` and/or a `bodyFont` by catalog id; anything not chosen falls
+ * back to the preset's fonts (see `theme/apply-theme.ts`).
  *
  * Keep this list in sync with the vendored family CSS files in `packages/ui/src/fonts/`: every
  * catalog `stack` must have its faces loaded there, and each entry's `weights` must match the
@@ -42,6 +40,17 @@ export interface QmFontCatalogEntry {
   /** Weights available as self-hosted faces — the guardrail against faux-bold on single-weight
    *  display faces (Anton, Bebas Neue, Yeseva One ship 400 only). */
   weights: number[];
+  /** Heading-face metrics (heading-capable families only): `--qm-hw`, numeral weight, the text scale
+   *  that evens out x-heights, and the dish-modal title's leading/tracking (em). */
+  display?: QmDisplayMetrics;
+}
+
+export interface QmDisplayMetrics {
+  weight: number;
+  numWeight: number;
+  scale: number;
+  leading: number;
+  tracking: number;
 }
 
 export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
@@ -51,6 +60,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Cormorant Garamond',serif",
     role: "heading",
     weights: [500, 600, 700],
+    display: { weight: 600, numWeight: 500, scale: 0.96, leading: 0.98, tracking: -0.025 },
   },
   "playfair-display": {
     id: "playfair-display",
@@ -58,6 +68,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Playfair Display',serif",
     role: "heading",
     weights: [500, 600, 700],
+    display: { weight: 600, numWeight: 600, scale: 0.98, leading: 1, tracking: -0.02 },
   },
   "yeseva-one": {
     id: "yeseva-one",
@@ -65,6 +76,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Yeseva One',serif",
     role: "heading",
     weights: [400],
+    display: { weight: 400, numWeight: 400, scale: 0.95, leading: 1.02, tracking: -0.015 },
   },
   anton: {
     id: "anton",
@@ -72,6 +84,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Anton',sans-serif",
     role: "heading",
     weights: [400],
+    display: { weight: 400, numWeight: 400, scale: 1, leading: 0.92, tracking: 0 },
   },
   "bebas-neue": {
     id: "bebas-neue",
@@ -79,6 +92,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Bebas Neue',sans-serif",
     role: "heading",
     weights: [400],
+    display: { weight: 400, numWeight: 400, scale: 1.12, leading: 0.95, tracking: 0.025 },
   },
   quicksand: {
     id: "quicksand",
@@ -86,6 +100,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Quicksand',sans-serif",
     role: "both",
     weights: [500, 600, 700],
+    display: { weight: 700, numWeight: 700, scale: 0.97, leading: 1.02, tracking: -0.02 },
   },
   jost: {
     id: "jost",
@@ -93,6 +108,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Jost',sans-serif",
     role: "both",
     weights: [400, 500, 600],
+    display: { weight: 600, numWeight: 600, scale: 1, leading: 1.05, tracking: -0.02 },
   },
   spectral: {
     id: "spectral",
@@ -100,6 +116,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Spectral',serif",
     role: "both",
     weights: [400, 500, 600, 700],
+    display: { weight: 600, numWeight: 600, scale: 0.98, leading: 1.05, tracking: -0.015 },
   },
   "work-sans": {
     id: "work-sans",
@@ -107,6 +124,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Work Sans',sans-serif",
     role: "both",
     weights: [400, 500, 600, 700],
+    display: { weight: 600, numWeight: 600, scale: 1, leading: 1.05, tracking: -0.02 },
   },
   barlow: {
     id: "barlow",
@@ -114,6 +132,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Barlow',sans-serif",
     role: "both",
     weights: [400, 500, 600, 700, 800],
+    display: { weight: 700, numWeight: 700, scale: 1, leading: 1, tracking: -0.01 },
   },
   "nunito-sans": {
     id: "nunito-sans",
@@ -135,6 +154,7 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'Geist',sans-serif",
     role: "template",
     weights: [400, 500, 600],
+    display: { weight: 500, numWeight: 400, scale: 1, leading: 1.2, tracking: -0.02 },
   },
   "geist-mono": {
     id: "geist-mono",

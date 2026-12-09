@@ -43,6 +43,10 @@ export interface QmDishRowValue {
 export class QmDishRow extends LitElement {
   static styles = [qmHostResetStyles, componentStyles];
 
+  /** `tile` stacks photo, text and price for the theme's `grid` dish list. */
+  @property({ reflect: true })
+  layout: "row" | "tile" = "row";
+
   @property({ attribute: false })
   value?: QmDishRowValue;
 
@@ -72,7 +76,7 @@ export class QmDishRow extends LitElement {
     const prices = this.value?.prices?.length ? this.value.prices : undefined;
 
     return html`
-      <div part="row" class=${prices ? "row row--prices" : "row"}>
+      <div part="row" class=${`row${prices ? " row--prices" : ""}${this.layout === "tile" ? " row--tile" : ""}`}>
         ${this.value?.photo ? html` <span part="photo" class="photo">${photoImage}</span> ` : nothing}
         <div class="body">
           <div class="name-line">
@@ -104,7 +108,7 @@ export function defineQmDishRow() {
   }
 }
 
-export type QmDishRowArgs = Partial<Pick<QmDishRow, "value">>;
+export type QmDishRowArgs = Partial<Pick<QmDishRow, "layout" | "value">>;
 
 declare global {
   interface HTMLElementTagNameMap {

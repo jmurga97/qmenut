@@ -1,13 +1,14 @@
 import { z } from "zod/mini";
 
 import { isBodyFontId, isHeadingFontId, QM_FONT_IDS } from "./font-catalog";
-import { TEMPLATES } from "./presets";
+import { getPreset, isQmTemplateName, PRESETS, QM_KNOB_VALUES, QM_VARIANT_VALUES } from "./presets";
 
-import type { QmTemplateName, QmTemplatePreset } from "./presets";
+import type { QmFontId } from "./font-catalog";
+import type { QmKnobs, QmPreset, QmTemplateName, QmVariants } from "./presets";
 
-/** Templates a tenant can pick; `qmenut` is the fixed Basic-plan look. */
+/** Presets a tenant can pick; `qmenut` is the fixed Basic-plan look. */
 export const qmEditableTemplateSchema = z.enum(
-  Object.keys(TEMPLATES).filter((name) => name !== "qmenut") as [Exclude<QmTemplateName, "qmenut">],
+  Object.keys(PRESETS).filter((name) => name !== "qmenut") as [Exclude<QmTemplateName, "qmenut">],
 );
 
 export const QM_HEX_COLOR_PATTERN = /^#(?:[\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/;
@@ -17,8 +18,46 @@ const taglineSchema = z.string().check(z.trim(), z.maxLength(120));
 const headingFontSchema = z.enum(QM_FONT_IDS).check(z.refine(isHeadingFontId, "La fuente no es válida para títulos"));
 const bodyFontSchema = z.enum(QM_FONT_IDS).check(z.refine(isBodyFontId, "La fuente no es válida para el cuerpo"));
 const restaurantNameSchema = z.string().check(z.maxLength(80));
+const K = QM_KNOB_VALUES;
+const V = QM_VARIANT_VALUES;
 
-/** The tenant's own choices: the only fields written to `TENANT_THEME`. */
+/** Knob overrides over the preset. */
+export const qmKnobsSchema = z.partial(
+  z.object({
+    density: z.enum(K.density),
+    corners: z.enum(K.corners),
+    elevation: z.enum(K.elevation),
+    rules: z.enum(K.rules),
+    paper: z.enum(K.paper),
+    color: z.enum(K.color),
+    typeSize: z.enum(K.typeSize),
+    caps: z.enum(K.caps),
+    weight: z.enum(K.weight),
+    photoSize: z.enum(K.photoSize),
+    badges: z.enum(K.badges),
+    highlight: z.enum(K.highlight),
+    bars: z.enum(K.bars),
+    numbers: z.enum(K.numbers),
+  }),
+);
+
+/** Structure-variant overrides over the preset. */
+export const qmVariantsSchema = z.partial(
+  z.object({
+    header: z.enum(V.header),
+    categories: z.enum(V.categories),
+    sections: z.enum(V.sections),
+    featured: z.enum(V.featured),
+    dishes: z.enum(V.dishes),
+    nav: z.enum(V.nav),
+    modal: z.enum(V.modal),
+  }),
+);
+
+/**
+ * The tenant's own choices: the only fields written to `TENANT_THEME`. `template` holds a preset id
+ * (the five legacy template names are presets); `knobs`/`variants` hold only differences from it.
+ */
 export const qmTenantThemeEditableSchema = z.object({
   template: qmEditableTemplateSchema,
   primary: hexColorSchema,
@@ -26,23 +65,50 @@ export const qmTenantThemeEditableSchema = z.object({
   tagline: z.optional(taglineSchema),
   showMenuPhotos: z.boolean(),
   showDishPhoto: z.boolean(),
-  /** Optional font-catalog overrides; omitted values inherit the selected template. */
+  /** Optional font-catalog overrides; omitted values inherit the preset. */
   headingFont: z.optional(headingFontSchema),
   bodyFont: z.optional(bodyFontSchema),
+  knobs: z.optional(qmKnobsSchema),
+  variants: z.optional(qmVariantsSchema),
 });
 
 export type QmTenantThemeEditableConfig = z.infer<typeof qmTenantThemeEditableSchema>;
 
-/**
- * A tenant's resolved theme: the selected template's preset (always from `TEMPLATES`, never
- * from KV) plus the tenant's choices. `TENANT_THEME[host]` stores only those choices and `plan`.
- * Tenants without a KV entry fall back to `TEMPLATES[DEFAULT_TEMPLATE]`.
- */
-export interface QmTenantThemeConfig extends QmTemplatePreset, Omit<QmTenantThemeEditableConfig, "template"> {
+/** A tenant's normalized choices. Tenants without a KV entry fall back to `DEFAULT_TEMPLATE`. */
+export interface QmTenantThemeConfig extends Omit<QmTenantThemeEditableConfig, "template"> {
   template: QmTemplateName;
   /** Set while the branch's effective plan is Basic: the public menu then renders `qmenut` and
    *  the stored custom theme stays untouched for a re-upgrade. Missing = not Basic. */
   plan?: "basic";
+}
+
+/** Everything the engine and the web need to render a theme: the preset merged with the overrides. */
+export interface QmDesign {
+  knobs: QmKnobs;
+  variants: QmVariants;
+  fonts: { heading: QmFontId; body: QmFontId; mono?: QmFontId };
+  primary?: string;
+  secondary?: string;
+}
+
+/** The theme fields the engine reads; every other field is optional. */
+export type QmThemeInput = Pick<QmTenantThemeConfig, "template"> &
+  Partial<Pick<QmTenantThemeConfig, "primary" | "secondary" | "headingFont" | "bodyFont" | "knobs" | "variants">>;
+
+export function resolveQmDesign(theme: QmThemeInput): QmDesign {
+  const preset = getPreset(theme.template);
+
+  return {
+    knobs: { ...preset.knobs, ...theme.knobs },
+    variants: { ...preset.variants, ...theme.variants },
+    fonts: {
+      heading: theme.headingFont ?? preset.fonts.heading,
+      body: theme.bodyFont ?? preset.fonts.body,
+      mono: preset.fonts.mono,
+    },
+    primary: preset.fixedColors?.primary ?? theme.primary,
+    secondary: preset.fixedColors?.secondary ?? theme.secondary,
+  };
 }
 
 export const QM_THEME_PREVIEW_READY = "qmenut.theme-preview.ready" as const;
@@ -72,10 +138,6 @@ export const DEFAULT_TENANT_COLORS = {
   secondary: "#3F7A4B",
 } as const;
 
-function isTemplateName(value: unknown): value is QmTemplateName {
-  return typeof value === "string" && Object.hasOwn(TEMPLATES, value);
-}
-
 function isColor(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -84,24 +146,46 @@ function colorOrDefault(value: unknown, fallback: string): string {
   return isColor(value) ? value : fallback;
 }
 
+/** A preset without a featured photo (`minimal`) starts with menu photos off. */
+export function presetShowsPhotos(template: QmTemplateName): boolean {
+  return getPreset(template).variants.featured !== "minimal";
+}
+
 export function buildDefaultTenantThemeConfig(template: QmTemplateName = DEFAULT_TEMPLATE): QmTenantThemeConfig {
-  const preset = TEMPLATES[template];
-  const showPresetPhotos = preset.photoMode !== "none";
+  const preset = getPreset(template);
 
   return {
-    ...preset,
     template,
     primary: preset.fixedColors?.primary ?? DEFAULT_TENANT_COLORS.primary,
     secondary: preset.fixedColors?.secondary ?? DEFAULT_TENANT_COLORS.secondary,
-    showMenuPhotos: showPresetPhotos,
-    showDishPhoto: showPresetPhotos,
+    showMenuPhotos: presetShowsPhotos(template),
+    showDishPhoto: presetShowsPhotos(template),
   };
 }
 
+/** Keeps valid overrides that differ from the preset, so tuning a preset still reaches the tenant. */
+function pickOverrides<T extends Record<string, string>>({
+  raw,
+  allowed,
+  preset,
+}: {
+  raw: unknown;
+  allowed: Record<keyof T, readonly string[]>;
+  preset: T;
+}): Partial<T> | undefined {
+  if (raw === null || typeof raw !== "object") return undefined;
+
+  const entries = Object.entries(raw as Record<string, unknown>).filter(
+    ([key, value]) =>
+      typeof value === "string" && Object.hasOwn(allowed, key) && allowed[key].includes(value) && preset[key] !== value,
+  );
+  return entries.length > 0 ? (Object.fromEntries(entries) as Partial<T>) : undefined;
+}
+
 /**
- * Narrows a parsed KV JSON value into a usable theme config. Only the tenant's choices and `plan`
- * are read; every preset field comes from the current `TEMPLATES`, so older entries that stored
- * a full preset snapshot pick up preset changes too. Unknown/invalid input returns the default.
+ * Narrows a parsed KV JSON value into the tenant's choices. Older entries that stored a full
+ * template snapshot keep resolving: every field that is not a choice is ignored. Unknown/invalid
+ * input returns the default.
  */
 export function resolveTenantThemeConfig(
   raw: unknown,
@@ -111,24 +195,26 @@ export function resolveTenantThemeConfig(
     return buildDefaultTenantThemeConfig(fallbackTemplate);
   }
 
-  const candidate = raw as Partial<QmTenantThemeConfig>;
-  if (!isTemplateName(candidate.template)) {
+  const candidate = raw as Record<string, unknown>;
+  if (!isQmTemplateName(candidate.template)) {
     return buildDefaultTenantThemeConfig(fallbackTemplate);
   }
 
-  const base = TEMPLATES[candidate.template];
-  const showPresetPhotos = base.photoMode !== "none";
+  const template = candidate.template;
+  const preset: QmPreset = getPreset(template);
+  const showPresetPhotos = presetShowsPhotos(template);
 
   return {
-    ...base,
-    template: candidate.template,
-    primary: base.fixedColors?.primary ?? colorOrDefault(candidate.primary, DEFAULT_TENANT_COLORS.primary),
-    secondary: base.fixedColors?.secondary ?? colorOrDefault(candidate.secondary, DEFAULT_TENANT_COLORS.secondary),
+    template,
+    primary: preset.fixedColors?.primary ?? colorOrDefault(candidate.primary, DEFAULT_TENANT_COLORS.primary),
+    secondary: preset.fixedColors?.secondary ?? colorOrDefault(candidate.secondary, DEFAULT_TENANT_COLORS.secondary),
     tagline: typeof candidate.tagline === "string" ? candidate.tagline : undefined,
     showMenuPhotos: typeof candidate.showMenuPhotos === "boolean" ? candidate.showMenuPhotos : showPresetPhotos,
     showDishPhoto: typeof candidate.showDishPhoto === "boolean" ? candidate.showDishPhoto : showPresetPhotos,
     headingFont: isHeadingFontId(candidate.headingFont) ? candidate.headingFont : undefined,
     bodyFont: isBodyFontId(candidate.bodyFont) ? candidate.bodyFont : undefined,
+    knobs: pickOverrides({ raw: candidate.knobs, allowed: QM_KNOB_VALUES, preset: preset.knobs }),
+    variants: pickOverrides({ raw: candidate.variants, allowed: QM_VARIANT_VALUES, preset: preset.variants }),
     plan: candidate.plan === "basic" ? "basic" : undefined,
   };
 }

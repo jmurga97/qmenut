@@ -1,6 +1,5 @@
 .card {
   display: flex;
-  flex-direction: var(--qm-featured-dir, row);
   background: var(--qm-featured-bg, var(--qm-card, #fff));
   border: var(--qm-featured-border, var(--qm-bw, 1px) solid var(--qm-hairline, #e5e0d8));
   /* Slim brand cap: marks this as the featured dish and gives the tenant's primary a
@@ -12,15 +11,24 @@
   box-shadow: var(--qm-card-shadow, none);
 }
 
+.card--stack {
+  flex-direction: column;
+}
+
+/* Side: a full-height band after the text, instead of a floating square. */
 .photo {
-  display: var(--qm-featured-img, none);
-  order: var(--qm-featured-img-order, 0);
   flex: none;
+  order: 2;
   align-self: stretch;
-  width: var(--qm-featured-iw, 88px);
-  height: var(--qm-featured-ih, 88px);
+  width: 94px;
   background: var(--qm-ph, #e5e0d8);
   overflow: hidden;
+}
+
+.card--stack .photo {
+  order: 0;
+  width: 100%;
+  height: var(--qm-featured-ih, 116px);
 }
 
 .photo img {
