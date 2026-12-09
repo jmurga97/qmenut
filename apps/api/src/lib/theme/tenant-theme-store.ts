@@ -24,11 +24,9 @@ interface PutThemeInput {
 }
 
 export async function putTheme({ config, env, host }: PutThemeInput): Promise<void> {
-  // Stores only the tenant's choices: preset fields always come from the current `TEMPLATES`.
-  const { template, primary, secondary, tagline, showMenuPhotos, showDishPhoto, headingFont, bodyFont, plan } =
-    resolveTenantThemeConfig(config);
-  const choices = { template, primary, secondary, tagline, showMenuPhotos, showDishPhoto, headingFont, bodyFont, plan };
-  await env.TENANT_THEME.put(host, JSON.stringify(choices));
+  // Stores only the tenant's choices, with knob/variant overrides pruned to differences from the
+  // preset; everything else comes from the current `PRESETS`.
+  await env.TENANT_THEME.put(host, JSON.stringify(resolveTenantThemeConfig(config)));
 }
 
 /** A "something changed" signal for the web edge cache, so the value is always a fresh timestamp. */
