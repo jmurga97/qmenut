@@ -1,12 +1,28 @@
-# Pickup in Venezuela: payment limitations and options to explore
+# Ordering in Venezuela: payment limitations and options
 
-Status: research notes 2026-11-27, input for the next grill. Nothing here is decided except
-that the restaurant keeps managing its own money ([ADR 0009](../../adr/0009-pickup-orders-can-be-paid-at-pickup.md)).
+Status: research notes 2026-11-27; options 1 and 2 decided in the 2026-12-09 grill after the
+[Wink comparison](../../sales/competencia-wink.md). The restaurant keeps managing its own money
+([ADR 0009](../../adr/0009-pickup-orders-can-be-paid-at-pickup.md)).
+
+## Decided
+
+| When          | What                                                                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release 2     | In-person payment and **reported payment** ([ADR 0014](../../adr/0014-reported-payments-checked-by-staff.md)): the branch lists its payment methods with details; the guest pays and sends the reference; staff check before accepting. |
+| After release | Pago Móvil checked automatically through one aggregator, on the same flow: the check confirms the reference instead of a person. Wink sells exactly this as its headline feature.                                                       |
+| Later         | Binance Pay merchant, Cashea (instalments; Wink has it), card processors. Split payment across methods ("pago combinado") is out until a restaurant asks.                                                                               |
+
+What the market expects, from Wink's live checkout (Cocos Altagua, 2026-12-09): prices in USD
+("REF") with Bs. at the BCV rate, methods Zelle, Pago Móvil, transfer, Venmo, USD cash and
+combined payment, IGTF calculated per order, and the customer's cédula asked before payment. Qmenut
+covers the methods with `branch_payment_methods`, IGTF with the per-method surcharge, and keeps
+cédula out ([ADR 0011](../../adr/0011-pickup-orders-need-no-guest-account.md)); reported Pago Móvil
+asks only reference, payer phone and bank.
 
 ## What works on day one
 
-Pay at pickup. Plans 0–2 ship ordering in Venezuela with `pay_at_pickup` only: guests pay at the
-counter in whatever the restaurant already takes (USD cash, Pago Móvil, punto de venta, Zelle,
+In-person payment: guests pay at the counter, or at the door on delivery ([plan 4](../delivery/4-delivery.md)),
+in whatever the restaurant already takes (USD cash, Pago Móvil, punto de venta, Zelle,
 Binance). Prices are in the USD source currency with the VES derived display price at the
 restaurant-selected rate; the order stores that rate (`ves_rate`) so staff and guest see the same
 Bs. amount.
@@ -28,11 +44,12 @@ Bs. amount.
 
 Ordered by effort; all keep the money in the restaurant's own account.
 
-1. **"Report payment" on the order link.** The guest pays by Pago Móvil, Zelle or Binance to details
+1. **"Report payment" on the order link.** _Decided for release 2, sent with the order rather than
+   after it._ The guest pays by Pago Móvil, Zelle or Binance to details
    the restaurant shows, then enters the reference (and bank or email). The order is still unpaid
    until staff confirm it in the inbox. No integration, works for every rail. Biggest question: do
    staff accept the order before or after the reference is checked?
-2. **Pago Móvil checked automatically** through one aggregator (Cachicamo or Pabilo) or one bank API,
+2. **Pago Móvil checked automatically** _(decided as the next step after release 2)_ through one aggregator (Cachicamo or Pabilo) or one bank API,
    using the restaurant's own credentials. Needs a credential per restaurant, which is the opposite
    of the Stripe model (no secret per restaurant today).
 3. **Binance Pay merchant** (restaurant's own KYB'd merchant account, API key per restaurant), or

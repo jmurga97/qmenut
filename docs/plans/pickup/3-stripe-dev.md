@@ -1,6 +1,6 @@
 # Pickup 3: online payment, testable on the development Worker
 
-Status: planned 2026-11-27. Needs [plan 0](0-order-model.md) and [plan 1](1-public-ui.md). Spain
+Status: planned 2026-11-27. Release 1. Needs [plan 0](0-order-model.md) and [plan 1](1-public-ui.md). Spain
 only: Venezuela has no Stripe ([Venezuela payments](venezuela-payments.md)). Decision:
 [ADR 0012](../../adr/0012-online-pickup-payments-through-hosted-stripe-checkout.md).
 
@@ -97,6 +97,22 @@ Add steps 3 and 6 to [Deployment](../../operations/deployment.md) and update [Pa
 | Staff cancel after acceptance       | —                           | Full refund; `refunded_at` set; guest email.                               |
 | Webhook replay                      | resend event from dashboard | No duplicate order, email or notification.                                 |
 | Account disconnected                | revoke in Stripe            | `online` hidden; `place(online)` refused.                                  |
+
+## Go-live (end of release 1)
+
+Production differs from the development setup only in mode and keys:
+
+1. Stripe live mode: Connect enabled, the platform profile and branding complete (they show on
+   every restaurant's onboarding and Checkout).
+2. Live webhook endpoint listening to connected accounts at the production API's
+   `/webhooks/stripe-connect`, same five events;
+   `bun run --cwd apps/api wrangler secret put STRIPE_CONNECT_WEBHOOK_SECRET --env production`.
+3. `ORDERING_FAKE_PAYMENTS` absent from every deployed Worker; `place(online)` must fail closed when
+   the secret or account is missing.
+4. First restaurant: owner connects Stripe from Billing in live mode until `connected`; Lab grants
+   ordering access; owner enables pickup with online payment.
+5. Smoke test with a real card on that restaurant: order → accept → captured; second order →
+   reject → hold released; refund the first from the inbox.
 
 ## Verification
 

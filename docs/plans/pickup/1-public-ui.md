@@ -1,7 +1,8 @@
 # Pickup 1: ordering on the public menu
 
-Status: planned 2026-11-27. Needs [plan 0](0-order-model.md). No Stripe: online payment goes
-to a simulated page until [plan 3](3-stripe-dev.md).
+Status: planned 2026-11-27. Release 1 (Spain). Needs [plan 0](0-order-model.md). No Stripe:
+online payment goes to a simulated page until [plan 3](3-stripe-dev.md). Reported payment and
+payment methods are release 2; release 1 shows online and "Pagar al recoger".
 
 ## One implementation, five looks
 
@@ -21,7 +22,8 @@ flowchart LR
   m[Menu] -->|"+ on row / Añadir in modal"| c[(Cart · localStorage)]
   c --> bar[Cart bar: 3 · 24,50 €]
   bar --> p["/pedido: lines · pickup time · contact · note · payment option"]
-  p -->|at pickup| s["/pedido/$token status"]
+  p -->|in person| s["/pedido/$token status"]
+  p -->|reported: method details · reference| s
   p -->|online| f[Simulated payment, dev] --> s
 ```
 
@@ -52,7 +54,11 @@ so every dish surface adds through the same handler. Tests in the existing
 - **`/{-$locale}/pedido`**: one page, no wizard. Lines (edit quantity, remove), pickup time
   (as soon as possible "≈ 13:20" or a select of today's times from `ordering.status`), contact
   (name, phone, email, `autocomplete` attributes, `inputmode`), note, "Recordar mis datos en este
-  dispositivo", payment option radios (only those the branch offers), allergen icons per line
+  dispositivo", payment: the options the branch offers (online, in person, reported) and, for in person or
+  reported, its methods; a reported method shows its details with copy buttons (bank, phone,
+  RIF/cédula, Zelle email, Binance ID), the amount in that method's currency (Bs. at the branch
+  rate, surcharge included), and fields for the reference and, for Pago Móvil, the payer's phone
+  and bank; allergen icons per line
   (EU 1169/2011 requires allergen info before the purchase), total in the selected display
   currency, link to the privacy policy, and "Enviar pedido" / "Pagar".
   Closed or paused: the page explains and disables sending; the cart is kept.
@@ -83,7 +89,8 @@ Mobile basics: inputs ≥ 16 px
 3. `/pedido` page against plan 0's `ordering.status` and `ordering.place`.
 4. Status page, cancel, remembered data.
 5. Simulated payment route and dev mutation.
-6. Analytics events, i18n, E2E: add with required option → send at pickup → status → cancel; and
+6. Analytics events, i18n, E2E: add with required option → send in person → status → cancel; send reported with a
+   reference; and
    one snapshot per template of the modal with options and of `/pedido`.
 
 ## Verification

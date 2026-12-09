@@ -1,6 +1,8 @@
 # Pickup 2: admin, analytics and notifications
 
 Status: planned 2026-11-27. Needs [plan 0](0-order-model.md); can run alongside [plan 1](1-public-ui.md).
+Release 1: Lab switch, settings, inbox and notifications (steps 1–4). Reported-payment cards and
+payment-method settings are release 2; buyers and analytics come after release 1.
 
 ## Admin sections (`apps/admin/src/features/ordering/`)
 
@@ -14,8 +16,11 @@ Built for a phone on the counter.
 - Columns (tabs on phones): **Nuevos** (received, with a 10-minute countdown), **En preparación**
   (accepted), **Listos** (ready). "Hoy" history below with final states.
 - Card: big number, pickup time ("Lo antes posible · 13:20"), lines with choices and note,
-  payment badge ("Pagado" / "Pagar al recoger"), contact name and tap-to-call phone.
-- Actions: Aceptar (optional "Retrasar +10 / +20 / +30 min"), Rechazar, Listo, Entregado (at pickup:
+  payment badge ("Pagado" / "Paga al recoger · Efectivo $" / "Pago reportado · Pago Móvil ·
+  ref. 004512 · Bs. 4.350,00"), contact name and tap-to-call phone.
+- Reported orders: Aceptar reads "Pago recibido, aceptar" and Rechazar offers "Pago no
+  encontrado"; the card shows reference, payer phone and bank, and the amount to look for.
+- Actions: Aceptar (optional "Retrasar +10 / +20 / +30 min"), Rechazar, Listo, Entregado (in person:
   "Cobrado y entregado"), No recogido, Cancelar (confirm; says "Se reembolsará el importe" when paid).
 - Pause switch in the header, with the reason when automatic ("Pausado: 2 pedidos sin responder").
 - Refresh: poll `list` every 10 s while visible (the bell's 1/min is too slow for a 10-minute
@@ -25,12 +30,13 @@ Built for a phone on the counter.
 ### Settings (`/pedidos/ajustes`, `ordering.manage`)
 
 On/off, payment options (online disabled with a link to Billing › Stripe when the account isn't
-`connected`; hidden in Venezuela), prep time, and categories closed to pickup (toggle per category,
+`connected`; hidden in Venezuela), payment methods (kind, label, details, currency, surcharge %, in person
+and/or reported, order), prep time, and categories closed to ordering (toggle per category,
 also as a switch in the category editor).
 
 ### Buyers (`/pedidos/compradores`, `ordering.manage`)
 
-One query over `pickup_orders` grouped by `contact_email` per restaurant: name and phone of the
+One query over `orders` grouped by `contact_email` per restaurant: name and phone of the
 latest order, orders, total spent, last order, not-collected count, and a link to their loyalty card
 when that email has one in this restaurant. Search by name/email/phone. No export and no marketing
 use (no consent collected). Row → that buyer's orders.

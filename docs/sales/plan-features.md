@@ -14,7 +14,8 @@ Status: Basic and Business decided, 23 October 2026, and enforced in the app (se
 - **Business (€55)**: everything the product does today: templates and customization,
   languages, promotions, loyalty, analytics, multi-location, staff roles.
 - **Delivery add-on (on top of Business)**: online ordering. Pickup first (€60 add-on),
-  then delivery with riders and fleet (€230 total). Not built yet.
+  then delivery with riders and fleet (€230 total). Not built yet. Spain only: Venezuela
+  prices ordering differently, see [Ordering in Venezuela](#ordering-in-venezuela).
 
 ## Feature matrix
 
@@ -85,13 +86,35 @@ the branch's plan. The add-on prices above are a proposal until ordering is sold
 | -------------------------------------------------------------- | ------------------- | ------------- | -------- |
 | Cart and checkout from the public menu                         | `ordering`          | new           | new      |
 | Online payment through the restaurant's Stripe Connect account | `ordering.payments` | new           | new      |
+| Reported payment and in-person payment methods (Venezuela)     | `ordering.payments` | new           | new      |
 | Order inbox with statuses (received, preparing, ready, done)   | `ordering.inbox`    | new           | new      |
 | Pickup time slots and prep-time estimate                       | `ordering.pickup`   | new           | new      |
 | Customer notifications (WhatsApp or email)                     | `ordering.notify`   | new           | new      |
-| Delivery zones, minimum order, delivery fee                    | `ordering.delivery` | —             | new      |
-| Rider app (assigned orders, navigation, proof of delivery)     | `riders`            | —             | new      |
-| Fleet management (riders, shifts, live map, assignment)        | `fleet`             | —             | new      |
+| Flat delivery fee, maximum distance, minimum order             | `ordering.delivery` | —             | new      |
+| Native rider app (order queue, take, navigate, cash summary)   | `riders`            | —             | new      |
+| Fleet management (shifts, live map, assignment)                | `fleet`             | —             | later    |
 | Included-orders counter (fair use 600-800, then per order)     | `ordering.usage`    | —             | new      |
+
+Plans: [pickup](../plans/pickup/0-order-model.md) and [delivery](../plans/delivery/4-delivery.md).
+
+### Ordering in Venezuela
+
+Proposal, 9 December 2026, from the [Wink comparison](competencia-wink.md). Wink by Yummy sells
+store, eight payment methods, panel and delivery with the restaurant's fleet or Yummy riders for
+$35/month + IVA ($40.60), so the €60 pickup add-on and the €230 delivery tier don't hold in
+Venezuela. Ordering stays switched on per branch from Lab by agreement; these are the reference
+prices for that conversation.
+
+| Piece                                                                       | Venezuela price                                                            |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Pickup with in-person or reported payment                                   | Included in Business, no add-on                                            |
+| Pago Móvil checked automatically (aggregator, restaurant's own credentials) | Add-on priced on the aggregator's per-transaction cost, once one is chosen |
+| Delivery with the restaurant's riders and the rider app                     | Not decided; Wink's reference is included in $40.60                        |
+
+Business stays at 55 USD/month and the public founder price at 39 USD/month for the first year
+(`FOUNDER_PRICE`), next to Wink Básico with IVA. The pitch is what Wink doesn't do: dine-in menu
+and QR, languages, loyalty, reservations, Google reviews; and the order starts on the menu the
+guest already has open.
 
 ## Work needed before each plan can be sold
 
