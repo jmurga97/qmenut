@@ -68,6 +68,8 @@ export interface QmDerivedColors {
    *  color pops while a near-neutral primary reads as tasteful ink. */
   accentInk: string;
   onPrimary: string;
+  /** Secondary text on a primary fill (inactive solid-nav labels), held at WCAG AA. */
+  onPrimaryMuted: string;
   onSecondary: string;
 }
 
@@ -151,6 +153,8 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
     against,
   });
   const emphInk = towardInk(secondary);
+  const onPrimary = onColor(primary);
+  const onPrimaryPercent = legiblePercent({ from: onPrimary, percent: 72, to: primary, step: 5, against: [primary] });
 
   return {
     primary,
@@ -167,7 +171,8 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
     price: emphInk,
     accent: primary,
     accentInk: towardInk(primary),
-    onPrimary: onColor(primary),
+    onPrimary,
+    onPrimaryMuted: mix({ from: onPrimary, percent: onPrimaryPercent, to: primary }),
     onSecondary: onColor(secondary),
   };
 }

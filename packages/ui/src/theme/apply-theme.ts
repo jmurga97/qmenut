@@ -582,7 +582,7 @@ function navTokens({ knobs, variants, colors }: DeriveArgs): Tokens {
         "--qm-nav-bt": "none",
         "--qm-nav-active-color": colors.onPrimary,
         "--qm-nav-active-bd": `2px solid ${colors.onPrimary}`,
-        "--qm-nav-muted": mix({ from: colors.onPrimary, percent: 72, to: colors.primary }),
+        "--qm-nav-muted": colors.onPrimaryMuted,
       };
     // Ming: hairline bar, ink label and a red signal dot on the current item.
     case "signal":
