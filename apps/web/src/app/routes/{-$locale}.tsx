@@ -14,7 +14,6 @@ import { AnalyticsBootstrap } from "~/shared/components/analytics-bootstrap";
 import { LocaleDetector } from "~/shared/components/locale-detector";
 import { PublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout";
 import { TENANT_NOT_FOUND } from "~/shared/components/tenant-not-found";
-import { DevTemplateSwitcher } from "~/shared/dev/dev-template-switcher";
 import { getPublicMenuQueryOptions } from "~/shared/public-menu/public-menu-query-options";
 
 import type { QmTemplateName } from "@qmenut/ui/theme/presets";
@@ -150,7 +149,6 @@ function LocaleLayout() {
       <PublicRouteLayout contentProvider={MenuContentProvider} />
       <LocaleDetector />
       <AnalyticsBootstrap />
-      <DevTemplateSwitcher />
     </>
   );
 }
