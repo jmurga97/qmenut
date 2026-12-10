@@ -100,9 +100,10 @@ Nothing below exists yet. Pickup ships first as the €60 add-on; delivery folds
 
 ## Self-serve onboarding (Basic)
 
-Self-serve sign-up at `/empezar` starts a 14-day Business demo on a `qmenut.app` subdomain.
-After the demo, owners of a single-location restaurant can activate free Basic in Billing
-and publish the same menu again. Staff can also activate Basic from Lab.
+Self-serve sign-up at `/empezar` creates the restaurant on free Basic, published on a `qmenut.app`
+subdomain, with no expiry. From Admin › Billing the owner can try Business once for 14 days
+without a card. When that trial or a manual Business plan ends, a single-location restaurant
+falls back to free Basic and stays online. Staff can also activate Basic from Lab.
 
 ### How onboarding works today
 
@@ -117,17 +118,17 @@ Operator-led onboarding uses `qmenut-ops`:
 
 ### Self-serve setup
 
-| Step               | What it needs                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Sign up         | A public sign-up path with email OTP that creates only an owner with no restaurant yet. Everything else stays provision-only. Rate-limited per IP and per email.                                                                                                                                                                                                            |
-| 2. Choose the slug | Slug from the restaurant name, editable, checked live for availability. A reserved list (`admin`, `api`, `www`, `app`, `dev`, `staging`, `mail`, `help`, the demo tenants) and format rules (lowercase, `a-z0-9-`, 3–40 characters). `customDomain` becomes `<slug>.qmenut.app`.                                                                                            |
-| 3. Create tenant   | An API handler that does what `create-tenant.ts` does today: restaurant, branch, owner membership, support accounts, `trialing` subscription row, and the default theme written to KV through `tenant-config`. It must be idempotent, and if the KV write fails it must not leave a half-built tenant. QMenut cannot import `qmenut-ops`, so this logic moves into the API. |
-| 4. Routing         | One wildcard route, `*.qmenut.app/*`, on `qmenut-web`, set up once, so a new tenant needs no dashboard step. Universal SSL already covers one subdomain level. `admin.`, `api.` and `dev.` must keep resolving to their own Workers. An unknown slug gets a 404 with a link to sign up, never another tenant's menu.                                                        |
-| 5. Guided setup    | A first-run checklist in the admin: logo, cover photo, address and hours, legal details (holder name, NIF/RIF, address; Spain's LSSI requires them for the aviso legal), and at least one category and dish. Then download the QR code and go live.                                                                                                                         |
-| 6. Menu entry      | v1: the existing editor, with an empty-state guide. v2: upload a photo, PDF or link of the menu, have the AI extract a draft, then the owner reviews it. This reuses the intake schema from `agent-intake.ts`.                                                                                                                                                              |
-| 7. Choose a plan   | Activate free Basic in Billing after the demo. Business is paid through Stripe Checkout in Spain or through the QMenut team in Venezuela.                                                                                                                                                                                                                                   |
-| 8. Go live         | An active branch serves its public menu. Activating Basic or Business republishes a branch after demo expiry.                                                                                                                                                                                                                                                               |
-| 9. Upgrade later   | Moving to Business keeps the same tenant. The owner can add their own domain later (operator-assisted until Cloudflare for SaaS custom hostnames are automated), and the `qmenut.app` subdomain should redirect to it.                                                                                                                                                      |
+| Step               | What it needs                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Sign up         | A public sign-up path with email OTP that creates only an owner with no restaurant yet. Everything else stays provision-only. Rate-limited per IP and per email.                                                                                                                                                                                                                 |
+| 2. Choose the slug | Slug from the restaurant name, editable, checked live for availability. A reserved list (`admin`, `api`, `www`, `app`, `dev`, `staging`, `mail`, `help`, the template showcase tenants) and format rules (lowercase, `a-z0-9-`, 3–40 characters). `customDomain` becomes `<slug>.qmenut.app`.                                                                                    |
+| 3. Create tenant   | An API handler that does what `create-tenant.ts` does today: restaurant, branch, owner membership, support accounts, an `active` Basic subscription row, and the Basic theme written to KV through `tenant-config`. It must be idempotent, and if the KV write fails it must not leave a half-built tenant. QMenut cannot import `qmenut-ops`, so this logic moves into the API. |
+| 4. Routing         | One wildcard route, `*.qmenut.app/*`, on `qmenut-web`, set up once, so a new tenant needs no dashboard step. Universal SSL already covers one subdomain level. `admin.`, `api.` and `dev.` must keep resolving to their own Workers. An unknown slug gets a 404 with a link to sign up, never another tenant's menu.                                                             |
+| 5. Guided setup    | A first-run checklist in the admin: logo, cover photo, address and hours, legal details (holder name, NIF/RIF, address; Spain's LSSI requires them for the aviso legal), and at least one category and dish. Then download the QR code and go live.                                                                                                                              |
+| 6. Menu entry      | v1: the existing editor, with an empty-state guide. v2: upload a photo, PDF or link of the menu, have the AI extract a draft, then the owner reviews it. This reuses the intake schema from `agent-intake.ts`.                                                                                                                                                                   |
+| 7. Choose a plan   | Basic from day one. Try Business for 14 days from Billing without a card. Business is paid through Stripe Checkout in Spain or through the QMenut team in Venezuela.                                                                                                                                                                                                             |
+| 8. Go live         | An active branch serves its public menu. Only a multi-branch restaurant goes offline when a manual plan ends; activating Basic or Business republishes it.                                                                                                                                                                                                                       |
+| 9. Upgrade later   | Moving to Business keeps the same tenant. The owner can add their own domain later (operator-assisted until Cloudflare for SaaS custom hostnames are automated), and the `qmenut.app` subdomain should redirect to it.                                                                                                                                                           |
 
 Abuse and lifecycle (squatted brand slugs, spam sign-ups, unpaid or cancelled tenants,
 deletion) belong to the constraints work, but step 2's reserved list and step 1's rate
@@ -135,7 +136,8 @@ limit are needed from day one.
 
 ## Decided
 
-- Basic is free without a card or an expiry date. Business offers a 14-day demo.
+- Basic is free without a card or an expiry date, and self-serve sign-up lands on it. Business offers one 14-day trial without a card, started from Admin › Billing.
+- An ending Business trial or manual plan never takes a single-location menu offline: it falls back to Basic, and Business features pause.
 - Basic can upload a logo and one header cover photo. Dish and category photos and additional branch photos are Business features.
 - Basic includes VES display and the full contact page, including Google reviews.
 - Team management, the printable PDF menu and the installable app are Business-only. On
