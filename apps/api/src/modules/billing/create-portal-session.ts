@@ -40,10 +40,7 @@ interface CreatePlanChangeSessionInput extends CreatePortalSessionInput {
   planCode: PlanCode;
 }
 
-/**
- * The Customer Portal confirms cancellation or a legacy Basic subscription's upgrade.
- * The webhook applies the effective plan.
- */
+/** The Customer Portal confirms the cancellation that moves a Business branch to free Basic; the webhook applies it. */
 export async function createPlanChangeSession({
   db,
   env,
@@ -63,41 +60,18 @@ export async function createPlanChangeSession({
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "La sucursal no tiene una suscripción activa" });
   }
 
-  const returnUrl = `${env.ADMIN_APP_URL}/billing`;
-  const stripe = StripeProvider.getInstance().getClient(env);
-  if (planCode === "basic") {
-    const session = await stripe.billingPortal.sessions.create({
-      customer: customer.stripeCustomerId,
-      return_url: returnUrl,
-      flow_data: {
-        type: "subscription_cancel",
-        subscription_cancel: { subscription: subscription.stripeSubscriptionId },
-      },
-    });
-    return { url: session.url };
-  }
-
-  if (subscription.planCode === planCode) {
+  // Business is the only paid plan, so an active Stripe subscription can only move to free Basic.
+  if (planCode !== "basic") {
     throw new TRPCError({ code: "BAD_REQUEST", message: "La sucursal ya está en ese plan" });
   }
 
-  const stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripeSubscriptionId);
-  const item = stripeSubscription.items.data[0];
-
-  if (!item) {
-    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "La suscripción de Stripe no tiene ningún plan" });
-  }
-
+  const stripe = StripeProvider.getInstance().getClient(env);
   const session = await stripe.billingPortal.sessions.create({
     customer: customer.stripeCustomerId,
-    return_url: returnUrl,
+    return_url: `${env.ADMIN_APP_URL}/billing`,
     flow_data: {
-      type: "subscription_update_confirm",
-      subscription_update_confirm: {
-        subscription: stripeSubscription.id,
-        items: [{ id: item.id, price: env.STRIPE_PRICE_BUSINESS, quantity: 1 }],
-      },
-      after_completion: { type: "redirect", redirect: { return_url: `${returnUrl}?plan=changed` } },
+      type: "subscription_cancel",
+      subscription_cancel: { subscription: subscription.stripeSubscriptionId },
     },
   });
 

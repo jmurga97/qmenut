@@ -12,12 +12,15 @@ const content = markets[market];
   market={market}
   page="empezar"
   noindex
-  title={`Prueba gratis · Qmenut ${content.country}`}
+  title={`Empieza gratis · Qmenut ${content.country}`}
   description={content.description}
 >
   <section class="container hero">
-    <h1>Tu web en 3 pasos, gratis 14 días</h1>
-    <p>Prueba Business sin tarjeta. Al terminar puedes seguir con Basic gratis o contratar Business.</p>
+    <h1>Empieza hoy gratis</h1>
+    <p>
+      Tu web en 3 pasos con el plan Basic: gratis, sin tarjeta y sin fecha de fin. Cuando quieras, pruebas Business 14
+      días desde el panel.
+    </p>
     <SignupForm client:only="react" market={market} />
     <p>
       ¿Prefieres que lo hagamos contigo?{" "}

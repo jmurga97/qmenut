@@ -15,3 +15,6 @@ export function getPortalMutationOptions({ trpc }: { trpc: TrpcOptionsProxy }) {
 export function getChangePlanMutationOptions({ trpc }: { trpc: TrpcOptionsProxy }) {
   return trpc.admin.billing.changePlan.mutationOptions({ onSuccess: redirectToBillingUrl });
 }
+export function getStartTrialMutationOptions({ trpc }: { trpc: TrpcOptionsProxy }) {
+  return trpc.admin.billing.startTrial.mutationOptions({ onSuccess: redirectToBillingUrl });
+}

@@ -12,7 +12,7 @@ for scope, [`playbook-comercial.md`](./playbook-comercial.md) for claims we neve
 - Slogan: **La presencia digital de tu restaurante, a la altura de lo que sirves.**
 - Buyer: new concepts with a strong brand that care how they present themselves. Fine
   dining leans on reservations and languages; cafés lean on loyalty and promotions.
-- Pricing: Basic is free without a card. Business is 55 USD in Venezuela and 55 EUR in Spain per month, with a 14-day demo.
+- Pricing: Basic is free without a card and is where sign-up lands. Business is 55 USD in Venezuela and 55 EUR in Spain per month, with a 14-day trial without a card started from the admin.
   Launch promotions are never published; they are offered at the owner's discretion.
 - Delivery is shown as **coming soon** and gets its own prominent section: it is the
   biggest gain the product will offer.
@@ -20,7 +20,7 @@ for scope, [`playbook-comercial.md`](./playbook-comercial.md) for claims we neve
   section. Plan scope lives on `/precios`; the home names a plan in the copy only where it
   matters (the domain). Reservations stay off the home until shipped; `/precios` marks them
   "Próximamente".
-- Every sign-up CTA points to one generic page (`/empezar`) until self-serve sign-up exists.
+- Every sign-up CTA reads "Empieza hoy gratis" and points to self-serve sign-up (`/empezar`), which creates a free Basic menu.
 - The five demo tenants are linked so visitors can see the look and feel.
 - No privacy or "no cookies" claims on the landing.
 
@@ -100,7 +100,7 @@ Basic is described positively, never as a lesser domain:
    - H1: La presencia digital de tu restaurante, a la altura de lo que sirves.
    - Sub: Tu menú, tu marca y tu dominio en un canal propio que Google y la IA entienden.
      Para que te elijan antes de llegar y vuelvan después.
-   - CTAs: "Prueba 14 días" → `/empezar`; "Ver demos" → section 5.
+   - CTAs: "Empieza hoy gratis" → `/empezar`; "Ver demos" → section 5.
 
 3. **El giro: la decisión se toma antes de llegar.**
    - Heading: Nadie quiere mirar el móvil en la mesa. Todos lo miran antes de ir.
@@ -156,7 +156,7 @@ Basic is described positively, never as a lesser domain:
     look at what Google reads from it (dishes, prices, hours). Needs Nisia's OK.
 
 11. **Precios.** Basic gratis sin tarjeta, Business 55 USD o EUR al mes, Delivery "Próximamente".
-    One line of what each is for, "14 días de prueba", and a link to `/precios`.
+    One line of what each is for, "Business: 14 días de prueba desde el panel", and a link to `/precios`.
 
 12. **Preguntas frecuentes.** From the playbook's objections:
     - ¿Tengo que quitar la carta en papel? No.
@@ -165,11 +165,11 @@ Basic is described positively, never as a lesser domain:
     - ¿Mis clientes tienen que descargar una app? No.
     - ¿De quién es el dominio? Tuyo.
     - ¿Puedo pasar de Basic a Business? Sí, sin perder nada.
-    - ¿Cómo funciona la prueba? 14 días; se pide tarjeta y no se cobra hasta el día 15.
+    - ¿Cómo funciona la prueba? Empiezas en Basic gratis; desde el panel pruebas Business 14 días sin tarjeta. Al terminar sigues en Basic.
     - ¿Qué pasa si cancelo?
     - ¿Tiene pedidos o delivery? Próximamente.
 
-13. **Cierre.** The slogan again and "Prueba 14 días" → `/empezar`.
+13. **Cierre.** The slogan again and "Empieza hoy gratis" → `/empezar`.
 
 ## Pricing `/precios`
 
@@ -178,7 +178,7 @@ Basic is described positively, never as a lesser domain:
   **Delivery** (próximamente, sobre Business; no price until launch).
 - The full comparison table, grouped by the same five gains as the home page, with the
   scope from `plan-features.md` as implemented in `packages/permissions`.
-- "14 días de prueba en cualquier plan" under the prices.
+- "Basic gratis sin fecha de fin; Business, 14 días de prueba sin tarjeta desde el panel" under the prices.
 - Billing FAQ: trial and card, change of plan, cancellation, domain and data.
 
 ## To-dos
@@ -189,7 +189,6 @@ Basic is described positively, never as a lesser domain:
 - [ ] Move the demo tenants to production hosts; `*.dev.qmenut.app` is the development
       environment and can break or reset.
 - [ ] Remove the "Próximamente" badge from reservations when it ships.
-- [ ] Replace `/empezar` with self-serve sign-up.
 - [ ] Delivery waitlist form (today its CTA lands on `/empezar`).
 - [ ] Annual plan on `/precios`.
 - [ ] EUR prices (and VAT line) when Spain launches.

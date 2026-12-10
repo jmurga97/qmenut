@@ -9,7 +9,7 @@ import type { DrizzleDb } from "../client";
 import type { PlanCode } from "@qmenut/permissions";
 import type { BatchItem } from "drizzle-orm/batch";
 
-// Self-serve demos and staff-activated plans share one shape: no Stripe subscription and an end date in
+// Admin Business trials and staff-activated plans share one shape: no Stripe subscription and an end date in
 // `current_period_end`. Ops-created trials have no end date and never expire.
 
 export async function isHostTaken({ db, host }: { db: DrizzleDb; host: string }): Promise<boolean> {
@@ -26,22 +26,20 @@ export async function hasAnyMembership({ db, userId }: { db: DrizzleDb; userId: 
   return Boolean(row);
 }
 
-export interface CreateTrialTenantInput {
+export interface CreateSignupTenantInput {
   db: DrizzleDb;
   owner: { userId: string; phone: string; marketingConsent: boolean };
   restaurant: { name: string; countryCode: string; sourceCurrency: string; timezone: string };
   host: string;
-  trialEndsAt: number;
 }
 
-/** Same rows as `qmenut-ops create-tenant`, minus menu content: a Business trial with an end date. */
-export async function createTrialTenant({
+/** Same rows as `qmenut-ops create-tenant`, minus menu content: one published branch on free Basic. */
+export async function createSignupTenant({
   db,
   owner,
   restaurant,
   host,
-  trialEndsAt,
-}: CreateTrialTenantInput): Promise<{ restaurantId: string; branchId: string }> {
+}: CreateSignupTenantInput): Promise<{ restaurantId: string; branchId: string }> {
   const now = Date.now();
   const restaurantId = crypto.randomUUID();
   const branchId = crypto.randomUUID();
@@ -72,17 +70,18 @@ export async function createTrialTenant({
       restaurantId,
       name: restaurant.name,
       customDomain: host,
-      planCode: "business",
+      planCode: "basic",
       createdAt: now,
       updatedAt: now,
     }),
+    // No end date: the branch can still start its one Business trial from Billing.
     db.insert(branchSubscriptions).values({
       id: crypto.randomUUID(),
       restaurantId,
       branchId,
-      planCode: "business",
-      status: "trialing",
-      currentPeriodEnd: trialEndsAt,
+      planCode: "basic",
+      status: "active",
+      currentPeriodEnd: null,
       createdAt: now,
       updatedAt: now,
     }),
@@ -113,7 +112,7 @@ export async function countFounders(db: DrizzleDb): Promise<number> {
   return row?.value ?? 0;
 }
 
-// The first owner of the restaurant; demos have exactly one.
+// The first owner of the restaurant; self-serve signups have exactly one.
 const ownerField = <T>(column: typeof users.email | typeof users.name | typeof users.phone) => sql<T>`(
   SELECT ${column} FROM ${restaurantUsers} JOIN ${users} ON ${users.id} = ${restaurantUsers.userId}
   WHERE ${restaurantUsers.restaurantId} = ${branchSubscriptions.restaurantId} AND ${restaurantUsers.roleCode} = 'owner'
@@ -153,7 +152,7 @@ export async function listSubscriptions(db: DrizzleDb) {
     .all();
 }
 
-/** Subscriptions we bill outside Stripe (demos and staff-activated plans) whose end date falls in (after, until]. */
+/** Subscriptions we bill outside Stripe (admin trials and staff-activated plans) whose end date falls in (after, until]. */
 export async function listManualSubscriptionsEnding({
   db,
   after,
@@ -194,8 +193,11 @@ export async function expireManualSubscription({ db, row }: { db: DrizzleDb; row
   const now = Date.now();
   const stillExpired = sql`exists (select 1 from ${branchSubscriptions} where ${match})`;
   const branchMatches = and(eq(branches.id, row.branchId), stillExpired);
+  // Free Basic is single-location (`assertPlanAllowed`): one branch stays online on Basic, several go dark.
+  const multiBranch = sql`(select count(*) from ${branches} b where b.restaurant_id = ${row.restaurantId} and b.deleted_at is null) > 1`;
+  const isActive = sql`case when ${multiBranch} then 0 else ${branches.isActive} end`;
   await db.batch([
-    db.update(branches).set({ isActive: false, planCode: "basic", updatedAt: now }).where(branchMatches),
+    db.update(branches).set({ isActive, planCode: "basic", updatedAt: now }).where(branchMatches),
     db
       .update(branchSubscriptions)
       .set({
@@ -267,7 +269,7 @@ export function upsertManualSubscriptionStatement({ db, data }: { db: DrizzleDb;
     .onConflictDoUpdate({ target: branchSubscriptions.branchId, set: values });
 }
 
-/** Public menu on or off; an expired demo or unpaid plan goes dark but keeps every row. */
+/** Public menu on or off; an unpaid plan of a multi-branch restaurant goes dark but keeps every row. */
 export function setBranchActiveStatement({
   db,
   restaurantId,

@@ -117,7 +117,7 @@ Compiled into bundles; changing one means rebuild + redeploy.
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Web     | `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`).        |
 | Admin   | `VITE_API_BASE_URL`, `VITE_SENTRY_DSN`, `VITE_DEV_FIXED_OTP` (dev only).                                                             |
-| Web     | `VITE_ADMIN_ORIGIN`, `VITE_LANDING_ORIGIN` (comma list): parents allowed to drive the theme preview iframe.                          |
+| Web     | `VITE_ADMIN_ORIGIN`: the parent allowed to drive the theme preview iframe.                                                           |
 | Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one). |
 
 Runtime `SENTRY_DSN` for api and web lives in each `wrangler.jsonc` environment.
@@ -163,9 +163,9 @@ Cloudflare Images, so the adapter does not provision their bindings.
 - Admin and API must share the `qmenut.app` registrable domain (same-site cookies). Moving them apart needs `cookieMode: "cross-site"` in `apps/api/src/auth/create-auth.ts`.
 - Tenant DNS must be on Cloudflare (or Cloudflare for SaaS). The attached hostname must equal `branches.customDomain` after normalization.
 
-## Self-serve demos (`*.qmenut.app`)
+## Self-serve sign-ups (`*.qmenut.app`)
 
-Workers **Custom Domains do not accept wildcards** (the Domains tab refuses `*`), and a zone allows at most 100 of them. Demos use a wildcard **route** instead, set once in the dashboard (not in `wrangler.jsonc`: a deploy would sync routes and could drop the tenant custom domains attached by hand).
+Workers **Custom Domains do not accept wildcards** (the Domains tab refuses `*`), and a zone allows at most 100 of them. Sign-ups use a wildcard **route** instead, set once in the dashboard (not in `wrangler.jsonc`: a deploy would sync routes and could drop the tenant custom domains attached by hand).
 
 1. DNS › Add record: `AAAA` `*` → `100::`, **Proxied**.
 2. Workers & Pages › `qmenut-web` › Domains & Routes › Add route: `*.qmenut.app/*`, zone `qmenut.app`.
@@ -173,11 +173,11 @@ Workers **Custom Domains do not accept wildcards** (the Domains tab refuses `*`)
 4. Check: `curl https://api.qmenut.app/health` → `{"status":"ok"}`, admin and lab load, a `media.qmenut.app` image loads, and `https://<any-new-slug>.qmenut.app` answers from `qmenut-web` (404 until it exists).
 5. Turnstile › Add widget for `qmenut.app` and `www.qmenut.app` (managed). Site key → `turnstileSiteKey` in `scripts/deploy.ts`; secret → `TURNSTILE_SECRET_KEY`.
 6. Stripe (Spain only; Venezuela pays the team): coupon `amount_off` 16 EUR, `duration: repeating`, 12 months, applies to the Business product → `STRIPE_COUPON_FOUNDER`.
-7. Deploy `ming-email-worker` (template `trial-notice`) before the API.
+7. Deploy `ming-email-worker` (templates `trial-welcome`, `trial-notice`) before the API.
 
-The production deploy also updates `qmenut-web-dev` before publishing the landing: its template previews need the landing's allowed origin. The preview tenants and their HTTPS certificates must remain available.
+The production deploy also updates `qmenut-web-dev` before publishing the landing: the landing's showcase frames the dev template tenants (`*.dev.qmenut.app`). Those tenants and their HTTPS certificates must remain available.
 
-`*.dev.qmenut.app` is a second-level wildcard: Universal SSL does not cover it, so dev demos need an Advanced Certificate. Test sign-up locally or in production.
+`*.dev.qmenut.app` is a second-level wildcard: Universal SSL does not cover it, so dev sign-ups need an Advanced Certificate. Test sign-up locally or in production.
 
 ## New tenant
 
@@ -223,19 +223,19 @@ Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly
 
 ## Stripe
 
-1. Configure the Business recurring price in `STRIPE_PRICE_BUSINESS`. Retain the historical `STRIPE_PRICE_BASIC` ID for webhooks on existing paid Basic subscriptions.
+1. Configure the Business recurring price in `STRIPE_PRICE_BUSINESS`, the only paid price.
 2. Webhook `https://api.qmenut.app/webhooks/stripe` with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`.
 3. Its signing secret → `STRIPE_WEBHOOK_SECRET`. Redeploy the API after changing price IDs.
-4. Enable subscription cancellations in the Stripe Customer Portal and set them to take effect at the end of the billing period. Remove the legacy Basic price from the portal's available plan changes.
+4. Enable subscription cancellations in the Stripe Customer Portal and set them to take effect at the end of the billing period.
 
 `sync-subscription-state.ts` ignores unknown prices and subscriptions without `restaurantId`/`branchId` metadata.
 
 ## Crons
 
-| Schedule     | Env       | Job                                                                                                                              |
-| ------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders, referral batch preparation and expired referral links |
-| `45 4 * * *` | prod      | PostHog → D1 aggregates (last 3 days), 15-day owner digest email; demo and manual-plan reminders (5 days left) and expiry        |
+| Schedule     | Env       | Job                                                                                                                                 |
+| ------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders, referral batch preparation and expired referral links    |
+| `45 4 * * *` | prod      | PostHog → D1 aggregates (last 3 days), 15-day owner digest email; Business-trial and manual-plan reminders (5 days left) and expiry |
 
 The digest is at-least-once (no idempotency in the email worker) and has no unsubscribe yet.
 

@@ -181,6 +181,7 @@ const es: Market = {
         "Tu dominio y tu marca",
         "Fidelización, promociones y estadísticas",
         "Reservas",
+        "Pruébalo 14 días sin tarjeta desde el panel",
       ],
     },
   ],
@@ -199,7 +200,7 @@ const es: Market = {
     ],
     [
       "¿Quién carga mi carta?",
-      "Tú, desde el panel: empiezas la prueba gratis, cargas tus platos y se publican al momento. Si lo prefieres, te ayudamos por WhatsApp.",
+      "Tú, desde el panel: creas tu web gratis, cargas tus platos y se publican al momento. Si lo prefieres, te ayudamos por WhatsApp.",
     ],
     [
       "¿Necesito conocimientos técnicos?",
@@ -339,6 +340,7 @@ const ve: Market = {
         "Fidelización y promociones",
         "Estadísticas e idiomas",
         "Reservas",
+        "Pruébalo 14 días sin tarjeta desde el panel",
       ],
     },
   ],
@@ -357,7 +359,7 @@ const ve: Market = {
     ],
     [
       "¿Quién carga mi menú?",
-      "Tú, desde el panel: empiezas la prueba gratis, cargas tus platos y se publican al momento. Si lo prefieres, te ayudamos por WhatsApp.",
+      "Tú, desde el panel: creas tu web gratis, cargas tus platos y se publican al momento. Si lo prefieres, te ayudamos por WhatsApp.",
     ],
     [
       "¿Necesito conocimientos técnicos?",

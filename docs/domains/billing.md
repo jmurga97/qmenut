@@ -1,6 +1,6 @@
 # Billing
 
-Basic is free without a card or an expiry date. Business uses one subscription per branch and offers a 14-day trial. See [Plan features](../sales/plan-features.md).
+Basic is free without a card or an expiry date, and self-serve sign-up lands on it. Business uses one subscription per branch; a free Basic branch can try it once for 14 days from Billing, without a card. See [Plan features](../sales/plan-features.md).
 
 ```mermaid
 sequenceDiagram
@@ -8,7 +8,7 @@ sequenceDiagram
   participant A as qmenut-api
   participant S as Stripe
   O->>A: billing.checkout(branch, plan) / changePlan
-  A->>S: Business Checkout / Portal cancellation or upgrade
+  A->>S: Business Checkout / Portal cancellation
   O->>S: pays / confirms change
   S->>A: POST /webhooks/stripe
   A->>A: syncSubscriptionState → branch_subscriptions + branches.plan_code
@@ -28,19 +28,21 @@ sequenceDiagram
 
 ## Rules
 
-- `checkout`: Basic activates an eligible single branch directly. Business opens Stripe Checkout and grants a trial to branches that have never had one.
-- `changePlan`: moving to free Basic uses the Customer Portal cancellation flow. The Stripe webhook applies Basic when the subscription ends. The portal also supports upgrading a legacy paid Basic subscription to Business.
+- `startTrial`: a free Basic branch that never had a trial or subscription (no `stripe_subscription_id`, no `current_period_end`) gets a manual Business `trialing` row ending in 14 days. No Stripe, no card; it works the same in Venezuela.
+- `checkout`: Basic activates an eligible single branch directly. Business opens Stripe Checkout and grants a Stripe trial only to branches that never had one (same rule as `startTrial`, so an admin trial is never followed by a second one).
+- `changePlan`: moving a paid Business branch to free Basic uses the Customer Portal cancellation flow. The Stripe webhook applies Basic when the subscription ends.
 - Billing writes are owner-only (`billing.manage`).
 - Stripe webhooks are the source of truth for paid subscription state.
 
 ## Plans billed outside Stripe
 
-Self-serve demos and staff-activated plans share one shape: no `stripe_subscription_id` and an end date in `current_period_end`. Ops-created `trialing` rows keep it `NULL` and never expire.
+Admin Business trials and staff-activated plans share one shape: no `stripe_subscription_id` and an end date in `current_period_end`. Ops-created `trialing` rows keep it `NULL` and never expire.
 
-- **Demo** (`/empezar`, `modules/signup/`): Business, `trialing`, 14 days. One per email (an email with any membership is refused). Its later Checkout gets no Stripe trial.
-- **Manual plan** (Lab › Restaurantes, `modules/lab/lab-subscriptions.ts`): staff activate free Basic, record a Business payment made outside Stripe (Venezuela: Zelle, Binance, Pago Móvil), or extend a demo.
-- **Daily cron** (`manual-subscription-jobs.ts`): sends reminders five days before a manual Business plan or demo ends. At expiry it cancels the subscription, sets the effective plan to Basic, and takes the menu offline. Activating Basic or Business republishes the menu.
-- **Venezuela**: the admin displays a WhatsApp button for Business. Basic activation is available directly in the admin.
+- **Sign-up** (`/empezar`, `modules/signup/`): creates the restaurant on free Basic, published, with an `active` Basic row and no end date. One restaurant per email (an email with any membership is refused), behind Turnstile and an email code.
+- **Business trial** (Admin › Billing, `startBusinessTrial` in `create-checkout-session.ts`): see `startTrial` above.
+- **Manual plan** (Lab › Restaurantes, `modules/lab/lab-subscriptions.ts`): staff activate free Basic, record a Business payment made outside Stripe (Venezuela: Zelle, Binance, Pago Móvil), or extend a trial.
+- **Daily cron** (`manual-subscription-jobs.ts`): sends reminders five days before a manual Business trial or plan ends. At expiry it cancels the subscription and sets the effective plan to Basic. A single-branch restaurant stays online on free Basic; with several branches the expired branch goes offline (Basic is single-location, see `assertPlanAllowed`). The `trial-ended` / `plan-ended` emails say which, through `menuOnline`. Activating Basic or Business republishes an offline menu.
+- **Venezuela**: the admin displays a WhatsApp button for paid Business. The Business trial and Basic activation are available directly in the admin.
 - `writeBranchPlan` (`sync-subscription-state.ts`) updates the effective plan, theme and public cache for Stripe, Lab and Basic activation.
 
 ## Founder price
@@ -57,15 +59,14 @@ The first 100 Business restaurants (both markets) pay 39/month for their first y
 
 ## Key files
 
-| Concern               | Path                                                                         |
-| --------------------- | ---------------------------------------------------------------------------- |
-| Router + handlers     | `apps/api/src/modules/billing/` (`sync-subscription-state.ts` is the funnel) |
-| Stripe / plan catalog | `apps/api/src/lib/stripe/stripe-provider.ts`, `lib/billing/plan-catalog.ts`  |
-| Repository            | `packages/db/src/repositories/billing.repository.ts`                         |
-| Admin UI              | `apps/admin/src/app/routes/_auth.billing.tsx`                                |
+| Concern           | Path                                                                         |
+| ----------------- | ---------------------------------------------------------------------------- |
+| Router + handlers | `apps/api/src/modules/billing/` (`sync-subscription-state.ts` is the funnel) |
+| Stripe            | `apps/api/src/lib/stripe/stripe-provider.ts`                                 |
+| Repository        | `packages/db/src/repositories/billing.repository.ts`                         |
+| Admin UI          | `apps/admin/src/app/routes/_auth.billing.tsx`                                |
 
 ## Limitations
 
-- `STRIPE_PRICE_BUSINESS` is the current recurring price. `STRIPE_PRICE_BASIC` recognizes existing paid subscriptions in Stripe webhooks.
-- The webhook maps one price per plan. Annual billing or a price change needs `planCodeFor` to map by product.
+- `STRIPE_PRICE_BUSINESS` is the only paid price; the webhook ignores subscriptions on any other price. Annual billing or a price change needs `syncSubscriptionState` to map by product.
 - Live mode needs live prices, secret key and webhook secret together.

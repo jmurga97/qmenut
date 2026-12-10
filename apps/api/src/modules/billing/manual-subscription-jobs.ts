@@ -1,5 +1,5 @@
 import { createDb } from "@qmenut/db/client";
-import { getBranch } from "@qmenut/db/repositories/admin-branches.repository";
+import { getBranch, listBranchPlanCodes } from "@qmenut/db/repositories/admin-branches.repository";
 import {
   clearExpiryNotice,
   expireManualSubscription,
@@ -24,10 +24,13 @@ async function sendNotice({
   env,
   row,
   kind,
+  menuOnline,
 }: {
   env: RuntimeEnv;
   row: SubscriptionListRow;
   kind: NoticeKind;
+  /** Whether the public menu stays published on free Basic once the plan ends. */
+  menuOnline: boolean;
 }): Promise<void> {
   if (!row.ownerEmail) return;
   const response = await env.EMAIL_WORKER.fetch(SEND_PATH, {
@@ -42,6 +45,7 @@ async function sendNotice({
         restaurantName: row.restaurantName,
         ownerName: row.ownerName ?? "",
         daysLeft: REMINDER_DAYS,
+        menuOnline,
         panelUrl: `${env.ADMIN_APP_URL}/billing`,
       },
       metadata: { requestId: crypto.randomUUID(), source: "trial-notice" },
@@ -63,13 +67,14 @@ async function finishExpiry({
   if (!branch || !row.expiryNotice) return;
   if (branch.customDomain) await syncBasicThemeFlag({ env, host: branch.customDomain, planCode: branch.planCode });
   await bumpPublicContentVersionForBranch({ db, env, restaurantId: row.restaurantId, branchId: row.branchId });
-  await sendNotice({ env, row, kind: row.expiryNotice });
+  await sendNotice({ env, row, kind: row.expiryNotice, menuOnline: branch.isActive });
   await clearExpiryNotice({ db, row });
 }
 
 /**
- * Daily: plans billed outside Stripe (self-serve demos, staff-activated Venezuelan plans) get a reminder
- * five days before they end, and are switched off once they end. Rows and menu stay; paying turns it back on.
+ * Daily: plans billed outside Stripe (admin Business trials, staff-activated Venezuelan plans) get a reminder
+ * five days before they end. Once they end the branch falls back to free Basic: a single branch stays online,
+ * several go dark. Rows and menu stay; paying brings Business back.
  */
 export async function runManualSubscriptionJobs(env: RuntimeEnv): Promise<void> {
   const db = createDb(env.DB);
@@ -84,9 +89,11 @@ export async function runManualSubscriptionJobs(env: RuntimeEnv): Promise<void> 
   const expired = await listManualSubscriptionsEnding({ db, after: 0, until: now });
 
   const jobs = [
-    ...ending.map(
-      (row) => () => sendNotice({ env, row, kind: row.status === "trialing" ? "trial-ending" : "plan-ending" }),
-    ),
+    ...ending.map((row) => async () => {
+      const branchPlans = await listBranchPlanCodes({ db, restaurantId: row.restaurantId });
+      const kind = row.status === "trialing" ? "trial-ending" : "plan-ending";
+      await sendNotice({ env, row, kind, menuOnline: branchPlans.length <= 1 });
+    }),
     ...expired.map((row) => () => expireManualSubscription({ db, row })),
   ];
 

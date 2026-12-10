@@ -7,6 +7,7 @@ import {
   getChangePlanMutationOptions,
   getCheckoutMutationOptions,
   getPortalMutationOptions,
+  getStartTrialMutationOptions,
 } from "../api";
 
 import type { PlanCode } from "@qmenut/permissions";
@@ -16,11 +17,13 @@ export function useBillingController() {
   const checkout = useMutation(getCheckoutMutationOptions({ trpc }));
   const changePlan = useMutation(getChangePlanMutationOptions({ trpc }));
   const portal = useMutation(getPortalMutationOptions({ trpc }));
+  const startTrial = useMutation(getStartTrialMutationOptions({ trpc }));
   return {
     overview,
-    busy: checkout.isPending || changePlan.isPending || portal.isPending,
+    busy: checkout.isPending || changePlan.isPending || portal.isPending || startTrial.isPending,
     changePlan: (branchId: string, planCode: PlanCode) => changePlan.mutate({ branchId, planCode }),
     openPortal: () => portal.mutate(),
     subscribe: (branchId: string, planCode: PlanCode) => checkout.mutate({ branchId, planCode }),
+    startTrial: (branchId: string) => startTrial.mutate({ branchId }),
   };
 }
