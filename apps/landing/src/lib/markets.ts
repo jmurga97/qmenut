@@ -167,8 +167,8 @@ const es: Market = {
     {
       name: "Basic",
       description: "Tu carta en línea, lista para compartir.",
-      price: 15,
-      highlights: ["Carta con fotos, variantes y alérgenos", "Contacto, mapa y horarios", "Para un local"],
+      price: 0,
+      highlights: ["Carta con variantes y alérgenos", "Logo y foto de portada", "Contacto completo", "Para un local"],
     },
     {
       name: "Business",
@@ -176,6 +176,7 @@ const es: Market = {
       price: 55,
       highlights: [
         "Todo lo de Basic",
+        "Fotos de platos y categorías",
         "Tu carta en 14 idiomas, traducida sola",
         "Tu dominio y tu marca",
         "Fidelización, promociones y estadísticas",
@@ -223,8 +224,10 @@ const es: Market = {
     ],
   ],
   rows: [
-    ["Carta con fotos, variantes y alérgenos", "yes", "yes"],
-    ["Contacto, mapa y horarios", "yes", "yes"],
+    ["Carta con variantes y alérgenos", "yes", "yes"],
+    ["Logo y foto de portada", "yes", "yes"],
+    ["Fotos de platos, categorías y galería", "no", "yes"],
+    ["Contacto, mapa, horarios y reseñas de Google", "yes", "yes"],
     ["Panel de edición", "yes", "yes"],
     ["Idiomas con traducción automática", "no", "yes"],
     ["Dominio propio", "no", "yes"],
@@ -316,8 +319,14 @@ const ve: Market = {
     {
       name: "Basic",
       description: "Tu menú en línea, listo para compartir.",
-      price: 15,
-      highlights: ["Menú con fotos, variantes y alérgenos", "Precios en dólares y bolívares", "Para un local"],
+      price: 0,
+      highlights: [
+        "Menú con variantes y alérgenos",
+        "Logo y foto de portada",
+        "Contacto completo",
+        "Precios en dólares y bolívares",
+        "Para un local",
+      ],
     },
     {
       name: "Business",
@@ -325,6 +334,7 @@ const ve: Market = {
       price: 55,
       highlights: [
         "Todo lo de Basic",
+        "Fotos de platos y categorías",
         "Tu dominio y tu marca",
         "Fidelización y promociones",
         "Estadísticas e idiomas",
@@ -368,8 +378,10 @@ const ve: Market = {
     ],
   ],
   rows: [
-    ["Menú con fotos, variantes y alérgenos", "yes", "yes"],
-    ["Contacto, mapa y horarios", "yes", "yes"],
+    ["Menú con variantes y alérgenos", "yes", "yes"],
+    ["Logo y foto de portada", "yes", "yes"],
+    ["Fotos de platos, categorías y galería", "no", "yes"],
+    ["Contacto, mapa, horarios y reseñas de Google", "yes", "yes"],
     ["Panel de edición", "yes", "yes"],
     ["Precios en dólares y bolívares", "yes", "yes"],
     ["Dominio propio", "no", "yes"],

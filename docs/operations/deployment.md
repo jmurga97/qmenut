@@ -223,9 +223,10 @@ Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly
 
 ## Stripe
 
-1. Create Basic and Business recurring prices → `STRIPE_PRICE_BASIC` / `STRIPE_PRICE_BUSINESS` in the API `vars`.
+1. Configure the Business recurring price in `STRIPE_PRICE_BUSINESS`. Retain the historical `STRIPE_PRICE_BASIC` ID for webhooks on existing paid Basic subscriptions.
 2. Webhook `https://api.qmenut.app/webhooks/stripe` with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`.
 3. Its signing secret → `STRIPE_WEBHOOK_SECRET`. Redeploy the API after changing price IDs.
+4. Enable subscription cancellations in the Stripe Customer Portal and set them to take effect at the end of the billing period. Remove the legacy Basic price from the portal's available plan changes.
 
 `sync-subscription-state.ts` ignores unknown prices and subscriptions without `restaurantId`/`branchId` metadata.
 

@@ -10,7 +10,7 @@ import type { BranchSubscriptionRow } from "@qmenut/db/repositories/billing.repo
 export interface BillingBranchOverview {
   branchId: string;
   branchName: string;
-  planCode: BranchSubscriptionRow["planCode"] | null;
+  planCode: BranchSubscriptionRow["planCode"];
   status: BranchSubscriptionRow["status"] | null;
   /** False for operator-created trials, which have no Stripe subscription to manage yet. */
   hasStripeSubscription: boolean;
@@ -53,7 +53,7 @@ export async function getBillingOverview({ db, restaurantId }: GetBillingOvervie
       return {
         branchId: branch.id,
         branchName: branch.name,
-        planCode: subscription?.planCode ?? null,
+        planCode: branch.planCode,
         status: subscription?.status ?? null,
         hasStripeSubscription: Boolean(subscription?.stripeSubscriptionId),
         cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,

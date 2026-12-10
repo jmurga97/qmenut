@@ -82,10 +82,10 @@ interface WriteBranchPlanInput {
   planCode: PlanCode;
   /** Public menu on/off; undefined leaves it as it is. */
   isActive?: boolean;
-  subscription: BatchItem<"sqlite">;
+  subscription?: BatchItem<"sqlite">;
 }
 
-/** One write path for Stripe, staff activations and demo expiry: subscription row, branch plan, theme flag, cache. */
+/** Updates the effective plan, theme and cache. Paid changes also persist their subscription. */
 export async function writeBranchPlan({
   db,
   env,
@@ -98,8 +98,8 @@ export async function writeBranchPlan({
   const branch = await getBranch({ db, restaurantId, branchId });
 
   await db.batch([
-    subscription,
     updateBranchPlanStatement({ db, restaurantId, branchId, planCode }),
+    ...(subscription ? [subscription] : []),
     ...(isActive === undefined ? [] : [setBranchActiveStatement({ db, restaurantId, branchId, isActive })]),
   ]);
 

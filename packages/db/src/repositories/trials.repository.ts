@@ -144,7 +144,7 @@ export type SubscriptionListRow = Awaited<ReturnType<typeof listSubscriptions>>[
 // ponytail: whole table, newest first; paginate past a few thousand restaurants.
 export async function listSubscriptions(db: DrizzleDb) {
   return db
-    .select(subscriptionRow)
+    .select({ ...subscriptionRow, planCode: branches.planCode })
     .from(branchSubscriptions)
     .innerJoin(branches, eq(branches.id, branchSubscriptions.branchId))
     .innerJoin(restaurants, eq(restaurants.id, branchSubscriptions.restaurantId))
@@ -171,6 +171,7 @@ export async function listManualSubscriptionsEnding({
     .where(
       and(
         isNull(branchSubscriptions.stripeSubscriptionId),
+        eq(branchSubscriptions.planCode, "business"),
         inArray(branchSubscriptions.status, ["trialing", "active"]),
         isNotNull(branchSubscriptions.currentPeriodEnd),
         gt(branchSubscriptions.currentPeriodEnd, after),
@@ -185,6 +186,7 @@ export async function expireManualSubscription({ db, row }: { db: DrizzleDb; row
   if (row.endsAt === null || (row.status !== "trialing" && row.status !== "active")) return;
   const match = and(
     eq(branchSubscriptions.branchId, row.branchId),
+    eq(branchSubscriptions.planCode, "business"),
     eq(branchSubscriptions.status, row.status),
     eq(branchSubscriptions.currentPeriodEnd, row.endsAt),
     isNull(branchSubscriptions.stripeSubscriptionId),

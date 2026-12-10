@@ -3,6 +3,7 @@ import { imageUploads } from "@qmenut/db/schema/images";
 import { imageAssignmentsRouter } from "./image-assignment.router";
 import { createImageUploadSchema, getImageUploadSchema } from "./image-input.schema";
 import { createImageUpload, getImageUpload } from "./image-worker.client";
+import { requireFeature } from "../../lib/billing/entitlement";
 import { router, tenantProcedure } from "../../trpc/trpc";
 import { assertBranchAccess } from "../admin-tenant/assert-branch-access";
 import { requirePermission } from "../admin-tenant/require-permission";
@@ -23,6 +24,10 @@ export const adminImagesRouter = router({
       restaurantId: ctx.tenant.restaurantId,
       branchId: input.branchId,
     });
+
+    if (input.purpose === "categoryImage" || input.purpose === "dishImage") {
+      await requireFeature(ctx, { feature: "menu.images", branchId: input.branchId });
+    }
 
     const upload = await createImageUpload({
       worker: ctx.env.IMAGE_WORKER,

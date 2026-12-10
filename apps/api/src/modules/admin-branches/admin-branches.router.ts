@@ -120,7 +120,6 @@ export const adminBranchesRouter = router({
       restaurantId: ctx.tenant.restaurantId,
       branchId: input.branchId,
     });
-    await requireFeature(ctx, { feature: "contact.googleReviews", branchId: input.branchId });
     const throttle = await ctx.env.GEOCODING_LIMITER.limit({ key: ctx.tenant.membershipId });
     if (!throttle.success) {
       throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Demasiadas búsquedas, espera un momento" });
@@ -155,8 +154,6 @@ export const adminBranchesRouter = router({
       restaurantId: ctx.tenant.restaurantId,
       branchId: input.branchId,
     });
-    // Turning reviews off stays allowed after a downgrade.
-    if (input.enabled) await requireFeature(ctx, { feature: "contact.googleReviews", branchId: input.branchId });
     const changed = branch.googlePlaceId !== input.placeId || branch.googleReviewsEnabled !== input.enabled;
     if (!changed) return { id: input.branchId };
 
@@ -183,13 +180,6 @@ export const adminBranchesRouter = router({
       branchId: input.branchId,
     });
     const existingPhotos = await listBranchPhotos({ db: ctx.db, branchId: input.branchId });
-    const photoCount = input.imageChanges
-      ? (input.imageChanges.gallery?.length ?? existingPhotos.length)
-      : input.photos.length;
-    // Basic keeps only the cover photo: a gallery kept from Business may shrink but not grow.
-    if (photoCount > Math.max(1, existingPhotos.length)) {
-      await requireFeature(ctx, { feature: "contact.gallery", branchId: input.branchId });
-    }
     return imageSaveOperation({
       db: ctx.db,
       restaurantId: ctx.tenant.restaurantId,
@@ -198,6 +188,16 @@ export const adminBranchesRouter = router({
       scope: "branches.save",
       input,
       save: async ({ statements }) => {
+        const photos = input.imageChanges ? input.imageChanges.gallery : input.photos;
+        if (photos) {
+          const existingUrls = new Set(existingPhotos.map((photo) => photo.url));
+          const newPhotos = photos.filter((photo) => !photo.url || !existingUrls.has(photo.url));
+          const changesGallery =
+            photos.length > Math.max(1, existingPhotos.length) ||
+            newPhotos.some((photo) => photo.position !== 0) ||
+            (newPhotos.length > 0 && photos.filter((photo) => photo.position === 0).length !== 1);
+          if (changesGallery) await requireFeature(ctx, { feature: "branch.gallery", branchId: input.branchId });
+        }
         const images = await prepareBranchImageSave({
           db: ctx.db,
           env: ctx.env,

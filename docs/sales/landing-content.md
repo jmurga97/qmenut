@@ -12,8 +12,7 @@ for scope, [`playbook-comercial.md`](./playbook-comercial.md) for claims we neve
 - Slogan: **La presencia digital de tu restaurante, a la altura de lo que sirves.**
 - Buyer: new concepts with a strong brand that care how they present themselves. Fine
   dining leans on reservations and languages; cafés lean on loyalty and promotions.
-- Pricing: Basic 15 USD, Business 55 USD (Venezuela goes first), 14-day trial with card up
-  front. No annual plan yet.
+- Pricing: Basic is free without a card. Business is 55 USD in Venezuela and 55 EUR in Spain per month, with a 14-day demo.
   Launch promotions are never published; they are offered at the owner's discretion.
 - Delivery is shown as **coming soon** and gets its own prominent section: it is the
   biggest gain the product will offer.
@@ -43,23 +42,24 @@ Every figure must link to its primary source before publishing (see To-dos).
 The home page groups features by what the owner gets, following the guest's path:
 **que te encuentren → que te elijan → que vuelvan**, plus two owner-side groups.
 
-| Group                  | Features                                                             | Plan                    |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------- |
-| Que te encuentren      | Structured menu for Google and AI (JSON-LD, sitemap)                 | Both                    |
-|                        | Own domain                                                           | Business                |
-|                        | Languages + hreflang                                                 | Business                |
-|                        | Google reviews and photo gallery                                     | Business                |
-| Que te elijan          | Mobile-first menu, photos, variants, extras, allergens               | Both                    |
-|                        | USD prices with bolívares at the rate you choose                     | Both                    |
-|                        | Five templates, brand colors and fonts, no QMenut badge              | Business                |
-|                        | Featured dishes and promotions                                       | Business                |
-| Que vuelvan            | Loyalty points without an app or plastic card                        | Business                |
-|                        | Installable app on the guest's home screen                           | Business                |
-|                        | Reservations                                                         | Business (próximamente) |
-| Que no te cueste       | Admin panel, sold-out toggle, QR and printable QR                    | Both                    |
-|                        | Time-based menus, printable PDF menu, staff roles, several locations | Business                |
-| Que sepas qué funciona | Analytics and the email digest                                       | Business                |
-| Que el canal sea tuyo  | Pickup and delivery orders from your own channel                     | Delivery (próximamente) |
+| Group                  | Features                                                                       | Plan                    |
+| ---------------------- | ------------------------------------------------------------------------------ | ----------------------- |
+| Que te encuentren      | Structured menu for Google and AI (JSON-LD, sitemap)                           | Both                    |
+|                        | Own domain                                                                     | Business                |
+|                        | Languages + hreflang                                                           | Business                |
+|                        | Contact page with map, hours, phone, WhatsApp, social links and Google reviews | Both                    |
+| Que te elijan          | Mobile-first menu, logo, cover photo, variants, extras, allergens              | Both                    |
+|                        | Dish and category photos, additional branch photos                             | Business                |
+|                        | USD prices with bolívares at the rate you choose                               | Both                    |
+|                        | Five templates, brand colors and fonts, no QMenut badge                        | Business                |
+|                        | Featured dishes and promotions                                                 | Business                |
+| Que vuelvan            | Loyalty points without an app or plastic card                                  | Business                |
+|                        | Installable app on the guest's home screen                                     | Business                |
+|                        | Reservations                                                                   | Business (próximamente) |
+| Que no te cueste       | Admin panel, sold-out toggle, QR and printable QR                              | Both                    |
+|                        | Time-based menus, printable PDF menu, staff roles, several locations           | Business                |
+| Que sepas qué funciona | Analytics and the email digest                                                 | Business                |
+| Que el canal sea tuyo  | Pickup and delivery orders from your own channel                               | Delivery (próximamente) |
 
 ### How we phrase visibility and the domain
 
@@ -155,7 +155,7 @@ Basic is described positively, never as a lesser domain:
     ([nisiacafeteria.com](https://nisiacafeteria.com)): own domain, live menu, and a short
     look at what Google reads from it (dishes, prices, hours). Needs Nisia's OK.
 
-11. **Precios.** Three cards: Basic 15 USD/mes, Business 55 USD/mes, Delivery "Próximamente".
+11. **Precios.** Basic gratis sin tarjeta, Business 55 USD o EUR al mes, Delivery "Próximamente".
     One line of what each is for, "14 días de prueba", and a link to `/precios`.
 
 12. **Preguntas frecuentes.** From the playbook's objections:

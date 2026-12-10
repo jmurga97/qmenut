@@ -83,8 +83,8 @@ export type PlanFeature =
   | "promotions"
   | "highlights"
   | "menu.schedules"
-  | "contact.gallery"
-  | "contact.googleReviews"
+  | "menu.images"
+  | "branch.gallery"
   | "languages"
   | "loyalty"
   | "pwa"
@@ -101,8 +101,8 @@ const PLAN_FEATURES: Record<PlanCode, readonly PlanFeature[]> = {
     "promotions",
     "highlights",
     "menu.schedules",
-    "contact.gallery",
-    "contact.googleReviews",
+    "menu.images",
+    "branch.gallery",
     "languages",
     "loyalty",
     "pwa",

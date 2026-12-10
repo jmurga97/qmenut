@@ -243,13 +243,15 @@ function CategoryForm({ branchId, categoryId }: { branchId: string; categoryId?:
           <div className="admin-form-grid">
             <FormTextInput<CategoryFormValues> label={i18n.t("menu___Nombre")} name={"name"} />
             <FormTextarea<CategoryFormValues> label={i18n.t("menu___Descripción")} name={"description"} rows={3} />
-            <SingleImageUploadControl
-              disabled={controller.busy}
-              draft={controller.image.draft}
-              label={i18n.t("menu___Imagen de categoría")}
-              onRemove={controller.image.remove}
-              onSelect={controller.image.selectFile}
-            />
+            <PlanLock feature={"menu.images"}>
+              <SingleImageUploadControl
+                disabled={controller.busy}
+                draft={controller.image.draft}
+                label={i18n.t("menu___Imagen de categoría")}
+                onRemove={controller.image.remove}
+                onSelect={controller.image.selectFile}
+              />
+            </PlanLock>
             <FormCheckbox<CategoryFormValues> label={i18n.t("menu___Categoría activa")} name={"isActive"} />
             <CategoryScheduleFields />
           </div>
@@ -311,13 +313,15 @@ function DishFields({ controller }: { controller: DishEditorController }) {
           )}
         </div>
         <FormTextarea<DishFormValues> label={i18n.t("menu___Descripción")} name={"description"} rows={3} />
-        <SingleImageUploadControl
-          disabled={controller.busy}
-          draft={controller.image.draft}
-          label={i18n.t("menu___Imagen del plato")}
-          onRemove={controller.image.remove}
-          onSelect={controller.image.selectFile}
-        />
+        <PlanLock feature={"menu.images"}>
+          <SingleImageUploadControl
+            disabled={controller.busy}
+            draft={controller.image.draft}
+            label={i18n.t("menu___Imagen del plato")}
+            onRemove={controller.image.remove}
+            onSelect={controller.image.selectFile}
+          />
+        </PlanLock>
       </section>
       <section className="admin-editor-section">
         <h2 className={"ming-section__title"}>{i18n.t("menu___Visibilidad en la carta")}</h2>

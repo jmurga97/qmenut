@@ -37,6 +37,10 @@ const format = new Intl.NumberFormat(market === "es" ? "es-ES" : "es-VE", {
               </small>
             </p>
           </>
+        ) : plan.price === 0 ? (
+          <p class="figure">
+            Gratis <small>· sin tarjeta</small>
+          </p>
         ) : (
           <p class="figure">
             {format.format(plan.price)} <small>/ mes · impuestos aparte</small>

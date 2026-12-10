@@ -1,5 +1,4 @@
 import { getGoogleReviewsConfig } from "@qmenut/db/repositories/google-reviews.repository";
-import { hasFeature } from "@qmenut/permissions";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -40,7 +39,7 @@ export const publicMenuRouter = router({
       request: ctx.request,
       host: input?.host,
     });
-    if (!tenant || !hasFeature([tenant.planCode], "contact.googleReviews")) return null;
+    if (!tenant) return null;
 
     const config = await getGoogleReviewsConfig({ db: ctx.db, tenant });
     if (!config?.enabled || !config.placeId) return null;

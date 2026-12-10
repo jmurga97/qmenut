@@ -5,14 +5,14 @@ import { TRPCError } from "@trpc/server";
 import Stripe from "stripe";
 
 import { getOrCreateStripeCustomer } from "./get-or-create-customer";
+import { writeBranchPlan } from "./sync-subscription-state";
 import { founderSlotsLeft } from "../../lib/billing/founders";
-import { priceIdFor } from "../../lib/billing/plan-catalog";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
 import { assertBranchAccess } from "../admin-tenant/assert-branch-access";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 import type { DrizzleDb } from "@qmenut/db/client";
-import type { PlanCode } from "@qmenut/db/repositories/billing.repository";
+import type { BranchSubscriptionRow, PlanCode } from "@qmenut/db/repositories/billing.repository";
 
 const BLOCKING_STATUSES = new Set(["active", "trialing", "past_due"]);
 const TRIAL_DAYS = 14;
@@ -43,6 +43,20 @@ export async function assertPlanAllowed({ db, restaurantId, planCode }: AssertPl
   }
 }
 
+async function activateBasicPlan({
+  db,
+  env,
+  restaurantId,
+  branchId,
+  existing,
+}: Omit<CreateCheckoutSessionInput, "planCode" | "userEmail"> & { existing: BranchSubscriptionRow | null }) {
+  if (existing?.planCode === "business" && existing.status !== "canceled") {
+    throw new TRPCError({ code: "CONFLICT", message: "La sucursal ya tiene un plan Business vigente" });
+  }
+  await writeBranchPlan({ db, env, restaurantId, branchId, planCode: "basic", isActive: true });
+  return { url: `${env.ADMIN_APP_URL}/billing` };
+}
+
 export async function createCheckoutSession({
   db,
   env,
@@ -59,6 +73,10 @@ export async function createCheckoutSession({
   // Operator-created tenants carry a trialing row without a Stripe subscription; only a real one blocks.
   if (existing?.stripeSubscriptionId && BLOCKING_STATUSES.has(existing.status)) {
     throw new TRPCError({ code: "CONFLICT", message: "La sucursal ya tiene una suscripción activa" });
+  }
+
+  if (planCode === "basic") {
+    return activateBasicPlan({ db, env, restaurantId, branchId, existing });
   }
 
   const restaurant = await getRestaurantById({ db, restaurantId });
@@ -84,12 +102,10 @@ export async function createCheckoutSession({
   });
 
   const stripe = StripeProvider.getInstance().getClient(env);
-  const priceId = priceIdFor(env, planCode);
   // A demo or a staff-activated plan already had its free days; only a branch that never tried pays later.
   const hadTrial = Boolean(existing?.stripeSubscriptionId) || typeof existing?.currentPeriodEnd === "number";
   // ponytail: a place is taken when the webhook lands, so two checkouts racing for the last one both get it.
-  const founder =
-    planCode === "business" && env.STRIPE_COUPON_FOUNDER !== undefined && (await founderSlotsLeft(db)) > 0;
+  const founder = env.STRIPE_COUPON_FOUNDER !== undefined && (await founderSlotsLeft(db)) > 0;
   const metadata = { restaurantId, branchId, planCode, ...(founder ? { founder: "true" } : {}) };
 
   let session: Stripe.Checkout.Session;
@@ -99,7 +115,7 @@ export async function createCheckoutSession({
       {
         mode: "subscription",
         customer,
-        line_items: [{ price: priceId, quantity: 1 }],
+        line_items: [{ price: env.STRIPE_PRICE_BUSINESS, quantity: 1 }],
         client_reference_id: branchId,
         subscription_data: {
           metadata,

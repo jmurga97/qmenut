@@ -28,12 +28,8 @@ export function useQrPrintController({ branch, host, mode, theme }: QrPrintInput
   const [quantityInput, setQuantityInput] = useState("15");
   const [flyerTargets, setFlyerTargets] = useState<QrTarget[]>(["menu"]);
   const [languageId, setLanguageId] = useState<string>(i18n.resolvedLanguage ?? "es");
-  // Loyalty and Google reviews are Business features: Basic only prints the menu QR.
   const hasLoyalty = useFeature("loyalty");
-  const hasReviews = useFeature("contact.googleReviews");
-  const targetOptions = QR_TARGET_OPTIONS.filter(
-    (option) => (option.id !== "loyalty" || hasLoyalty) && (option.id !== "reviews" || hasReviews),
-  );
+  const targetOptions = QR_TARGET_OPTIONS.filter((option) => option.id !== "loyalty" || hasLoyalty);
   const style = QR_STYLE_OPTIONS.find((option) => option.id === styleId)?.id ?? "plain";
   const language = QR_PRINT_LANGUAGES.find((option) => option.id === languageId)?.id ?? "es";
   const tableSize = QR_TABLE_SIZES.find((option) => option.id === sizeId) ?? QR_TABLE_SIZES[0];

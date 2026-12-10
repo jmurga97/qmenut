@@ -225,7 +225,9 @@ export function resolveTenantThemeConfig(
 /** The theme the public menu actually renders. Basic branches get the fixed `qmenut` look, so the
  *  stored fonts, colors and photo flags never leak in. */
 export function resolvePublicTenantTheme(theme: QmTenantThemeConfig): QmTenantThemeConfig {
-  return theme.plan === "basic" ? { ...buildDefaultTenantThemeConfig("qmenut"), plan: "basic" } : theme;
+  return theme.plan === "basic"
+    ? { ...buildDefaultTenantThemeConfig("qmenut"), plan: "basic", showMenuPhotos: false, showDishPhoto: false }
+    : theme;
 }
 
 export function createThemePreviewReadyMessage(): QmThemePreviewReadyMessage {
