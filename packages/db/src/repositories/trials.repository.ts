@@ -193,8 +193,11 @@ export async function expireManualSubscription({ db, row }: { db: DrizzleDb; row
   const now = Date.now();
   const stillExpired = sql`exists (select 1 from ${branchSubscriptions} where ${match})`;
   const branchMatches = and(eq(branches.id, row.branchId), stillExpired);
+  // Free Basic is single-location (`assertPlanAllowed`): one branch stays online on Basic, several go dark.
+  const multiBranch = sql`(select count(*) from ${branches} b where b.restaurant_id = ${row.restaurantId} and b.deleted_at is null) > 1`;
+  const isActive = sql`case when ${multiBranch} then 0 else ${branches.isActive} end`;
   await db.batch([
-    db.update(branches).set({ isActive: false, planCode: "basic", updatedAt: now }).where(branchMatches),
+    db.update(branches).set({ isActive, planCode: "basic", updatedAt: now }).where(branchMatches),
     db
       .update(branchSubscriptions)
       .set({
@@ -266,7 +269,7 @@ export function upsertManualSubscriptionStatement({ db, data }: { db: DrizzleDb;
     .onConflictDoUpdate({ target: branchSubscriptions.branchId, set: values });
 }
 
-/** Public menu on or off; an expired demo or unpaid plan goes dark but keeps every row. */
+/** Public menu on or off; an unpaid plan of a multi-branch restaurant goes dark but keeps every row. */
 export function setBranchActiveStatement({
   db,
   restaurantId,
