@@ -119,6 +119,7 @@ export class QmPageHeader extends LitElement {
       <div part="topbar" class="topbar">
         <span part="topbar-text" class="topbar-text">${this.renderTopbarText()}</span>
         <div class="topbar-controls">
+          <slot name="controls"></slot>
           ${
             this.langOptions.length > 0
               ? html`<qm-lang

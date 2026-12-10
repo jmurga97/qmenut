@@ -61,6 +61,10 @@ export class QmHeroHeader extends LitElement {
   @property({ type: Boolean, reflect: true })
   compact = false;
 
+  /** Something is slotted into `controls`, so the selector chip renders even without options. */
+  @property({ type: Boolean, attribute: "has-controls" })
+  hasControls = false;
+
   private readonly handleCurrencyChange = (event: CustomEvent<{ value?: string }>) => {
     event.stopPropagation();
     const value = event.detail?.value ?? "";
@@ -103,10 +107,12 @@ export class QmHeroHeader extends LitElement {
         <div part="scrim" class="scrim"></div>
         ${this.heroLabel ? html`<span part="hero-label" class="hero-label">${this.heroLabel}</span>` : ""}
         ${
-          this.langOptions.length > 0 || this.currencyOptions.length > 0
+          this.hasControls || this.langOptions.length > 0 || this.currencyOptions.length > 0
             ? html`
                 <div part="lang-wrap" class="lang-wrap">
-                  <div class="selectors">${languageSelector} ${this.renderCurrencySelector()}</div>
+                  <div class="selectors">
+                    <slot name="controls"></slot>${languageSelector} ${this.renderCurrencySelector()}
+                  </div>
                 </div>
               `
             : nothing

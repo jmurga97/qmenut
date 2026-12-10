@@ -1,5 +1,7 @@
 import { ScrollCompactHeroHeader } from "~/shared/components/scroll-compact-hero-header";
 import { ScrollHidePageHeader } from "~/shared/components/scroll-hide-page-header";
+import { DevTemplateSelect } from "~/shared/dev/dev-template-switcher";
+import { useTemplatePreview } from "~/shared/hooks/use-template-selection";
 import { HERO_PHOTO_LAYOUT } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
 import { useMenuContent } from "~/shared/public-menu/menu-content-context";
@@ -32,6 +34,7 @@ export function MenuRouteHeader({
   tenant,
 }: MenuRouteHeaderProps) {
   const content = useMenuContent();
+  const templatePreview = useTemplatePreview();
   const heroSource = responsivePhotoSource({
     canonicalUrl: tenant.heroPhotoUrl,
     ...HERO_PHOTO_LAYOUT,
@@ -54,7 +57,9 @@ export function MenuRouteHeader({
         currencyOptions={currencyOptions}
         currencyValue={currencyValue}
         onQmCurrencyChange={onQmCurrencyChange}
+        hasControls={templatePreview}
       >
+        <DevTemplateSelect />
         {tenant.logoUrl ? <img slot="logo" src={tenant.logoUrl} alt="" decoding="async" /> : null}
         <img
           slot="photo"
@@ -90,6 +95,8 @@ export function MenuRouteHeader({
       titleSize="lg"
       onQmChange={locale.handleLanguageChange}
       onQmCurrencyChange={onQmCurrencyChange}
-    />
+    >
+      <DevTemplateSelect />
+    </ScrollHidePageHeader>
   );
 }

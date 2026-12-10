@@ -7,6 +7,7 @@ import { MenuContentProvider } from "~/features/menu/hooks/menu-content-context"
 import { ShowcaseMenuContent } from "~/features/showcase/showcase-menu-content";
 import { ShowcaseProvider } from "~/features/showcase/showcase-provider";
 import { SHORT_NAME_MAX_LENGTH, truncateLabel } from "~/lib/app-label";
+import { TEMPLATE_PREVIEW } from "~/lib/env";
 import { chromeLocale } from "~/lib/i18n/create-i18n";
 import { LOCALE_PATTERN, isLanguageTag } from "~/lib/i18n/locale-pattern";
 import { AnalyticsBootstrap } from "~/shared/components/analytics-bootstrap";
@@ -31,7 +32,7 @@ export interface LocaleRouteContext {
   /** Home-screen label for the installed app; the root route cannot reach `menu.publicData`. */
   branchName: string | undefined;
   defaultLanguage: string;
-  /** Dev-only `?template=` override, parsed and applied only when `import.meta.env.DEV`. */
+  /** `?template=` override, applied only where `TEMPLATE_PREVIEW` is on. */
   devTemplate: QmTemplateName | undefined;
   effectiveLocale: string;
   locale: string | undefined;
@@ -106,7 +107,7 @@ export const Route = createFileRoute("/{-$locale}")({
       availableLanguages: language.available,
       branchName: data.branch.name,
       defaultLanguage: language.default,
-      devTemplate: import.meta.env.DEV ? search.template : undefined,
+      devTemplate: TEMPLATE_PREVIEW ? search.template : undefined,
       effectiveLocale,
       locale: requested,
     };

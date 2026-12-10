@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_ADMIN_ORIGIN?: string;
   readonly VITE_LANDING_ORIGIN?: string;
+  readonly VITE_TEMPLATE_PREVIEW?: string;
 }
 
 interface ImportMeta {

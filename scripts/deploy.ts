@@ -120,6 +120,8 @@ try {
       CLOUDFLARE_ENV: target,
       VITE_ADMIN_ORIGIN: webConfig.adminOrigin,
       VITE_LANDING_ORIGIN: webConfig.landingOrigin,
+      // Development menus get a preset picker next to the language selector.
+      VITE_TEMPLATE_PREVIEW: String(target === "development"),
     });
     await run(["bunx", "wrangler", "deploy"], appDirectory("web"), {
       CLOUDFLARE_ENV: target,
