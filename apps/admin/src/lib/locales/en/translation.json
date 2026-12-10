@@ -294,7 +294,10 @@
     "Precio founder: Business a {{price}} al mes el primer año. Quedan {{count}} de 100 plazas.": "Founder price: Business at {{price}} a month for the first year. {{count}} of 100 places left.",
     "En Venezuela activamos tu plan por WhatsApp: Zelle, Binance o Pago Móvil.": "In Venezuela we activate your plan over WhatsApp: Zelle, Binance or Pago Móvil.",
     "Hasta el {{date}}": "Until {{date}}",
-    "Activar por WhatsApp": "Activate over WhatsApp"
+    "Activar Business por WhatsApp": "Activate Business on WhatsApp",
+    "Activar el plan Básico": "Activate the Basic plan",
+    "Gratis": "Free",
+    "Pasar al plan Básico gratuito": "Switch to the free Basic plan"
   },
   "branch": {
     "useBranchForm debe usarse dentro de BranchFormProvider": "useBranchForm must be used inside BranchFormProvider",
@@ -400,7 +403,7 @@
     "Email no válido": "Invalid email",
     "La zona horaria es obligatoria": "Time zone is required",
     "Selecciona una dirección para completar la ubicación del mapa": "Select an address to complete the map location",
-    "En el plan Básico la carta muestra solo la foto de portada. La galería es del plan Business.": "On the Basic plan the menu shows only the cover photo. The gallery is part of the Business plan."
+    "Con el plan Básico puedes subir tu logo y una foto de portada.": "The Basic plan lets you upload your logo and one cover photo."
   },
   "shared": {
     "Optional": "Optional",

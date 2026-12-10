@@ -88,15 +88,16 @@ const markPaidInput = referralInput.extend({
 const planBranchInput = z.object({ restaurantId: idSchema, branchId: idSchema, planCode: z.enum(PLAN_CODES) });
 const activateInput = planBranchInput.extend({
   status: z.enum(["trialing", "active"]),
-  endsAt: z.iso.date(),
+  endsAt: z.iso.date().optional(),
   founder: z.boolean(),
 });
+const checkoutLinkInput = planBranchInput.extend({ planCode: z.literal("business") });
 
 const subscriptionsRouter = router({
   list: labProcedure.query(({ ctx }) => listLabSubscriptions(ctx)),
   activate: labProcedure.input(activateInput).mutation(({ ctx, input }) => activateManualPlan({ ...ctx, ...input })),
   checkoutLink: labProcedure
-    .input(planBranchInput)
+    .input(checkoutLinkInput)
     .mutation(({ ctx, input }) => createCheckoutLink({ ...ctx, ...input })),
 });
 

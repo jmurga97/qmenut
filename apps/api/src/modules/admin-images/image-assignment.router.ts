@@ -4,6 +4,7 @@ import { and, desc, eq, gte, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { getImageUpload, retryImageUpload } from "./image-worker.client";
+import { requireFeature } from "../../lib/billing/entitlement";
 import { router, tenantProcedure } from "../../trpc/trpc";
 import { assertBranchAccess } from "../admin-tenant/assert-branch-access";
 import { requirePermission } from "../admin-tenant/require-permission";
@@ -41,6 +42,12 @@ export const imageAssignmentsRouter = router({
       row.purpose === "branchLogo" || row.purpose === "branchPhoto" ? "branch.write" : "menu.write",
     );
     if (row.status === "applied") return { needsFile: false };
+    if (row.purpose === "categoryImage" || row.purpose === "dishImage") {
+      await requireFeature(ctx, { feature: "menu.images", branchId: input.branchId });
+    }
+    if (row.purpose === "branchPhoto" && row.images.some((image) => image.uploadId && image.position !== 0)) {
+      await requireFeature(ctx, { feature: "branch.gallery", branchId: input.branchId });
+    }
     let needsFile = false;
     for (const image of row.images) {
       if (!image.uploadId) continue;

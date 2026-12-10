@@ -43,9 +43,9 @@ export function useLocale(): LocaleState {
     handleLanguageChange,
     lang: effectiveLocale,
     langLabel: t("common.languageLabel"),
-    langOptions: availableLanguages.map((language) => ({
-      value: language.code,
-      label: language.label,
-    })),
+    langOptions:
+      availableLanguages.length > 1
+        ? availableLanguages.map((language) => ({ value: language.code, label: language.label }))
+        : [],
   };
 }

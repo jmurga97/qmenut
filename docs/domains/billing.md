@@ -1,6 +1,6 @@
 # Billing
 
-Stripe, **one subscription per branch**, two plans: `basic` and `business`. 14-day trial with card up front. State converges only through webhooks. What each plan sells: [sales/plan-features.md](../sales/plan-features.md).
+Basic is free without a card or an expiry date. Business uses one subscription per branch and offers a 14-day trial. See [Plan features](../sales/plan-features.md).
 
 ```mermaid
 sequenceDiagram
@@ -8,8 +8,8 @@ sequenceDiagram
   participant A as qmenut-api
   participant S as Stripe
   O->>A: billing.checkout(branch, plan) / changePlan
-  A->>S: Checkout session / Portal update flow
-  O->>S: pays / confirms proration
+  A->>S: Business Checkout / Portal cancellation or upgrade
+  O->>S: pays / confirms change
   S->>A: POST /webhooks/stripe
   A->>A: syncSubscriptionState → branch_subscriptions + branches.plan_code
   A->>A: bump content version (pages refresh)
@@ -22,25 +22,26 @@ sequenceDiagram
 - Branch features follow the branch's plan. **Restaurant features** (`languages`, `loyalty`, `analytics`, `users`) are on if **any** branch has them.
 - API gates: `requireFeature` / `hasPlanFeature` (`apps/api/src/lib/billing/entitlement.ts`), `featureProcedure(feature)` for restaurant-wide routers.
 - On Basic: non-owners lose admin access (support accounts exempt), DeepL is skipped, no analytics digest, the public payload drops Business content and `publicFeatures` hides pages.
+- Basic includes the full contact page with Google reviews. The public menu shows the restaurant's default language and accepts only a logo and one header cover photo.
 - **Downgrades never delete data.** It comes back on upgrade.
 - Admin: locked sections keep their nav entry with a "Business" label and render `PlanLockedState`; inline controls use `PlanLock`.
 
 ## Rules
 
-- `checkout`: first-ever subscription gets the trial. `trialing` rows created by `qmenut-ops` (no Stripe ID) don't block it. Basic is refused for restaurants with more than one branch.
-- `changePlan`: same rules, then Customer Portal `subscription_update_confirm`. The portal must allow switching between both products.
+- `checkout`: Basic activates an eligible single branch directly. Business opens Stripe Checkout and grants a trial to branches that have never had one.
+- `changePlan`: moving to free Basic uses the Customer Portal cancellation flow. The Stripe webhook applies Basic when the subscription ends. The portal also supports upgrading a legacy paid Basic subscription to Business.
 - Billing writes are owner-only (`billing.manage`).
-- Never infer state from the Checkout response.
+- Stripe webhooks are the source of truth for paid subscription state.
 
 ## Plans billed outside Stripe
 
 Self-serve demos and staff-activated plans share one shape: no `stripe_subscription_id` and an end date in `current_period_end`. Ops-created `trialing` rows keep it `NULL` and never expire.
 
 - **Demo** (`/empezar`, `modules/signup/`): Business, `trialing`, 14 days. One per email (an email with any membership is refused). Its later Checkout gets no Stripe trial.
-- **Manual plan** (Lab › Restaurantes, `modules/lab/lab-subscriptions.ts`): staff record a payment made outside Stripe (Venezuela: Zelle, Binance, Pago Móvil) or extend a demo. `active` or `trialing` until a date.
-- **Daily cron** (`manual-subscription-jobs.ts`): 5 days before the end, email `trial-notice` (`trial-ending` / `plan-ending`). At the end: `canceled`, plan `basic`, `branches.is_active = false` (public menu 404, nothing deleted), email `trial-ended` / `plan-ended`. Paying (Stripe webhook or Lab) turns the branch back on.
-- **Venezuela**: Checkout is refused for `country_code = VEN`; the admin shows a WhatsApp button instead.
-- `writeBranchPlan` (`sync-subscription-state.ts`) is the one write path for Stripe, Lab and expiry.
+- **Manual plan** (Lab › Restaurantes, `modules/lab/lab-subscriptions.ts`): staff activate free Basic, record a Business payment made outside Stripe (Venezuela: Zelle, Binance, Pago Móvil), or extend a demo.
+- **Daily cron** (`manual-subscription-jobs.ts`): sends reminders five days before a manual Business plan or demo ends. At expiry it cancels the subscription, sets the effective plan to Basic, and takes the menu offline. Activating Basic or Business republishes the menu.
+- **Venezuela**: the admin displays a WhatsApp button for Business. Basic activation is available directly in the admin.
+- `writeBranchPlan` (`sync-subscription-state.ts`) updates the effective plan, theme and public cache for Stripe, Lab and Basic activation.
 
 ## Founder price
 
@@ -65,6 +66,6 @@ The first 100 Business restaurants (both markets) pay 39/month for their first y
 
 ## Limitations
 
-- Prices live in `STRIPE_PRICE_BASIC` / `STRIPE_PRICE_BUSINESS` per Wrangler environment.
+- `STRIPE_PRICE_BUSINESS` is the current recurring price. `STRIPE_PRICE_BASIC` recognizes existing paid subscriptions in Stripe webhooks.
 - The webhook maps one price per plan. Annual billing or a price change needs `planCodeFor` to map by product.
 - Live mode needs live prices, secret key and webhook secret together.

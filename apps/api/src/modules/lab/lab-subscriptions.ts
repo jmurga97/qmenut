@@ -30,24 +30,33 @@ export async function listLabSubscriptions({ db }: Context) {
   return { rows, founderSlotsLeft: slotsLeft };
 }
 
-/** Plan paid to the team (Zelle, Binance, Pago Móvil…) or a longer demo: no Stripe, ends on `endsAt`. */
+/** Activates free Basic or records manually billed Business and demo extensions. */
 export async function activateManualPlan(
-  input: Context & BranchRef & { status: "trialing" | "active"; endsAt: string; founder: boolean },
+  input: Context & BranchRef & { status: "trialing" | "active"; endsAt?: string; founder: boolean },
 ): Promise<void> {
   const { db, env } = input;
-  const endsAt = Date.parse(`${input.endsAt}T23:59:59Z`);
-  if (endsAt <= Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "La fecha de fin ya pasó" });
+  const basic = input.planCode === "basic";
+  const endsAt = basic ? null : Date.parse(`${input.endsAt}T23:59:59Z`);
+  if (endsAt !== null && (Number.isNaN(endsAt) || endsAt <= Date.now())) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Indica una fecha de fin futura" });
+  }
   await assertPlanAllowed({ db, restaurantId: input.restaurantId, planCode: input.planCode });
 
   const current = await findRow(db, input.branchId);
   if (current?.hasStripe && current.status !== "canceled") {
     throw new TRPCError({ code: "CONFLICT", message: "Tiene una suscripción de Stripe activa; gestiónala en Stripe" });
   }
-  if (input.founder && !current?.founder && (await founderSlotsLeft(db)) === 0) {
+  if (!basic && input.founder && !current?.founder && (await founderSlotsLeft(db)) === 0) {
     throw new TRPCError({ code: "CONFLICT", message: "Ya no quedan plazas founder" });
   }
 
-  const data = { ...input, endsAt };
+  const data = {
+    ...input,
+    // Keep the last paid or trial date for Business checkout eligibility.
+    endsAt: basic ? (current?.endsAt ?? null) : endsAt,
+    status: basic ? ("active" as const) : input.status,
+    founder: basic ? undefined : input.founder,
+  };
   await writeBranchPlan({
     db,
     env,
