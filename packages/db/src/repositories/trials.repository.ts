@@ -9,7 +9,7 @@ import type { DrizzleDb } from "../client";
 import type { PlanCode } from "@qmenut/permissions";
 import type { BatchItem } from "drizzle-orm/batch";
 
-// Self-serve demos and staff-activated plans share one shape: no Stripe subscription and an end date in
+// Admin Business trials and staff-activated plans share one shape: no Stripe subscription and an end date in
 // `current_period_end`. Ops-created trials have no end date and never expire.
 
 export async function isHostTaken({ db, host }: { db: DrizzleDb; host: string }): Promise<boolean> {
@@ -152,7 +152,7 @@ export async function listSubscriptions(db: DrizzleDb) {
     .all();
 }
 
-/** Subscriptions we bill outside Stripe (demos and staff-activated plans) whose end date falls in (after, until]. */
+/** Subscriptions we bill outside Stripe (admin trials and staff-activated plans) whose end date falls in (after, until]. */
 export async function listManualSubscriptionsEnding({
   db,
   after,

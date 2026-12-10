@@ -38,25 +38,19 @@ export function BillingPage() {
     </div>
   );
 }
-interface PlanActionInput {
-  planCode: PlanCode;
-  subscribed: boolean;
-  /** A branch that already had a Stripe subscription gets no second trial. */
-  hadSubscription: boolean;
-}
-
-function planActionLabel({ planCode, subscribed, hadSubscription }: PlanActionInput): string {
+function planActionLabel(planCode: PlanCode, subscribed: boolean): string {
   if (planCode === "basic") {
     return subscribed ? i18n.t("billing___Pasar al plan Básico gratuito") : i18n.t("billing___Activar el plan Básico");
   }
   const plan = PLAN_LABELS[planCode];
-  if (subscribed) return i18n.t("billing___Cambiar a {{plan}}", { plan });
-  if (hadSubscription) return i18n.t("billing___Suscribir {{plan}}", { plan });
-  return i18n.t("billing___Probar {{plan}} 14 días", { plan });
+  return subscribed
+    ? i18n.t("billing___Cambiar a {{plan}}", { plan })
+    : i18n.t("billing___Suscribir {{plan}}", { plan });
 }
 
 // Placeholder until the real sales line exists; same number as the landing's Venezuelan WhatsApp.
 const VENEZUELA_SALES_WHATSAPP = "584120000000";
+const trialLabel = i18n.t("billing___Probar {{plan}} 14 días", { plan: PLAN_LABELS.business });
 const dateFormat = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric" });
 
 function whatsappActivationUrl(restaurantName: string): string {
@@ -102,6 +96,9 @@ function BillingBranches() {
           const planChoices = PLAN_CODES.filter((planCode) =>
             planCode === "basic" ? canChooseBasic : !paysTeam && (!subscribed || branch.planCode !== "business"),
           );
+          // Same rule as the API: a branch that had a Stripe subscription or an end date already had its free days.
+          const canTry =
+            branch.planCode === "basic" && !branch.hasStripeSubscription && branch.currentPeriodEnd === null;
           const subscriptionStatus = branch.status
             ? (STATUS_LABELS[branch.status] ?? branch.status)
             : i18n.t("billing___Sin suscripción");
@@ -121,6 +118,18 @@ function BillingBranches() {
                 </p>
               ) : null}
               <div className="admin-topbar-actions">
+                {canTry ? (
+                  <Button
+                    aria-label={i18n.t("billing___{{plan}} para {{branch}}", {
+                      plan: trialLabel,
+                      branch: branch.branchName,
+                    })}
+                    disabled={controller.busy}
+                    onClick={() => controller.startTrial(branch.branchId)}
+                  >
+                    {trialLabel}
+                  </Button>
+                ) : null}
                 {paysTeam ? (
                   <a
                     className={buttonVariants({ variant: "primary" })}
@@ -132,12 +141,7 @@ function BillingBranches() {
                   </a>
                 ) : null}
                 {planChoices.map((planCode) => {
-                  const label = planActionLabel({
-                    planCode,
-                    subscribed,
-                    // A demo or staff-activated plan already had its free days.
-                    hadSubscription: branch.hasStripeSubscription || branch.currentPeriodEnd !== null,
-                  });
+                  const label = planActionLabel(planCode, subscribed);
                   return (
                     <Button
                       aria-label={i18n.t("billing___{{plan}} para {{branch}}", {
