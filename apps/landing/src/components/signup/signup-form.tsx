@@ -1,26 +1,22 @@
 import { Button, InlineMessage } from "@jmurga97/components";
 import { useCallback, useEffect, useState } from "react";
 
-import { AccountStep, BrandStep, CodeStep, COUNTRIES, RestaurantStep } from "./signup-steps";
-import { Preview } from "./signup-widgets";
+import { AccountStep, CodeStep, COUNTRIES, RestaurantStep } from "./signup-steps";
 import { callApi } from "../../lib/api";
-import { DEFAULT_TENANT_COLORS } from "../../lib/theme-preview";
 
 import type { Draft } from "./signup-steps";
 import type { SubmitEvent } from "react";
 
-type Step = "restaurant" | "brand" | "account" | "code";
+type Step = "restaurant" | "account" | "code";
 type SlugCheck = { slug: string; host: string | null; problem: string | null };
 
 const STEPS: { id: Step; label: string }[] = [
   { id: "restaurant", label: "Restaurante" },
-  { id: "brand", label: "Marca" },
   { id: "account", label: "Cuenta" },
   { id: "code", label: "Código" },
 ];
 const NEXT_LABEL: Record<Step, string> = {
   restaurant: "Siguiente",
-  brand: "Siguiente",
   account: "Enviar código",
   code: "Crear mi web",
 };
@@ -29,9 +25,6 @@ const EMPTY_DRAFT: Draft = {
   name: "",
   country: "VEN",
   slug: null,
-  template: "her",
-  primary: DEFAULT_TENANT_COLORS.primary,
-  secondary: DEFAULT_TENANT_COLORS.secondary,
   ownerName: "",
   email: "",
   phone: "",
@@ -66,15 +59,14 @@ function useSlugCheck(slug: string): SlugCheck | null {
   return check?.slug === slug ? check : null;
 }
 
-function createTrial(draft: Draft, slug: string) {
+function createRestaurant(draft: Draft, slug: string) {
   const phone = draft.phone.replaceAll(/\D/g, "").replace(/^0+/, "");
   return callApi<{ adminUrl: string }>({
-    path: "signup.createTrial",
+    path: "signup.createRestaurant",
     input: {
       email: draft.email,
       code: draft.code,
       restaurant: { name: draft.name, countryCode: draft.country, slug },
-      theme: { template: draft.template, primary: draft.primary, secondary: draft.secondary },
       owner: {
         name: draft.ownerName,
         phone: `${COUNTRIES[draft.country].prefix}${phone}`,
@@ -115,8 +107,7 @@ export function SignupForm({ market }: { market: "es" | "ve" }) {
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (blocked) return;
-    if (step === "restaurant") setStep("brand");
-    if (step === "brand") setStep("account");
+    if (step === "restaurant") setStep("account");
     if (step === "account") {
       send(async () => {
         await callApi({ path: "signup.requestCode", input: { email: draft.email, turnstileToken: draft.token } });
@@ -126,7 +117,7 @@ export function SignupForm({ market }: { market: "es" | "ve" }) {
     }
     if (step === "code") {
       send(async () => {
-        const { adminUrl } = await createTrial(draft, slug);
+        const { adminUrl } = await createRestaurant(draft, slug);
         window.location.assign(adminUrl);
       });
     }
@@ -136,9 +127,9 @@ export function SignupForm({ market }: { market: "es" | "ve" }) {
   const props = { draft, update };
 
   return (
-    <form className={`signup signup--${step}`} onSubmit={submit}>
+    <form className="signup" onSubmit={submit}>
       <ol aria-label="Pasos" className="signup-steps">
-        {STEPS.slice(0, 3).map((item, index) => (
+        {STEPS.map((item, index) => (
           <li aria-current={item.id === step ? "step" : undefined} key={item.id}>
             {`${index + 1}. ${item.label}`}
           </li>
@@ -149,7 +140,6 @@ export function SignupForm({ market }: { market: "es" | "ve" }) {
           {step === "restaurant" ? (
             <RestaurantStep {...props} host={check?.host ?? null} problem={slugProblem} slug={slug} />
           ) : null}
-          {step === "brand" ? <BrandStep {...props} /> : null}
           {step === "account" ? <AccountStep {...props} key={turnstileKey} /> : null}
           {step === "code" ? <CodeStep {...props} /> : null}
           {error ? <InlineMessage message={error} tone="error" /> : null}
@@ -164,9 +154,6 @@ export function SignupForm({ market }: { market: "es" | "ve" }) {
             </Button>
           </div>
         </div>
-        {step === "brand" ? (
-          <Preview name={draft.name} primary={draft.primary} secondary={draft.secondary} template={draft.template} />
-        ) : null}
       </div>
     </form>
   );

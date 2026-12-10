@@ -13,7 +13,6 @@ type Environment = "development" | "production";
 
 interface EnvironmentConfig {
   adminOrigin: string;
-  landingOrigin: string;
   apiBaseUrl: string;
   devFixedOtp: string;
   // Turnstile widget for the landing sign-up (public site key; the secret lives in the API Worker).
@@ -23,15 +22,12 @@ interface EnvironmentConfig {
 const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
   development: {
     adminOrigin: "https://admin.dev.qmenut.app",
-    // The production landing's sign-up previews templates on the dev tenants (fine.dev.qmenut.app…).
-    landingOrigin: "https://landing.dev.qmenut.app,https://qmenut.app,https://www.qmenut.app",
     apiBaseUrl: "https://api.dev.qmenut.app",
     devFixedOtp: "000000",
     turnstileSiteKey: "1x00000000000000000000AA",
   },
   production: {
     adminOrigin: "https://admin.qmenut.app",
-    landingOrigin: "https://qmenut.app",
     apiBaseUrl: "https://api.qmenut.app",
     devFixedOtp: "",
     // Site key of the qmenut.app Turnstile widget (public); the secret is the API's TURNSTILE_SECRET_KEY.
@@ -113,13 +109,12 @@ try {
     await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("api"));
   });
 
-  // La landing de producción previsualiza en los tenants de desarrollo.
+  // La vitrina de la landing de producción usa los tenants de desarrollo.
   const deployWeb = async (target: Environment) => {
     const webConfig = ENVIRONMENT_CONFIGS[target];
     await run(["bun", "run", "build"], appDirectory("web"), {
       CLOUDFLARE_ENV: target,
       VITE_ADMIN_ORIGIN: webConfig.adminOrigin,
-      VITE_LANDING_ORIGIN: webConfig.landingOrigin,
       // Development menus get a preset picker next to the language selector.
       VITE_TEMPLATE_PREVIEW: String(target === "development"),
     });

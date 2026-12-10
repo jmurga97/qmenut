@@ -26,22 +26,20 @@ export async function hasAnyMembership({ db, userId }: { db: DrizzleDb; userId: 
   return Boolean(row);
 }
 
-export interface CreateTrialTenantInput {
+export interface CreateSignupTenantInput {
   db: DrizzleDb;
   owner: { userId: string; phone: string; marketingConsent: boolean };
   restaurant: { name: string; countryCode: string; sourceCurrency: string; timezone: string };
   host: string;
-  trialEndsAt: number;
 }
 
-/** Same rows as `qmenut-ops create-tenant`, minus menu content: a Business trial with an end date. */
-export async function createTrialTenant({
+/** Same rows as `qmenut-ops create-tenant`, minus menu content: one published branch on free Basic. */
+export async function createSignupTenant({
   db,
   owner,
   restaurant,
   host,
-  trialEndsAt,
-}: CreateTrialTenantInput): Promise<{ restaurantId: string; branchId: string }> {
+}: CreateSignupTenantInput): Promise<{ restaurantId: string; branchId: string }> {
   const now = Date.now();
   const restaurantId = crypto.randomUUID();
   const branchId = crypto.randomUUID();
@@ -72,17 +70,18 @@ export async function createTrialTenant({
       restaurantId,
       name: restaurant.name,
       customDomain: host,
-      planCode: "business",
+      planCode: "basic",
       createdAt: now,
       updatedAt: now,
     }),
+    // No end date: the branch can still start its one Business trial from Billing.
     db.insert(branchSubscriptions).values({
       id: crypto.randomUUID(),
       restaurantId,
       branchId,
-      planCode: "business",
-      status: "trialing",
-      currentPeriodEnd: trialEndsAt,
+      planCode: "basic",
+      status: "active",
+      currentPeriodEnd: null,
       createdAt: now,
       updatedAt: now,
     }),
@@ -113,7 +112,7 @@ export async function countFounders(db: DrizzleDb): Promise<number> {
   return row?.value ?? 0;
 }
 
-// The first owner of the restaurant; demos have exactly one.
+// The first owner of the restaurant; self-serve signups have exactly one.
 const ownerField = <T>(column: typeof users.email | typeof users.name | typeof users.phone) => sql<T>`(
   SELECT ${column} FROM ${restaurantUsers} JOIN ${users} ON ${users.id} = ${restaurantUsers.userId}
   WHERE ${restaurantUsers.restaurantId} = ${branchSubscriptions.restaurantId} AND ${restaurantUsers.roleCode} = 'owner'
