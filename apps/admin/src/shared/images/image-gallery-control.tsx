@@ -89,6 +89,7 @@ export function ImageGalleryControl({
   };
   return (
     <section aria-label={label} className="admin-image-gallery" ref={gallery}>
+      <span className={"admin-image-control__label"}>{label}</span>
       <ImageFilePicker
         action={i18n.t("images___Elegir fotos")}
         disabled={disabled || drafts.length >= maximum}
@@ -261,6 +262,7 @@ export function ImageGalleryControl({
       </div>
       <input
         accept={"image/jpeg,image/png,image/webp"}
+        aria-label={i18n.t("images___Reemplazar")}
         className="admin-visually-hidden"
         disabled={disabled}
         onChange={(event) => {
