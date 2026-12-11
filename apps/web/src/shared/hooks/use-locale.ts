@@ -45,7 +45,11 @@ export function useLocale(): LocaleState {
     langLabel: t("common.languageLabel"),
     langOptions:
       availableLanguages.length > 1
-        ? availableLanguages.map((language) => ({ value: language.code, label: language.label }))
+        ? availableLanguages.map((language) => ({
+            value: language.code,
+            label: language.label,
+            short: (language.code === "ca-valencia" ? "val" : language.code).toUpperCase(),
+          }))
         : [],
   };
 }

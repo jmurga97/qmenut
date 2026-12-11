@@ -13,6 +13,8 @@ const componentStyles = createComponentStyles(componentStylesText);
 export interface QmLangOption {
   value: string;
   label: string;
+  /** Shown instead of `label` while the select is closed (e.g. "ES" for "Castellano"). */
+  short?: string;
 }
 
 let instanceCount = 0;
@@ -67,6 +69,9 @@ export class QmLang extends QmElement {
   };
 
   render() {
+    // A closed native select always shows the chosen option's label, so a transparent select sits over
+    // a span that shows the short form; the open list keeps the full names.
+    const current = this.options.find((option) => option.value === this.value);
     return html`
       ${this.label ? html`<label part="label" class="label" for=${this.resolvedId}>${this.label}</label>` : nothing}
       <select
@@ -81,6 +86,7 @@ export class QmLang extends QmElement {
             html`<option value=${option.value} ?selected=${option.value === this.value}>${option.label}</option>`,
         )}
       </select>
+      <span class="current" part="current" aria-hidden="true">${current?.short ?? current?.label ?? ""}</span>
     `;
   }
 }

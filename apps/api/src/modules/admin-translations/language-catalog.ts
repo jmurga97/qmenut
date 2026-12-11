@@ -6,7 +6,7 @@ export interface LanguageCatalogEntry {
 
 // Valencian uses DeepL's Catalan target; its regional wording can be corrected in the editor.
 export const LANGUAGE_CATALOG: LanguageCatalogEntry[] = [
-  { code: "es", label: "Español", deeplTarget: "ES" },
+  { code: "es", label: "Castellano", deeplTarget: "ES" },
   { code: "en", label: "English", deeplTarget: "EN-GB" },
   { code: "fr", label: "Français", deeplTarget: "FR" },
   { code: "de", label: "Deutsch", deeplTarget: "DE" },

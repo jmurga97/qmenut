@@ -25,10 +25,6 @@
   gap: 8px;
 }
 
-qm-lang[part="lang"] {
-  --qm-lang-width: 6em;
-}
-
 .title-wrap {
   margin: 9px 0 0;
   font: inherit;
