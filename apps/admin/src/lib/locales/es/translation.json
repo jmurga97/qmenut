@@ -407,7 +407,10 @@
     "Email no válido": "Email no válido",
     "La zona horaria es obligatoria": "La zona horaria es obligatoria",
     "Selecciona una dirección para completar la ubicación del mapa": "Selecciona una dirección para completar la ubicación del mapa",
-    "Con el plan Básico puedes subir tu logo y una foto de portada.": "Con el plan Básico puedes subir tu logo y una foto de portada."
+    "Con el plan Básico puedes subir tu logo y una foto de portada.": "Con el plan Básico puedes subir tu logo y una foto de portada.",
+    "Tu web ya está creada": "Tu web ya está creada",
+    "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.": "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.",
+    "Ir a la carta": "Ir a la carta"
   },
   "shared": {
     "Optional": "Opcional",

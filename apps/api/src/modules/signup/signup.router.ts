@@ -237,6 +237,7 @@ export const signupRouter = router({
         ),
       ]).catch((error: unknown) => Sentry.captureException(error, { tags: { module: "signup-emails" } })),
     );
-    return { host, adminUrl };
+    // First stop after sign-up: logo, cover photo and contact details.
+    return { host, adminUrl: `${ctx.env.ADMIN_APP_URL}/branch?bienvenida=1` };
   }),
 });

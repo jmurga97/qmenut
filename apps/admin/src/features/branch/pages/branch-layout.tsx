@@ -17,7 +17,6 @@ import { useBranchController } from "../hooks/use-branch-controller";
 
 const TABS = [
   { exact: true, label: i18n.t("branch___General"), to: "/branch" },
-  { label: i18n.t("branch___Galería"), to: "/branch/galeria" },
   { label: i18n.t("branch___Horario"), to: "/branch/horario" },
   { label: i18n.t("branch___Legal"), to: "/branch/legal" },
 ] as const;

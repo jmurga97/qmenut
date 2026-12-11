@@ -407,7 +407,10 @@
     "Email no válido": "Invalid email",
     "La zona horaria es obligatoria": "Time zone is required",
     "Selecciona una dirección para completar la ubicación del mapa": "Select an address to complete the map location",
-    "Con el plan Básico puedes subir tu logo y una foto de portada.": "The Basic plan lets you upload your logo and one cover photo."
+    "Con el plan Básico puedes subir tu logo y una foto de portada.": "The Basic plan lets you upload your logo and one cover photo.",
+    "Tu web ya está creada": "Your website is ready",
+    "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.": "Upload your logo and cover photo, check your contact details and save. Then add your menu.",
+    "Ir a la carta": "Go to the menu"
   },
   "shared": {
     "Optional": "Optional",
