@@ -296,7 +296,12 @@
     "Activar Business por WhatsApp": "Activar Business por WhatsApp",
     "Activar el plan Básico": "Activar el plan Básico",
     "Gratis": "Gratis",
-    "Pasar al plan Básico gratuito": "Pasar al plan Básico gratuito"
+    "Pasar al plan Básico gratuito": "Pasar al plan Básico gratuito",
+    "Lleva tu carta a Business": "Lleva tu carta a Business",
+    "Fotos de tus platos, promociones, tus colores y tipografías, tu propio dominio, idiomas y fidelización.": "Fotos de tus platos, promociones, tus colores y tipografías, tu propio dominio, idiomas y fidelización.",
+    "Pruébalo 14 días gratis, sin tarjeta.": "Pruébalo 14 días gratis, sin tarjeta.",
+    "Probar Business gratis": "Probar Business gratis",
+    "Ahora no": "Ahora no"
   },
   "branch": {
     "useBranchForm debe usarse dentro de BranchFormProvider": "useBranchForm debe usarse dentro de BranchFormProvider",
