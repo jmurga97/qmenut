@@ -9,7 +9,7 @@ import {
   hasSelectedFeature,
 } from "~/shared/api";
 
-export const Route = createFileRoute("/_auth/promotions")({
+export const Route = createFileRoute("/_auth/menu/promotions")({
   beforeLoad: async ({ context }) => {
     const branch = await getSelectedBranch(context);
     const enabled = await hasSelectedFeature(context, "promotions");

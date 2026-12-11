@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - The environment flag is mandatory. The first failing step stops everything.
-- Production migrations are auto-confirmed (`--production` is the acknowledgement). `--allow-data-loss` and `--auto-rollback` are forwarded to the migration wrapper.
+- Production migrations are auto-confirmed (`--production` is the acknowledgement). `--allow-data-loss` and `--auto-rollback` are forwarded to the migration wrapper. `--skip-e2e` skips the Playwright step (unit tests still run).
 - Build-time variables (`VITE_ADMIN_ORIGIN`, `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`) live in the map at the top of `scripts/deploy.ts`.
 
 ## Environments

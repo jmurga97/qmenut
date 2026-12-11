@@ -3,7 +3,7 @@ import { selectMingOption } from "../../helpers/form-controls";
 import { callTrpcMutation, callTrpcQuery } from "../../helpers/trpc";
 
 test("lists the seeded promotion", async ({ page }) => {
-  await page.goto("/promotions", { waitUntil: "domcontentloaded" });
+  await page.goto("/menu/promotions", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("link", { name: "Happy tapa -20%" })).toBeVisible();
 });
 
@@ -35,7 +35,7 @@ test("creates and edits a promotion", async ({ page }) => {
   let promotionId: string | undefined;
 
   try {
-    await page.goto("/promotions/new", { waitUntil: "domcontentloaded" });
+    await page.goto("/menu/promotions/new", { waitUntil: "domcontentloaded" });
     await page.getByLabel("Nombre").fill(initialName);
     await page.getByLabel("Porcentaje (0-100)").fill("15");
     await page.getByRole("option", { name: "Patatas bravas" }).click();
@@ -64,7 +64,7 @@ test("creates and edits a promotion", async ({ page }) => {
     if (promotionId) {
       const removed = await callTrpcMutation(page, "admin.promotions.remove", { promotionId });
       expect(removed, removed.body).toMatchObject({ ok: true, status: 200 });
-      await page.goto("/promotions", { waitUntil: "domcontentloaded" });
+      await page.goto("/menu/promotions", { waitUntil: "domcontentloaded" });
       await expect(page.getByRole("link", { name: editedName })).toBeHidden();
 
       const deleted = await callTrpcQuery(page, "admin.promotions.get", { promotionId });
@@ -79,7 +79,7 @@ test("creates and edits a 2x1 promotion", async ({ page }) => {
   let promotionId: string | undefined;
 
   try {
-    await page.goto("/promotions/new", { waitUntil: "domcontentloaded" });
+    await page.goto("/menu/promotions/new", { waitUntil: "domcontentloaded" });
     await page.getByLabel("Nombre").fill(initialName);
     await selectMingOption(page, "Tipo", "2x1");
     await page.getByLabel("Unidades que lleva").fill("2");

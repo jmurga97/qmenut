@@ -8,11 +8,14 @@ import { useEffect, useState } from "react";
 
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
 
-/** The admin theme editor is the only parent allowed to drive the preview. */
+/** The admin theme editor is the only parent allowed to drive the preview. A build without
+ *  `VITE_ADMIN_ORIGIN` still answers the right admin: dev tenants live under `.dev.qmenut.app`. */
 function getParentOrigin(): string {
-  return (
-    import.meta.env.VITE_ADMIN_ORIGIN || (import.meta.env.DEV ? "http://localhost:5174" : "https://admin.qmenut.app")
-  );
+  if (import.meta.env.VITE_ADMIN_ORIGIN) return import.meta.env.VITE_ADMIN_ORIGIN;
+  if (import.meta.env.DEV) return "http://localhost:5174";
+  return window.location.hostname.endsWith(".dev.qmenut.app")
+    ? "https://admin.dev.qmenut.app"
+    : "https://admin.qmenut.app";
 }
 
 export function useThemePreview(persistedTheme: QmTenantThemeConfig): {

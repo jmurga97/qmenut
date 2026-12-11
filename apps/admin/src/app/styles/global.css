@@ -33,7 +33,10 @@ body {
   height: 100dvh;
 }
 /* Page layouts query this box, not the viewport: the docked sidebar takes 15rem above 56rem. */
+/* Positioned so absolute descendants (visually hidden inputs) scroll inside it instead of
+   stretching the document: focusing one would otherwise scroll the whole shell away. */
 .admin-main-slot {
+  position: relative;
   container-type: inline-size;
   min-height: 0;
   height: 100%;
@@ -301,7 +304,8 @@ body {
   gap: var(--ming-space-5);
 }
 .admin-detail .admin-editor-shell,
-.admin-branch-page .admin-editor-shell {
+.admin-branch-page .admin-editor-shell,
+.admin-theme-page .admin-editor-shell {
   width: 100%;
   padding: clamp(var(--ming-space-4), 3vw, var(--ming-space-6));
   border: 1px solid var(--border);
@@ -606,7 +610,8 @@ body {
 }
 /* Editor footers stay reachable while scrolling long forms, especially on phones. */
 .admin-detail .admin-editor-shell > .admin-form-actions,
-.admin-branch-page .admin-editor-shell > .admin-form-actions {
+.admin-branch-page .admin-editor-shell > .admin-form-actions,
+.admin-theme-page .admin-editor-shell > .admin-form-actions {
   position: sticky;
   z-index: 2;
   inset-block-end: 0;

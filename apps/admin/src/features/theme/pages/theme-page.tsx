@@ -1,5 +1,5 @@
 import { Button } from "@jmurga97/components";
-import { Fragment, Suspense } from "react";
+import { Suspense } from "react";
 import { FormProvider } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";
@@ -96,31 +96,30 @@ function ThemeForm({ branchId, host }: { branchId: string; host: string }) {
                 )}
               </p>
             </summary>
-            <div className={"admin-form-grid admin-form-grid--two"}>
-              <FormSelect<ThemeFormValues>
-                label={i18n.t("theme___Tipografía de títulos")}
-                name={"headingFont"}
-                options={HEADING_FONT_OPTIONS}
-              />
-              <FormSelect<ThemeFormValues>
-                label={i18n.t("theme___Tipografía de cuerpo")}
-                name={"bodyFont"}
-                options={BODY_FONT_OPTIONS}
-              />
-            </div>
-            <h3>{i18n.t("theme___Estructura")}</h3>
-            {VARIANT_CHOICES.map((choice) => (
-              <ThemeChoice disabled={!canWrite} key={choice.name} {...choice} />
-            ))}
-            {KNOB_GROUPS.map((group) => (
-              <Fragment key={group.title}>
+            <section className="admin-theme-group">
+              <h3>{i18n.t("theme___Tipografía")}</h3>
+              <div className={"admin-form-grid admin-form-grid--two"}>
+                <FormSelect<ThemeFormValues>
+                  label={i18n.t("theme___Tipografía de títulos")}
+                  name={"headingFont"}
+                  options={HEADING_FONT_OPTIONS}
+                />
+                <FormSelect<ThemeFormValues>
+                  label={i18n.t("theme___Tipografía de cuerpo")}
+                  name={"bodyFont"}
+                  options={BODY_FONT_OPTIONS}
+                />
+              </div>
+            </section>
+            {[{ title: i18n.t("theme___Estructura"), choices: VARIANT_CHOICES }, ...KNOB_GROUPS].map((group) => (
+              <section className="admin-theme-group" key={group.title}>
                 <h3>{group.title}</h3>
                 {group.choices.map((choice) => (
                   <ThemeChoice disabled={!canWrite} key={choice.name} {...choice} />
                 ))}
-              </Fragment>
+              </section>
             ))}
-            <div>
+            <div className="admin-theme-customize__reset">
               <Button disabled={!canWrite} onClick={controller.resetOverrides} type="button" variant="secondary">
                 {i18n.t("theme___Restablecer plantilla")}
               </Button>

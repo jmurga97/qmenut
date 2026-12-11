@@ -46,7 +46,7 @@ export function usePromotionEditorController({
   const options = getPromotionMutationOptions(mutationInput);
   const createMutation = useMutation(options.create);
   const updateMutation = useMutation(options.update);
-  const cancel = () => void navigate({ to: "/promotions", ignoreBlocker: true });
+  const cancel = () => void navigate({ to: "/menu/promotions", ignoreBlocker: true });
   const submit = form.handleSubmit((values) => {
     const input = toPromotionInput({ promotion, values });
     if (promotion) {
@@ -66,7 +66,7 @@ export function usePromotionEditorController({
       {
         onSuccess: ({ id }) => {
           toast.success(i18n.t("promotions___Promoción guardada."));
-          void navigate({ to: "/promotions/$promotionId", params: { promotionId: id }, ignoreBlocker: true });
+          void navigate({ to: "/menu/promotions/$promotionId", params: { promotionId: id }, ignoreBlocker: true });
         },
       },
     );
