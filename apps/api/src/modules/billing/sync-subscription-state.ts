@@ -8,7 +8,6 @@ import { buildDefaultTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-con
 
 import { mapStripeStatus } from "./map-stripe-status";
 import { entitledPlanCode } from "../../lib/billing/entitlement";
-import { planCodeFor } from "../../lib/billing/plan-catalog";
 import { bumpPublicContentVersionForBranch } from "../../lib/public-content-version";
 import { getTheme, putTheme } from "../../lib/theme/tenant-theme-store";
 
@@ -38,10 +37,10 @@ export async function syncSubscriptionState({ db, env, subscription }: SyncSubsc
     return;
   }
 
-  const priceId = subscription.items.data[0]?.price.id ?? null;
-  const planCode = priceId ? planCodeFor(env, priceId) : null;
+  // Business is the only paid plan. ponytail: one price; map by product for annual billing or a price change.
+  const priceId = subscription.items.data[0]?.price.id;
 
-  if (!priceId || !planCode) {
+  if (priceId !== env.STRIPE_PRICE_BUSINESS) {
     return;
   }
 
@@ -53,7 +52,7 @@ export async function syncSubscriptionState({ db, env, subscription }: SyncSubsc
     env,
     restaurantId,
     branchId,
-    planCode: entitledPlanCode(status, planCode),
+    planCode: entitledPlanCode(status, "business"),
     // Paying again brings back the public menu of an expired demo; a Stripe cancellation keeps it on as Basic.
     isActive: status === "canceled" ? undefined : true,
     subscription: upsertBranchSubscriptionStatement({
@@ -61,7 +60,7 @@ export async function syncSubscriptionState({ db, env, subscription }: SyncSubsc
       data: {
         restaurantId,
         branchId,
-        planCode,
+        planCode: "business",
         status,
         stripeSubscriptionId: subscription.id,
         stripePriceId: priceId,
@@ -82,10 +81,10 @@ interface WriteBranchPlanInput {
   planCode: PlanCode;
   /** Public menu on/off; undefined leaves it as it is. */
   isActive?: boolean;
-  subscription: BatchItem<"sqlite">;
+  subscription?: BatchItem<"sqlite">;
 }
 
-/** One write path for Stripe, staff activations and demo expiry: subscription row, branch plan, theme flag, cache. */
+/** Updates the effective plan, theme and cache. Paid changes also persist their subscription. */
 export async function writeBranchPlan({
   db,
   env,
@@ -98,8 +97,8 @@ export async function writeBranchPlan({
   const branch = await getBranch({ db, restaurantId, branchId });
 
   await db.batch([
-    subscription,
     updateBranchPlanStatement({ db, restaurantId, branchId, planCode }),
+    ...(subscription ? [subscription] : []),
     ...(isActive === undefined ? [] : [setBranchActiveStatement({ db, restaurantId, branchId, isActive })]),
   ]);
 

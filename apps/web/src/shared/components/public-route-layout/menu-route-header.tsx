@@ -1,13 +1,12 @@
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
-
 import { ScrollCompactHeroHeader } from "~/shared/components/scroll-compact-hero-header";
 import { ScrollHidePageHeader } from "~/shared/components/scroll-hide-page-header";
+import { DevTemplateSelect } from "~/shared/dev/dev-template-switcher";
+import { useTemplatePreview } from "~/shared/hooks/use-template-selection";
 import { HERO_PHOTO_LAYOUT } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
 import { useMenuContent } from "~/shared/public-menu/menu-content-context";
 
 import type { QmLangOption } from "@qmenut/ui/components/qm-lang";
-import type { QmTemplateName } from "@qmenut/ui/theme/presets";
 import type { RefObject } from "react";
 import type { useLocale } from "~/shared/hooks/use-locale";
 import type { PublicTenant } from "~/shared/types/public-tenant";
@@ -19,7 +18,8 @@ interface MenuRouteHeaderProps {
   currencyValue: string;
   onQmCurrencyChange: (event: CustomEvent<{ value: string }>) => void;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
-  template: QmTemplateName;
+  /** The theme's `header` variant is `hero`. */
+  hero: boolean;
   tenant: PublicTenant;
 }
 
@@ -27,21 +27,21 @@ export function MenuRouteHeader({
   currencyLabel,
   currencyOptions,
   currencyValue,
+  hero,
   locale,
   onQmCurrencyChange,
   scrollContainerRef,
-  template,
   tenant,
 }: MenuRouteHeaderProps) {
   const content = useMenuContent();
-  const useHeroHeader = TEMPLATES[template].photoMode === "hero" || TEMPLATES[template].photoMode === "heroxl";
+  const templatePreview = useTemplatePreview();
   const heroSource = responsivePhotoSource({
     canonicalUrl: tenant.heroPhotoUrl,
     ...HERO_PHOTO_LAYOUT,
     variants: tenant.heroPhotoVariants,
   });
 
-  if (useHeroHeader) {
+  if (hero) {
     return (
       <ScrollCompactHeroHeader
         scrollContainerRef={scrollContainerRef}
@@ -57,7 +57,9 @@ export function MenuRouteHeader({
         currencyOptions={currencyOptions}
         currencyValue={currencyValue}
         onQmCurrencyChange={onQmCurrencyChange}
+        hasControls={templatePreview}
       >
+        <DevTemplateSelect />
         {tenant.logoUrl ? <img slot="logo" src={tenant.logoUrl} alt="" decoding="async" /> : null}
         <img
           slot="photo"
@@ -93,6 +95,8 @@ export function MenuRouteHeader({
       titleSize="lg"
       onQmChange={locale.handleLanguageChange}
       onQmCurrencyChange={onQmCurrencyChange}
-    />
+    >
+      <DevTemplateSelect />
+    </ScrollHidePageHeader>
   );
 }

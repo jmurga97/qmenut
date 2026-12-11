@@ -21,7 +21,7 @@ function PromotionsList({ branchId }: { branchId: string }) {
   return (
     <EntityListCard
       action={
-        <Link className="admin-link" to={"/promotions"}>
+        <Link className="admin-link" to={"/menu/promotions"}>
           {i18n.t("dashboard___Gestionar promociones →")}
         </Link>
       }
@@ -34,7 +34,7 @@ function PromotionsList({ branchId }: { branchId: string }) {
           <Link
             className={"admin-link admin-list-label"}
             params={{ promotionId: promotion.id }}
-            to={"/promotions/$promotionId"}
+            to={"/menu/promotions/$promotionId"}
           >
             {promotion.name}
           </Link>

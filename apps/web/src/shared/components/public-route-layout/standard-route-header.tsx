@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { getStandardHeaderCopy } from "~/shared/components/public-route-layout/get-standard-header-copy";
 import { ScrollHidePageHeader } from "~/shared/components/scroll-hide-page-header";
+import { DevTemplateSelect } from "~/shared/dev/dev-template-switcher";
 
 import type { QmLangOption } from "@qmenut/ui/components/qm-lang";
 import type { RefObject } from "react";
@@ -49,6 +50,8 @@ export function StandardRouteHeader({
       hideSeparator={routeId === "/{-$locale}/contacto"}
       onQmChange={locale.handleLanguageChange}
       onQmCurrencyChange={onQmCurrencyChange}
-    />
+    >
+      <DevTemplateSelect />
+    </ScrollHidePageHeader>
   );
 }

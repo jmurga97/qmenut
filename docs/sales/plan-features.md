@@ -4,13 +4,11 @@ What each plan includes, feature by feature. Prices and the launch offer live in
 pricing ladder; this page only defines scope. Enforcement (entitlements, gating, downgrade
 behaviour) is defined separately and should use the feature keys below.
 
-Status: Basic and Business decided, 23 October 2026, and enforced in the app (see
-`docs/domains/billing.md`). Delivery is still a proposal.
+Basic and Business are enforced in the app. See [Billing](../domains/billing.md). Delivery is a proposal.
 
 ## Plans in one line
 
-- **Basic (€15)**: a simple, fixed-look digital menu with a contact page. One location,
-  one template, logo and cover photo only.
+- **Basic (free)**: a digital menu in the restaurant's default language with a fixed template and a full contact page. Includes one location, a logo and a header cover photo.
 - **Business (€55)**: everything the product does today: templates and customization,
   languages, promotions, loyalty, analytics, multi-location, staff roles.
 - **Delivery add-on (on top of Business)**: online ordering. Pickup first (€60 add-on),
@@ -23,39 +21,37 @@ Status: Basic and Business decided, 23 October 2026, and enforced in the app (se
 
 ### Public menu (what diners see)
 
-| Feature                                                    | Key                     | Basic        | Business | Delivery |
-| ---------------------------------------------------------- | ----------------------- | ------------ | -------- | -------- |
-| Menu page: categories, dishes, prices, descriptions        | `menu`                  | ✓            | ✓        | ✓        |
-| Dish photos                                                | `menu.dishPhotos`       | ✓            | ✓        | ✓        |
-| Category images                                            | `menu.categoryImages`   | ✓            | ✓        | ✓        |
-| Variants and extras shown on the dish                      | `menu.variants`         | ✓            | ✓        | ✓        |
-| Allergens and dietary tags                                 | `menu.allergens`        | ✓            | ✓        | ✓        |
-| Sold-out toggle                                            | `menu.availability`     | ✓            | ✓        | ✓        |
-| Time-based availability windows (breakfast, lunch menus)   | `menu.schedules`        | —            | ✓        | ✓        |
-| Featured dishes and the `/destacados` page                 | `highlights`            | —            | ✓        | ✓        |
-| Promotions and discounted prices                           | `promotions`            | —            | ✓        | ✓        |
-| Contact page: address, map, hours, phone, social links     | `contact`               | ✓            | ✓        | ✓        |
-| Contact page: photo gallery                                | `contact.gallery`       | —            | ✓        | ✓        |
-| Contact page: Google reviews                               | `contact.googleReviews` | —            | ✓        | ✓        |
-| Legal pages (aviso legal, privacidad)                      | `legal`                 | ✓            | ✓        | ✓        |
-| Languages and translations, locale routes, hreflang        | `languages`             | —            | ✓        | ✓        |
-| VES display price for USD menus                            | `currency.ves`          | ✓            | ✓        | ✓        |
-| Loyalty points page `/puntos`                              | `loyalty`               | —            | ✓        | ✓        |
-| Reservations                                               | `reservations`          | —            | new      | new      |
-| Installable app (branded manifest and icons, offline page) | `pwa`                   | —            | ✓        | ✓        |
-| SEO: title, Open Graph, restaurant JSON-LD, sitemap        | `seo`                   | ✓            | ✓        | ✓        |
-| "Made with QMenut" footer badge                            | `branding.badge`        | always shown | hideable | hideable |
+| Feature                                                                        | Key                 | Basic        | Business | Delivery |
+| ------------------------------------------------------------------------------ | ------------------- | ------------ | -------- | -------- |
+| Menu page: categories, dishes, prices, descriptions                            | `menu`              | ✓            | ✓        | ✓        |
+| Dish and category photos                                                       | `menu.images`       | —            | ✓        | ✓        |
+| Variants and extras shown on the dish                                          | `menu.variants`     | ✓            | ✓        | ✓        |
+| Allergens and dietary tags                                                     | `menu.allergens`    | ✓            | ✓        | ✓        |
+| Sold-out toggle                                                                | `menu.availability` | ✓            | ✓        | ✓        |
+| Time-based availability windows (breakfast, lunch menus)                       | `menu.schedules`    | —            | ✓        | ✓        |
+| Featured dishes and the `/destacados` page                                     | `highlights`        | —            | ✓        | ✓        |
+| Promotions and discounted prices                                               | `promotions`        | —            | ✓        | ✓        |
+| Contact page with map, hours, phone, WhatsApp, social links and Google reviews | `contact`           | ✓            | ✓        | ✓        |
+| Legal pages (aviso legal, privacidad)                                          | `legal`             | ✓            | ✓        | ✓        |
+| Language selector, translations, locale routes and hreflang                    | `languages`         | —            | ✓        | ✓        |
+| VES display price for USD menus                                                | `currency.ves`      | ✓            | ✓        | ✓        |
+| Loyalty points page `/puntos`                                                  | `loyalty`           | —            | ✓        | ✓        |
+| Reservations                                                                   | `reservations`      | —            | new      | new      |
+| Installable app (branded manifest and icons, offline page)                     | `pwa`               | —            | ✓        | ✓        |
+| SEO: title, Open Graph, restaurant JSON-LD, sitemap                            | `seo`               | ✓            | ✓        | ✓        |
+| "Made with QMenut" footer badge                                                | `branding.badge`    | always shown | hideable | hideable |
 
 ### Look and feel
 
 | Feature                                           | Key               | Basic                      | Business | Delivery |
 | ------------------------------------------------- | ----------------- | -------------------------- | -------- | -------- |
-| QMenut template (Ming look: ink on paper, Geist)  | `theme.qmenut`    | new, fixed                 | ✓        | ✓        |
+| QMenut template (Ming look: ink on paper, Geist)  | `theme.qmenut`    | fixed                      | ✓        | ✓        |
 | The five templates (fine, her, fast, cafe, tapas) | `theme.templates` | —                          | ✓        | ✓        |
 | Brand colors                                      | `theme.colors`    | —                          | ✓        | ✓        |
 | Fonts, tagline, photo display toggles             | `theme.custom`    | —                          | ✓        | ✓        |
 | Logo                                              | `branch.logo`     | ✓                          | ✓        | ✓        |
 | Cover photo (portrait)                            | `branch.cover`    | ✓                          | ✓        | ✓        |
+| Additional branch photos                          | `branch.gallery`  | —                          | ✓        | ✓        |
 | Own domain                                        | `customDomain`    | — `<slug>.qmenut.app` only | ✓        | ✓        |
 
 ### Owner dashboard
@@ -118,15 +114,6 @@ guest already has open.
 
 ## Work needed before each plan can be sold
 
-**Basic**
-
-- Build the `qmenut` template: a sixth preset in `packages/ui/src/theme/presets.ts` with the
-  Ming look, fixed colors and fonts. Recommended: also selectable in Business, so Basic is a
-  locked subset rather than a separate look.
-- Cover photo already exists: the menu header uses the first branch photo (`heroPhotoUrl`). Basic limits the
-  gallery to that one photo.
-- Self-serve onboarding on a `qmenut.app` subdomain. See the next section.
-
 **Business**
 
 - Reservations are promised in the ladder but not built. Either build them or drop them
@@ -138,13 +125,14 @@ guest already has open.
 
 ## Self-serve onboarding (Basic)
 
-At €15 an operator cannot onboard each restaurant by hand. A customer must go from the
-landing page to a live menu at `<slug>.qmenut.app` with nobody from QMenut involved.
-Basic and Business share this flow; Business adds its own domain afterwards.
+Self-serve sign-up at `/empezar` creates the restaurant on free Basic, published on a `qmenut.app`
+subdomain, with no expiry. From Admin › Billing the owner can try Business once for 14 days
+without a card. When that trial or a manual Business plan ends, a single-location restaurant
+falls back to free Basic and stays online. Staff can also activate Basic from Lab.
 
 ### How onboarding works today
 
-Every step is operator-run from `qmenut-ops`:
+Operator-led onboarding uses `qmenut-ops`:
 
 - `agent-intake.ts` builds `intakes/<slug>/draft.json` from the restaurant's menu source,
   and `onboard.ts` or `create-tenant.ts` publishes it. That writes the theme to KV, inserts
@@ -152,24 +140,20 @@ Every step is operator-run from `qmenut-ops`:
   `trialing` subscription row.
 - The hostname is attached by hand in the Cloudflare dashboard (Workers & Pages >
   `qmenut-web` > Custom domain), once per tenant.
-- Sign-up is disabled (`disableSignUp: true`); an owner can only sign in once someone
-  has provisioned their account.
-- Billing knows a single plan, `basic`, and the ops tenant schema only accepts
-  `planCode: "basic"`.
 
-### What has to exist in the product
+### Self-serve setup
 
-| Step               | What it needs                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Sign up         | A public sign-up path with email OTP that creates only an owner with no restaurant yet. Everything else stays provision-only. Rate-limited per IP and per email.                                                                                                                                                                                                            |
-| 2. Choose the slug | Slug from the restaurant name, editable, checked live for availability. A reserved list (`admin`, `api`, `www`, `app`, `dev`, `staging`, `mail`, `help`, the demo tenants) and format rules (lowercase, `a-z0-9-`, 3–40 characters). `customDomain` becomes `<slug>.qmenut.app`.                                                                                            |
-| 3. Create tenant   | An API handler that does what `create-tenant.ts` does today: restaurant, branch, owner membership, support accounts, `trialing` subscription row, and the default theme written to KV through `tenant-config`. It must be idempotent, and if the KV write fails it must not leave a half-built tenant. QMenut cannot import `qmenut-ops`, so this logic moves into the API. |
-| 4. Routing         | One wildcard route, `*.qmenut.app/*`, on `qmenut-web`, set up once, so a new tenant needs no dashboard step. Universal SSL already covers one subdomain level. `admin.`, `api.` and `dev.` must keep resolving to their own Workers. An unknown slug gets a 404 with a link to sign up, never another tenant's menu.                                                        |
-| 5. Guided setup    | A first-run checklist in the admin: logo, cover photo, address and hours, legal details (holder name, NIF/RIF, address; Spain's LSSI requires them for the aviso legal), and at least one category and dish. Then download the QR code and go live.                                                                                                                         |
-| 6. Menu entry      | v1: the existing editor, with an empty-state guide. v2: upload a photo, PDF or link of the menu, have the AI extract a draft, then the owner reviews it. This reuses the intake schema from `agent-intake.ts`.                                                                                                                                                              |
-| 7. Pay             | Stripe Checkout with a card up front and a 14-day trial, from the existing `billing.checkout`. The plan chosen (Basic or Business) is the Checkout price.                                                                                                                                                                                                                   |
-| 8. Go live         | The public menu is served only while the subscription is `trialing` or `active` and the checklist minimum is met. Before that it shows a "coming soon" placeholder, so empty menus never reach diners.                                                                                                                                                                      |
-| 9. Upgrade later   | Moving to Business keeps the same tenant. The owner can add their own domain later (operator-assisted until Cloudflare for SaaS custom hostnames are automated), and the `qmenut.app` subdomain should redirect to it.                                                                                                                                                      |
+| Step               | What it needs                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Sign up         | A public sign-up path with email OTP that creates only an owner with no restaurant yet. Everything else stays provision-only. Rate-limited per IP and per email.                                                                                                                                                                                                                 |
+| 2. Choose the slug | Slug from the restaurant name, editable, checked live for availability. A reserved list (`admin`, `api`, `www`, `app`, `dev`, `staging`, `mail`, `help`, the template showcase tenants) and format rules (lowercase, `a-z0-9-`, 3–40 characters). `customDomain` becomes `<slug>.qmenut.app`.                                                                                    |
+| 3. Create tenant   | An API handler that does what `create-tenant.ts` does today: restaurant, branch, owner membership, support accounts, an `active` Basic subscription row, and the Basic theme written to KV through `tenant-config`. It must be idempotent, and if the KV write fails it must not leave a half-built tenant. QMenut cannot import `qmenut-ops`, so this logic moves into the API. |
+| 4. Routing         | One wildcard route, `*.qmenut.app/*`, on `qmenut-web`, set up once, so a new tenant needs no dashboard step. Universal SSL already covers one subdomain level. `admin.`, `api.` and `dev.` must keep resolving to their own Workers. An unknown slug gets a 404 with a link to sign up, never another tenant's menu.                                                             |
+| 5. Guided setup    | A first-run checklist in the admin: logo, cover photo, address and hours, legal details (holder name, NIF/RIF, address; Spain's LSSI requires them for the aviso legal), and at least one category and dish. Then download the QR code and go live.                                                                                                                              |
+| 6. Menu entry      | v1: the existing editor, with an empty-state guide. v2: upload a photo, PDF or link of the menu, have the AI extract a draft, then the owner reviews it. This reuses the intake schema from `agent-intake.ts`.                                                                                                                                                                   |
+| 7. Choose a plan   | Basic from day one. Try Business for 14 days from Billing without a card. Business is paid through Stripe Checkout in Spain or through the QMenut team in Venezuela.                                                                                                                                                                                                             |
+| 8. Go live         | An active branch serves its public menu. Only a multi-branch restaurant goes offline when a manual plan ends; activating Basic or Business republishes it.                                                                                                                                                                                                                       |
+| 9. Upgrade later   | Moving to Business keeps the same tenant. The owner can add their own domain later (operator-assisted until Cloudflare for SaaS custom hostnames are automated), and the `qmenut.app` subdomain should redirect to it.                                                                                                                                                           |
 
 Abuse and lifecycle (squatted brand slugs, spam sign-ups, unpaid or cancelled tenants,
 deletion) belong to the constraints work, but step 2's reserved list and step 1's rate
@@ -177,8 +161,10 @@ limit are needed from day one.
 
 ## Decided
 
-- Payment: card up front with a 14-day trial, for every plan.
-- Dish photos, category images and VES display are in Basic.
+- Basic is free without a card or an expiry date, and self-serve sign-up lands on it. Business offers one 14-day trial without a card, started from Admin › Billing.
+- An ending Business trial or manual plan never takes a single-location menu offline: it falls back to Basic, and Business features pause.
+- Basic can upload a logo and one header cover photo. Dish and category photos and additional branch photos are Business features.
+- Basic includes VES display and the full contact page, including Google reviews.
 - Team management, the printable PDF menu and the installable app are Business-only. On
   Basic only the owner can sign in; other members keep their membership but lose access.
 - Time-based schedules are Business-only. On Basic every active category is shown.

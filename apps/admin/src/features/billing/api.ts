@@ -21,3 +21,6 @@ export function getPaymentsAccountQueryOptions({ trpc }: { trpc: TrpcOptionsProx
 export function getConnectStripeMutationOptions({ trpc }: { trpc: TrpcOptionsProxy }) {
   return trpc.admin.payments.connect.mutationOptions({ onSuccess: redirectToBillingUrl });
 }
+export function getStartTrialMutationOptions({ trpc }: { trpc: TrpcOptionsProxy }) {
+  return trpc.admin.billing.startTrial.mutationOptions({ onSuccess: redirectToBillingUrl });
+}

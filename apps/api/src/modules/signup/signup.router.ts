@@ -1,5 +1,5 @@
 import { normalizeTenantHost } from "@qmenut/db/domain/tenant";
-import { createTrialTenant, hasAnyMembership, isHostTaken } from "@qmenut/db/repositories/trials.repository";
+import { createSignupTenant, hasAnyMembership, isHostTaken } from "@qmenut/db/repositories/trials.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
 import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
@@ -7,21 +7,19 @@ import { z } from "zod";
 
 import { createAuth, sendSignupCode } from "../../auth/create-auth";
 import { FOUNDER_SLOTS, founderSlotsLeft } from "../../lib/billing/founders";
-import { bumpPublicContentVersion, putTheme } from "../../lib/theme/tenant-theme-store";
+import { bumpPublicContentVersion } from "../../lib/theme/tenant-theme-store";
 import { publicProcedure, router } from "../../trpc/trpc";
+import { syncBasicThemeFlag } from "../billing/sync-subscription-state";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 import type { DrizzleDb } from "@qmenut/db/client";
-
-const TRIAL_DAYS = 14;
-const DAY_MS = 86_400_000;
 
 const COUNTRIES = {
   ESP: { sourceCurrency: "EUR", timezone: "Europe/Madrid" },
   VEN: { sourceCurrency: "USD", timezone: "America/Caracas" },
 } as const;
 
-// Our own hosts and the template demos; a demo can never shadow them.
+// Our own hosts and the template showcase tenants; a signup can never shadow them.
 const RESERVED_SLUGS = new Set([
   "admin",
   "api",
@@ -55,12 +53,8 @@ const slugSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Usa de 3 a 40 letras, números o guiones");
 const emailSchema = z.email().trim().toLowerCase().max(254);
-const hexColor = z
-  .string()
-  .trim()
-  .regex(/^#[0-9a-fA-F]{6}$/);
 
-const createTrialInput = z.object({
+const createRestaurantInput = z.object({
   email: emailSchema,
   code: z
     .string()
@@ -70,11 +64,6 @@ const createTrialInput = z.object({
     name: z.string().trim().min(2).max(80),
     countryCode: z.enum(["ESP", "VEN"]),
     slug: slugSchema,
-  }),
-  theme: z.object({
-    template: z.enum(["fine", "her", "fast", "cafe", "tapas"]),
-    primary: hexColor,
-    secondary: hexColor,
   }),
   owner: z.object({
     name: z.string().trim().min(2).max(80),
@@ -87,13 +76,13 @@ const createTrialInput = z.object({
   termsAccepted: z.literal(true),
 });
 
-function trialHost(env: RuntimeEnv, slug: string): string {
+function signupHost(env: RuntimeEnv, slug: string): string {
   return normalizeTenantHost(`${slug}${env.TRIAL_HOST_SUFFIX}`);
 }
 
 async function slugProblem({ env, db, slug }: { env: RuntimeEnv; db: DrizzleDb; slug: string }) {
   if (RESERVED_SLUGS.has(slug)) return "Ese nombre está reservado";
-  if (await isHostTaken({ db, host: trialHost(env, slug) })) return "Ese nombre ya está en uso";
+  if (await isHostTaken({ db, host: signupHost(env, slug) })) return "Ese nombre ya está en uso";
   return null;
 }
 
@@ -112,7 +101,7 @@ async function verifyTurnstile({ env, request, token }: { env: RuntimeEnv; reque
 async function checkSubdomain({ env, db, slug }: { env: RuntimeEnv; db: DrizzleDb; slug: string }) {
   const parsed = slugSchema.safeParse(slug);
   if (!parsed.success) return { host: null, problem: parsed.error.issues[0]?.message ?? "No es válido" };
-  return { host: trialHost(env, parsed.data), problem: await slugProblem({ env, db, slug: parsed.data }) };
+  return { host: signupHost(env, parsed.data), problem: await slugProblem({ env, db, slug: parsed.data }) };
 }
 
 const SLUG_INPUT = z.object({ slug: z.string() });
@@ -147,7 +136,7 @@ export const signupRouter = router({
     return { sent: true };
   }),
 
-  createTrial: publicProcedure.input(createTrialInput).mutation(async ({ ctx, input }) => {
+  createRestaurant: publicProcedure.input(createRestaurantInput).mutation(async ({ ctx, input }) => {
     await assertNotLimited(ctx.env, ctx.request);
     const problem = await slugProblem({ env: ctx.env, db: ctx.db, slug: input.restaurant.slug });
     if (problem) throw new TRPCError({ code: "CONFLICT", message: problem });
@@ -172,15 +161,14 @@ export const signupRouter = router({
       throw new TRPCError({ code: "BAD_REQUEST", message: "El código no es correcto o ha caducado" });
     }
 
-    // One demo per email, forever. The session stays open, so the panel shows the restaurant they already have.
+    // One restaurant per email, forever. The session stays open, so the panel shows the restaurant they already have.
     if (await hasAnyMembership({ db: ctx.db, userId })) {
       throw new TRPCError({ code: "CONFLICT", message: "Este correo ya tiene un restaurante. Entra en el panel." });
     }
 
-    const host = trialHost(ctx.env, input.restaurant.slug);
-    const trialEndsAt = Date.now() + TRIAL_DAYS * DAY_MS;
+    const host = signupHost(ctx.env, input.restaurant.slug);
     try {
-      await createTrialTenant({
+      await createSignupTenant({
         db: ctx.db,
         owner: { userId, phone: input.owner.phone, marketingConsent: input.owner.marketingConsent },
         restaurant: {
@@ -189,7 +177,6 @@ export const signupRouter = router({
           ...COUNTRIES[input.restaurant.countryCode],
         },
         host,
-        trialEndsAt,
       });
     } catch (error) {
       // The unique index on custom_domain settles a race for the same name.
@@ -199,12 +186,12 @@ export const signupRouter = router({
       throw error;
     }
 
-    // ponytail: D1 first, then KV; a failed KV write leaves the default look, fixed by saving the theme in the panel.
+    // ponytail: D1 first, then KV; a failed KV write leaves the default look until the next plan change.
     try {
-      await putTheme({ config: input.theme, env: ctx.env, host });
+      await syncBasicThemeFlag({ env: ctx.env, host, planCode: "basic" });
       await bumpPublicContentVersion(ctx.env, host);
     } catch (error) {
-      console.error(`No se pudo publicar el tema de la demo ${host}`, error);
+      console.error(`No se pudo publicar el tema de ${host}`, error);
     }
 
     const adminUrl = `${ctx.env.ADMIN_APP_URL}/menu`;
@@ -223,7 +210,6 @@ export const signupRouter = router({
               restaurantName: input.restaurant.name,
               webUrl,
               adminUrl,
-              trialEndsAt,
               countryCode: input.restaurant.countryCode,
             },
           }),

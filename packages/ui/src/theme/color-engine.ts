@@ -1,20 +1,6 @@
-import { converter } from "culori";
+import { converter, interpolate, wcagContrast } from "culori";
 
-import { TEMPLATES } from "./presets";
-
-import type { QmTemplateName, QmToneMix } from "./presets";
-
-export interface QmColorEngineConfig {
-  /** Fallback primary when a tenant omits one. */
-  defaultPrimary: string;
-  /** Fallback secondary when a tenant omits one. */
-  defaultSecondary: string;
-  darkInk: string;
-  white: string;
-  onColorLightnessThreshold: number;
-  /** `--qm-emph-ink` mix percent of secondary over ink — fixed, not template-tunable. */
-  emphInkMix: number;
-}
+import type { QmKnobs } from "./presets";
 
 export interface QmColorMix {
   from: string;
@@ -22,18 +8,45 @@ export interface QmColorMix {
   to: string;
 }
 
-export interface QmThemeConfig {
-  template: QmTemplateName;
+/** Percentages mixed via `color-mix(in oklab, ...)` when deriving the color group. */
+interface QmToneMix {
+  bgMix: number;
+  inkMix: number;
+  hairMix: number;
+  tintMix: number;
+  mutedMix: number;
+}
+
+/** The `paper` knob: the stock the menu is printed on and how much the brand tints it. */
+const PAPERS: Record<QmKnobs["paper"], { paper: string; tone: QmToneMix }> = {
+  bright: { paper: "#FFFDF8", tone: { bgMix: 3, inkMix: 30, hairMix: 13, tintMix: 22, mutedMix: 50 } },
+  ivory: { paper: "#FAF8F3", tone: { bgMix: 4, inkMix: 16, hairMix: 14, tintMix: 14, mutedMix: 44 } },
+  linen: { paper: "#F6F0E8", tone: { bgMix: 8, inkMix: 24, hairMix: 16, tintMix: 18, mutedMix: 48 } },
+  parchment: { paper: "#F7EEE0", tone: { bgMix: 7, inkMix: 26, hairMix: 18, tintMix: 20, mutedMix: 46 } },
+  kraft: { paper: "#EFE5D4", tone: { bgMix: 8, inkMix: 30, hairMix: 20, tintMix: 20, mutedMix: 46 } },
+  mist: { paper: "#F5F5F5", tone: { bgMix: 0, inkMix: 16, hairMix: 8, tintMix: 11, mutedMix: 61 } },
+};
+
+/** The page's base paper color (web manifest `background_color`). */
+export function getPaperColor(paper: QmKnobs["paper"]): string {
+  return PAPERS[paper].paper;
+}
+
+/** The `color` knob: OKLCH chroma cap on the tenant's brand colors. `null` = no clamp. */
+const CHROMA_CAPS: Record<QmKnobs["color"], number | null> = {
+  muted: 0.055,
+  soft: 0.09,
+  rich: 0.13,
+  vivid: null,
+};
+
+export interface QmColorInput {
   /** Tenant's first brand color. Falls back to a neutral dark if omitted. */
   primary?: string;
   /** Tenant's second brand color. Falls back to a neutral sage if omitted. */
   secondary?: string;
-  paper?: string;
-  onPrimary?: string;
-  onSecondary?: string;
-  /** Overrides the template's OKLCH chroma cap. `null` disables clamping entirely. */
-  saturationCap?: number | null;
-  tone?: Partial<QmToneMix>;
+  paper: QmKnobs["paper"];
+  color: QmKnobs["color"];
 }
 
 export interface QmDerivedColors {
@@ -55,110 +68,111 @@ export interface QmDerivedColors {
    *  color pops while a near-neutral primary reads as tasteful ink. */
   accentInk: string;
   onPrimary: string;
+  /** Secondary text on a primary fill (inactive solid-nav labels), held at WCAG AA. */
+  onPrimaryMuted: string;
   onSecondary: string;
-  saturationCap: number | null;
 }
 
-const DEFAULT_CONFIG: QmColorEngineConfig = {
-  defaultPrimary: "#26201B",
-  defaultSecondary: "#7E8C5A",
-  darkInk: "#16110D",
-  white: "#FFFFFF",
-  onColorLightnessThreshold: 0.62,
-  emphInkMix: 65,
-};
+const DEFAULT_PRIMARY = "#26201B";
+const DEFAULT_SECONDARY = "#7E8C5A";
+const DARK_INK = "#16110D";
+const WHITE = "#FFFFFF";
+/** `--qm-emph-ink` mix percent of secondary over ink. */
+const EMPH_INK_MIX = 65;
+
+const toOklch = converter("oklch");
+
+/** Builds a `color-mix(in oklab, ...)` CSS string — used across the whole theme engine. */
+export function mix({ from, percent, to }: QmColorMix): string {
+  return `color-mix(in oklab, ${from} ${percent}%, ${to})`;
+}
+
+/** Clamps a tenant hex color's OKLCH chroma to `cap` and re-serializes as `oklch(...)`. */
+function clampChroma(hex: string, cap: number | null): string {
+  const parsed = toOklch(hex);
+  if (!parsed) return hex;
+  const chroma = cap === null ? parsed.c : Math.min(parsed.c, cap);
+  const hue = parsed.h ?? 0;
+  return `oklch(${parsed.l.toFixed(4)} ${chroma.toFixed(4)} ${hue.toFixed(2)})`;
+}
+
+/** Picks whichever of white or dark ink reads better on `color`. */
+function onColor(color: string): string {
+  return wcagContrast(WHITE, color) >= wcagContrast(DARK_INK, color) ? WHITE : DARK_INK;
+}
+
+type Paint = Parameters<typeof wcagContrast>[0];
+/** WCAG AA (4.5) plus a margin for the 8-bit rounding browsers apply after mixing. */
+const AA = 4.6;
+interface PaintMix {
+  from: Paint;
+  percent: number;
+  to: Paint;
+}
+const blend = ({ from, percent, to }: PaintMix) => interpolate([to, from], "oklab")(percent / 100);
+
+/** Moves a mix percent by `step` until the blend reaches WCAG AA on every `against` color.
+ *  Returns `percent` itself when it already passes, so legible brands keep their exact tones. */
+function legiblePercent(input: PaintMix & { step: 5 | -5; against: Paint[] }): number {
+  const { from, to, step, against } = input;
+  let percent = input.percent;
+  while (percent > 0 && percent < 100 && against.some((bg) => wcagContrast(blend({ from, percent, to }), bg) < AA)) {
+    percent += step;
+  }
+  return percent;
+}
 
 /**
- * Singleton that owns every color-related concern of the theme engine: the `oklch`
- * converter, the tunable defaults (`configure`), and the `color-mix`/chroma-clamp/on-color
- * primitives used to derive a tenant's full color group. Mirrors the reference
- * `qmenut-theme.js` engine's `derive()` exactly, including its choice to emit live
- * `color-mix()`/`oklch()` CSS strings instead of pre-resolving to hex.
+ * 2 tenant colors + the `paper` and `color` knobs → the full color group. Emits live
+ * `color-mix()`/`oklch()` CSS strings instead of pre-resolving to hex, so the browser mixes and the
+ * values cascade into shadow DOM. Small-text tokens are checked against WCAG AA here.
  */
-class QmColorEngine {
-  private static instance: QmColorEngine | undefined;
+export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
+  const { paper, tone } = PAPERS[input.paper];
+  const cap = CHROMA_CAPS[input.color];
+  const primary = clampChroma(input.primary || DEFAULT_PRIMARY, cap);
+  const secondary = clampChroma(input.secondary || DEFAULT_SECONDARY, cap);
 
-  private readonly toOklch = converter("oklch");
-  private config: QmColorEngineConfig = { ...DEFAULT_CONFIG };
+  const bg = mix({ from: primary, percent: tone.bgMix, to: paper });
+  const ink = mix({ from: primary, percent: tone.inkMix, to: DARK_INK });
+  // Resolved twins of `bg`/`ink`, only to measure contrast; text sits on the page or on cards.
+  const bgPaint = blend({ from: primary, percent: tone.bgMix, to: paper });
+  const inkPaint = blend({ from: primary, percent: tone.inkMix, to: DARK_INK });
+  const against = [bgPaint, WHITE];
+  const towardInk = (color: string) =>
+    mix({
+      from: color,
+      percent: legiblePercent({ from: color, percent: EMPH_INK_MIX, to: inkPaint, step: -5, against }),
+      to: ink,
+    });
+  const mutedPercent = legiblePercent({
+    from: inkPaint,
+    percent: Math.max(tone.mutedMix, 65),
+    to: bgPaint,
+    step: 5,
+    against,
+  });
+  const emphInk = towardInk(secondary);
+  const onPrimary = onColor(primary);
+  const onPrimaryPercent = legiblePercent({ from: onPrimary, percent: 72, to: primary, step: 5, against: [primary] });
 
-  private constructor() {}
-
-  static getInstance(): QmColorEngine {
-    if (!this.instance) {
-      this.instance = new QmColorEngine();
-    }
-    return this.instance;
-  }
-
-  /** Overrides engine-wide defaults (fallback brand colors, on-color threshold, etc). */
-  configure(overrides: Partial<QmColorEngineConfig>): void {
-    this.config = { ...this.config, ...overrides };
-  }
-
-  /** Builds a `color-mix(in oklab, ...)` CSS string — used across the whole theme engine. */
-  mix({ from, percent, to }: QmColorMix): string {
-    return `color-mix(in oklab, ${from} ${percent}%, ${to})`;
-  }
-
-  /** Clamps a tenant hex color's OKLCH chroma to `cap` and re-serializes as `oklch(...)`. */
-  clampChroma(hex: string, cap: number | null): string {
-    const parsed = this.toOklch(hex);
-    if (!parsed) return hex;
-    const chroma = cap === null ? parsed.c : Math.min(parsed.c, cap);
-    const hue = parsed.h ?? 0;
-    return `oklch(${parsed.l.toFixed(4)} ${chroma.toFixed(4)} ${hue.toFixed(2)})`;
-  }
-
-  /** Picks a readable on-color for a raw (unclamped) tenant color by OKLCH lightness. */
-  onColor(hex: string): string {
-    const parsed = this.toOklch(hex);
-    return parsed && parsed.l > this.config.onColorLightnessThreshold ? this.config.darkInk : this.config.white;
-  }
-
-  /** Governed derivation: a template + 2 tenant colors → the full color group. */
-  derive(cfg: QmThemeConfig): QmDerivedColors {
-    const template = TEMPLATES[cfg.template];
-    const { saturationCap: cap = template.saturationCap } = cfg;
-
-    const rawPrimary = template.fixedColors?.primary ?? (cfg.primary || this.config.defaultPrimary);
-    const rawSecondary = template.fixedColors?.secondary ?? (cfg.secondary || this.config.defaultSecondary);
-    const primary = this.clampChroma(rawPrimary, cap);
-    const secondary = this.clampChroma(rawSecondary, cap);
-    const paper = cfg.paper || template.paper;
-    const tone = { ...template.tone, ...cfg.tone };
-
-    const bg = this.mix({ from: primary, percent: tone.bgMix, to: paper });
-    const card = this.config.white;
-    const ink = this.mix({ from: primary, percent: tone.inkMix, to: this.config.darkInk });
-    // Muted copy is frequently small; preserve a WCAG-AA contrast floor against the page tone.
-    const muted = this.mix({ from: ink, percent: Math.max(tone.mutedMix, 65), to: bg });
-    const hairline = this.mix({ from: ink, percent: tone.hairMix, to: bg });
-    const tint = this.mix({ from: secondary, percent: tone.tintMix, to: this.config.white });
-    const emph = secondary;
-    const emphInk = this.mix({ from: secondary, percent: this.config.emphInkMix, to: ink });
-    const accent = primary;
-    const accentInk = this.mix({ from: primary, percent: this.config.emphInkMix, to: ink });
-
-    return {
-      primary,
-      secondary,
-      paper,
-      bg,
-      card,
-      ink,
-      muted,
-      hairline,
-      tint,
-      emph,
-      emphInk,
-      price: emphInk,
-      accent,
-      accentInk,
-      onPrimary: cfg.onPrimary || this.onColor(rawPrimary),
-      onSecondary: cfg.onSecondary || this.onColor(rawSecondary),
-      saturationCap: cap,
-    };
-  }
+  return {
+    primary,
+    secondary,
+    paper,
+    bg,
+    card: WHITE,
+    ink,
+    muted: mix({ from: ink, percent: mutedPercent, to: bg }),
+    hairline: mix({ from: ink, percent: tone.hairMix, to: bg }),
+    tint: mix({ from: secondary, percent: tone.tintMix, to: WHITE }),
+    emph: secondary,
+    emphInk,
+    price: emphInk,
+    accent: primary,
+    accentInk: towardInk(primary),
+    onPrimary,
+    onPrimaryMuted: mix({ from: onPrimary, percent: onPrimaryPercent, to: primary }),
+    onSecondary: onColor(secondary),
+  };
 }
-
-export const qmColorEngine = QmColorEngine.getInstance();

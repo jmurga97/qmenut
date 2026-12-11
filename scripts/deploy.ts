@@ -1,7 +1,7 @@
 // Orquestador de deploy: preflight → tests → build → migraciones D1 → deploy a Cloudflare.
 //
 //   bun run deploy --development
-//   bun run deploy --production [--allow-data-loss] [--auto-rollback]
+//   bun run deploy --production [--allow-data-loss] [--auto-rollback] [--skip-e2e]
 //
 // El flag de entorno es obligatorio (no hay default). El primer paso que falla detiene todo.
 // En production las migraciones se auto-confirman: escribir --production ya es la confirmación
@@ -13,7 +13,6 @@ type Environment = "development" | "production";
 
 interface EnvironmentConfig {
   adminOrigin: string;
-  landingOrigin: string;
   apiBaseUrl: string;
   devFixedOtp: string;
   // Turnstile widget for the landing sign-up (public site key; the secret lives in the API Worker).
@@ -23,15 +22,12 @@ interface EnvironmentConfig {
 const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
   development: {
     adminOrigin: "https://admin.dev.qmenut.app",
-    // The production landing's sign-up previews templates on the dev tenants (fine.dev.qmenut.app…).
-    landingOrigin: "https://landing.dev.qmenut.app,https://qmenut.app,https://www.qmenut.app",
     apiBaseUrl: "https://api.dev.qmenut.app",
     devFixedOtp: "000000",
     turnstileSiteKey: "1x00000000000000000000AA",
   },
   production: {
     adminOrigin: "https://admin.qmenut.app",
-    landingOrigin: "https://qmenut.app",
     apiBaseUrl: "https://api.qmenut.app",
     devFixedOtp: "",
     // Site key of the qmenut.app Turnstile widget (public); the secret is the API's TURNSTILE_SECRET_KEY.
@@ -39,7 +35,7 @@ const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
   },
 };
 
-const KNOWN_FLAGS = new Set(["--development", "--production", "--allow-data-loss", "--auto-rollback"]);
+const KNOWN_FLAGS = new Set(["--development", "--production", "--allow-data-loss", "--auto-rollback", "--skip-e2e"]);
 const MIGRATION_FLAGS = new Set(["--allow-data-loss", "--auto-rollback"]);
 
 const rootDirectory = resolve(import.meta.dir, "..");
@@ -53,18 +49,20 @@ function fail(message: string): never {
 function parseArguments(arguments_: string[]): {
   environment: Environment;
   migrationFlags: string[];
+  skipE2e: boolean;
 } {
   const unknown = arguments_.filter((argument) => !KNOWN_FLAGS.has(argument));
   if (unknown.length > 0) fail(`Argumentos desconocidos: ${unknown.join(", ")}`);
 
   const selected = arguments_.filter((argument) => argument === "--development" || argument === "--production");
   if (selected.length !== 1) {
-    fail("Usage: bun run deploy --development | --production [--allow-data-loss] [--auto-rollback]");
+    fail("Usage: bun run deploy --development | --production [--allow-data-loss] [--auto-rollback] [--skip-e2e]");
   }
 
   return {
     environment: selected[0] === "--development" ? "development" : "production",
     migrationFlags: arguments_.filter((argument) => MIGRATION_FLAGS.has(argument)),
+    skipE2e: arguments_.includes("--skip-e2e"),
   };
 }
 
@@ -87,7 +85,7 @@ async function step(title: string, action: () => Promise<void>): Promise<void> {
   await action();
 }
 
-const { environment, migrationFlags } = parseArguments(process.argv.slice(2));
+const { environment, migrationFlags, skipE2e } = parseArguments(process.argv.slice(2));
 const config = ENVIRONMENT_CONFIGS[environment];
 const appDirectory = (name: string) => join(rootDirectory, "apps", name);
 
@@ -98,7 +96,8 @@ try {
 
   await step("Unit tests", () => run(["bun", "test", "packages"], rootDirectory));
 
-  await step("E2E tests", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory));
+  if (skipE2e) console.log("\n⚠ E2E tests skipped (--skip-e2e)");
+  else await step("E2E tests", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory));
 
   await step("Build", () => run(["bun", "run", "build"], rootDirectory));
 
@@ -113,13 +112,14 @@ try {
     await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("api"));
   });
 
-  // La landing de producción previsualiza en los tenants de desarrollo.
+  // La vitrina de la landing de producción usa los tenants de desarrollo.
   const deployWeb = async (target: Environment) => {
     const webConfig = ENVIRONMENT_CONFIGS[target];
     await run(["bun", "run", "build"], appDirectory("web"), {
       CLOUDFLARE_ENV: target,
       VITE_ADMIN_ORIGIN: webConfig.adminOrigin,
-      VITE_LANDING_ORIGIN: webConfig.landingOrigin,
+      // Development menus get a preset picker next to the language selector.
+      VITE_TEMPLATE_PREVIEW: String(target === "development"),
     });
     await run(["bunx", "wrangler", "deploy"], appDirectory("web"), {
       CLOUDFLARE_ENV: target,

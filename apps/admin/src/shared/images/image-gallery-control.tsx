@@ -12,11 +12,11 @@ import { ImageFilePicker } from "./image-file-picker";
 import type { ImageDraft } from "./image-draft";
 
 interface ImageGalleryControlProps {
+  coverOnly?: boolean;
   disabled?: boolean;
   drafts: ImageDraft[];
   error?: string;
   label: string;
-  maximum?: number;
   onAdd: (files: File[]) => void;
   onMove: (id: string, target: number) => void;
   onRemove: (id: string) => void;
@@ -41,11 +41,11 @@ function fileName(draft: ImageDraft, index: number) {
 }
 
 export function ImageGalleryControl({
+  coverOnly = false,
   disabled = false,
   drafts,
   error,
   label,
-  maximum = 20,
   onAdd,
   onMove,
   onRemove,
@@ -58,10 +58,12 @@ export function ImageGalleryControl({
   const [target, setTarget] = useState<string>();
   const [announcement, setAnnouncement] = useState("");
   const [dimensions, setDimensions] = useState<Record<string, string>>({});
+  const maximum = coverOnly ? 1 : 20;
+  const canReorder = !coverOnly || !drafts[0]?.file;
   const locked = () => disabled || Boolean(gallery.current?.closest("fieldset:disabled, [inert]"));
   const handles = () => gallery.current?.querySelectorAll<HTMLButtonElement>(".admin-photo-list__handle");
   const move = (id: string, index: number) => {
-    if (locked() || index < 0 || index >= drafts.length) return;
+    if (locked() || !canReorder || index < 0 || index >= drafts.length) return;
     // Focus travels with the row's DOM node, so grab the handle before the list reorders.
     handles()?.[drafts.findIndex((draft) => draft.id === id)]?.focus({ preventScroll: true });
     // Rows glide to their new slot instead of teleporting; browsers without the API just reorder.
@@ -92,16 +94,16 @@ export function ImageGalleryControl({
         disabled={disabled || drafts.length >= maximum}
         error={error}
         label={label}
-        multiple
+        multiple={!coverOnly}
         onSelect={onAdd}
       >
-        {drafts.length === 0 ? (
+        {!coverOnly && drafts.length === 0 ? (
           <p className={"admin-image-gallery__empty"}>
             {i18n.t("images___Añade fotos del espacio, la terraza o tus platos.")}
           </p>
         ) : null}
       </ImageFilePicker>
-      {drafts.length >= maximum ? (
+      {!coverOnly && drafts.length >= maximum ? (
         <small className="admin-image-help">
           {i18n.t("images___Has alcanzado el máximo de")} {maximum}{" "}
           {i18n.t("images___fotos. Quita una para añadir otra.")}
@@ -145,8 +147,8 @@ export function ImageGalleryControl({
                 variant={"ghost"}
                 aria-label={i18n.t("images___Reordenar {{name}}. Arrastra, o usa las flechas para moverla.", { name })}
                 className={"admin-photo-list__handle"}
-                disabled={disabled}
-                draggable={!disabled}
+                disabled={disabled || !canReorder}
+                draggable={!disabled && canReorder}
                 onDragStart={(event) => {
                   if (locked()) {
                     event.preventDefault();
@@ -211,7 +213,7 @@ export function ImageGalleryControl({
                 <Button
                   variant={"secondary"}
                   aria-label={i18n.t("images___Usar {{name}} como portada", { name })}
-                  disabled={disabled || index === 0}
+                  disabled={disabled || !canReorder || index === 0}
                   onClick={() => move(draft.id, 0)}
                   title={i18n.t("images___Usar como portada")}
                   type={"button"}
@@ -221,7 +223,7 @@ export function ImageGalleryControl({
                 <Button
                   variant={"secondary"}
                   aria-label={i18n.t("images___Reemplazar {{name}}", { name })}
-                  disabled={disabled}
+                  disabled={disabled || (coverOnly && index !== 0)}
                   onClick={() => {
                     replacing.current = draft.id;
                     replaceInput.current?.click();
@@ -251,9 +253,11 @@ export function ImageGalleryControl({
         <small className="admin-image-help">
           {i18n.t("images___La primera foto será la portada. Los cambios se aplican al guardar.")}
         </small>
-        <span>
-          {drafts.length} {i18n.t("images___de")} {maximum}
-        </span>
+        {coverOnly ? null : (
+          <span>
+            {drafts.length} {i18n.t("images___de")} {maximum}
+          </span>
+        )}
       </div>
       <input
         accept={"image/jpeg,image/png,image/webp"}

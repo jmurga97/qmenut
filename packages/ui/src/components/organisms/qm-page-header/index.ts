@@ -119,7 +119,17 @@ export class QmPageHeader extends LitElement {
       <div part="topbar" class="topbar">
         <span part="topbar-text" class="topbar-text">${this.renderTopbarText()}</span>
         <div class="topbar-controls">
-          <qm-lang part="lang" .value=${this.langValue} .options=${this.langOptions} .label=${this.langLabel}></qm-lang>
+          <slot name="controls"></slot>
+          ${
+            this.langOptions.length > 0
+              ? html`<qm-lang
+                  part="lang"
+                  .value=${this.langValue}
+                  .options=${this.langOptions}
+                  .label=${this.langLabel}
+                ></qm-lang>`
+              : nothing
+          }
           ${this.renderCurrencySelector()}
         </div>
       </div>

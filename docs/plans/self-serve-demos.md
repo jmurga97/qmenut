@@ -1,6 +1,6 @@
 # Self-serve demos: implementation plan
 
-Status: implemented 2026-11-10 on `feat/self-serve-demos`; production setup pending (see [Deployment](../operations/deployment.md#self-serve-demos-qmenutapp)).
+Status: implemented 2026-11-10 on `feat/self-serve-demos`. Superseded 2026-12-10: sign-up now lands on free Basic and the Business trial starts from Admin › Billing (see [Billing](../domains/billing.md) and [Deployment](../operations/deployment.md#self-serve-sign-ups-qmenutapp)).
 
 Changes from the design below, decided on 2026-11-10:
 

@@ -1,4 +1,4 @@
-import { html, LitElement } from "lit";
+import { html, LitElement, nothing } from "lit";
 import { property } from "lit/decorators.js";
 
 import componentStylesText from "./styles.css?inline";
@@ -61,6 +61,10 @@ export class QmHeroHeader extends LitElement {
   @property({ type: Boolean, reflect: true })
   compact = false;
 
+  /** Something is slotted into `controls`, so the selector chip renders even without options. */
+  @property({ type: Boolean, attribute: "has-controls" })
+  hasControls = false;
+
   private readonly handleCurrencyChange = (event: CustomEvent<{ value?: string }>) => {
     event.stopPropagation();
     const value = event.detail?.value ?? "";
@@ -88,22 +92,31 @@ export class QmHeroHeader extends LitElement {
   }
 
   render() {
+    const languageSelector =
+      this.langOptions.length > 0
+        ? html`<qm-lang
+            part="lang"
+            .value=${this.langValue}
+            .options=${this.langOptions}
+            .label=${this.langLabel}
+          ></qm-lang>`
+        : nothing;
     return html`
       <div part="frame" class="frame">
         <qm-image part="photo" class="photo" label="" aria-hidden="true"><slot name="photo"></slot></qm-image>
         <div part="scrim" class="scrim"></div>
         ${this.heroLabel ? html`<span part="hero-label" class="hero-label">${this.heroLabel}</span>` : ""}
-        <div part="lang-wrap" class="lang-wrap">
-          <div class="selectors">
-            <qm-lang
-              part="lang"
-              .value=${this.langValue}
-              .options=${this.langOptions}
-              .label=${this.langLabel}
-            ></qm-lang>
-            ${this.renderCurrencySelector()}
-          </div>
-        </div>
+        ${
+          this.hasControls || this.langOptions.length > 0 || this.currencyOptions.length > 0
+            ? html`
+                <div part="lang-wrap" class="lang-wrap">
+                  <div class="selectors">
+                    <slot name="controls"></slot>${languageSelector} ${this.renderCurrencySelector()}
+                  </div>
+                </div>
+              `
+            : nothing
+        }
         <div part="footer" class="footer">
           <qm-image part="logo" class="logo" label=${this.logoLabel}><slot name="logo"></slot></qm-image>
           <div class="text">

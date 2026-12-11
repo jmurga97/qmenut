@@ -2,7 +2,6 @@ import { getBranchSubscription, getStripeCustomer } from "@qmenut/db/repositorie
 import { TRPCError } from "@trpc/server";
 
 import { assertPlanAllowed } from "./create-checkout-session";
-import { priceIdFor } from "../../lib/billing/plan-catalog";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
 import { assertBranchAccess } from "../admin-tenant/assert-branch-access";
 
@@ -41,10 +40,7 @@ interface CreatePlanChangeSessionInput extends CreatePortalSessionInput {
   planCode: PlanCode;
 }
 
-/**
- * Validates the switch here (Stripe cannot know the one-branch rule), then lets the Customer
- * Portal show the proration and confirm it. The webhook applies the new plan.
- */
+/** The Customer Portal confirms the cancellation that moves a Business branch to free Basic; the webhook applies it. */
 export async function createPlanChangeSession({
   db,
   env,
@@ -64,29 +60,18 @@ export async function createPlanChangeSession({
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "La sucursal no tiene una suscripción activa" });
   }
 
-  if (subscription.planCode === planCode) {
+  // Business is the only paid plan, so an active Stripe subscription can only move to free Basic.
+  if (planCode !== "basic") {
     throw new TRPCError({ code: "BAD_REQUEST", message: "La sucursal ya está en ese plan" });
   }
 
   const stripe = StripeProvider.getInstance().getClient(env);
-  const stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripeSubscriptionId);
-  const item = stripeSubscription.items.data[0];
-
-  if (!item) {
-    throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "La suscripción de Stripe no tiene ningún plan" });
-  }
-
-  const returnUrl = `${env.ADMIN_APP_URL}/billing`;
   const session = await stripe.billingPortal.sessions.create({
     customer: customer.stripeCustomerId,
-    return_url: returnUrl,
+    return_url: `${env.ADMIN_APP_URL}/billing`,
     flow_data: {
-      type: "subscription_update_confirm",
-      subscription_update_confirm: {
-        subscription: stripeSubscription.id,
-        items: [{ id: item.id, price: priceIdFor(env, planCode), quantity: 1 }],
-      },
-      after_completion: { type: "redirect", redirect: { return_url: `${returnUrl}?plan=changed` } },
+      type: "subscription_cancel",
+      subscription_cancel: { subscription: subscription.stripeSubscriptionId },
     },
   });
 

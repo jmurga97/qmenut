@@ -43,6 +43,7 @@ const MENU_TABS = [
   { label: i18n.t("menu___Platos"), to: "/menu/dishes" },
   { label: i18n.t("menu___Categorías"), to: "/menu/categories" },
   { label: i18n.t("menu___Extras"), to: "/menu/extras" },
+  { label: i18n.t("menu___Promociones"), to: "/menu/promotions" },
 ] as const;
 export function MenuLayout() {
   const branch = useSelectedBranch();
@@ -50,7 +51,7 @@ export function MenuLayout() {
   return (
     <div className={"ming-page admin-page"}>
       <PageHeader
-        description={i18n.t("menu___Gestiona las categorías y los platos de esta sucursal.")}
+        description={i18n.t("menu___Gestiona las categorías, los platos y las promociones de esta sucursal.")}
         kicker={i18n.t("menu___Carta")}
         title={i18n.t("menu___Menú")}
       />
@@ -243,13 +244,15 @@ function CategoryForm({ branchId, categoryId }: { branchId: string; categoryId?:
           <div className="admin-form-grid">
             <FormTextInput<CategoryFormValues> label={i18n.t("menu___Nombre")} name={"name"} />
             <FormTextarea<CategoryFormValues> label={i18n.t("menu___Descripción")} name={"description"} rows={3} />
-            <SingleImageUploadControl
-              disabled={controller.busy}
-              draft={controller.image.draft}
-              label={i18n.t("menu___Imagen de categoría")}
-              onRemove={controller.image.remove}
-              onSelect={controller.image.selectFile}
-            />
+            <PlanLock feature={"menu.images"}>
+              <SingleImageUploadControl
+                disabled={controller.busy}
+                draft={controller.image.draft}
+                label={i18n.t("menu___Imagen de categoría")}
+                onRemove={controller.image.remove}
+                onSelect={controller.image.selectFile}
+              />
+            </PlanLock>
             <FormCheckbox<CategoryFormValues> label={i18n.t("menu___Categoría activa")} name={"isActive"} />
             <CategoryScheduleFields />
           </div>
@@ -311,13 +314,15 @@ function DishFields({ controller }: { controller: DishEditorController }) {
           )}
         </div>
         <FormTextarea<DishFormValues> label={i18n.t("menu___Descripción")} name={"description"} rows={3} />
-        <SingleImageUploadControl
-          disabled={controller.busy}
-          draft={controller.image.draft}
-          label={i18n.t("menu___Imagen del plato")}
-          onRemove={controller.image.remove}
-          onSelect={controller.image.selectFile}
-        />
+        <PlanLock feature={"menu.images"}>
+          <SingleImageUploadControl
+            disabled={controller.busy}
+            draft={controller.image.draft}
+            label={i18n.t("menu___Imagen del plato")}
+            onRemove={controller.image.remove}
+            onSelect={controller.image.selectFile}
+          />
+        </PlanLock>
       </section>
       <section className="admin-editor-section">
         <h2 className={"ming-section__title"}>{i18n.t("menu___Visibilidad en la carta")}</h2>

@@ -1,3 +1,6 @@
+import { getPaperColor } from "@qmenut/ui/theme/apply-theme";
+import { resolveQmDesign } from "@qmenut/ui/theme/tenant-theme-config";
+
 import { SHORT_NAME_MAX_LENGTH, truncateLabel } from "~/lib/app-label";
 
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
@@ -59,7 +62,7 @@ export function buildWebManifest({ data, theme }: BuildWebManifestInput): WebMan
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
-    background_color: theme.paper,
+    background_color: getPaperColor(resolveQmDesign(theme).knobs.paper),
     theme_color: theme.primary,
     lang: data.language.default,
     icons: buildIcons(data.branch.logoUrl),

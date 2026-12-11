@@ -17,6 +17,10 @@
   gap: var(--qm-row-stack-gap, 0px);
 }
 
+.rows--grid slot {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .empty {
   margin: 0;
   font-family: var(--qm-body, sans-serif);

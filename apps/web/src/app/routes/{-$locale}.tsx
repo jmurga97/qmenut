@@ -1,4 +1,4 @@
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
+import { isQmTemplateName } from "@qmenut/ui/theme/presets";
 import { SHOWCASE_VALUE } from "@qmenut/ui/theme/showcase";
 import { QM_THEME_PREVIEW_SEARCH_VALUE } from "@qmenut/ui/theme/tenant-theme-config";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
@@ -7,13 +7,13 @@ import { MenuContentProvider } from "~/features/menu/hooks/menu-content-context"
 import { ShowcaseMenuContent } from "~/features/showcase/showcase-menu-content";
 import { ShowcaseProvider } from "~/features/showcase/showcase-provider";
 import { SHORT_NAME_MAX_LENGTH, truncateLabel } from "~/lib/app-label";
+import { TEMPLATE_PREVIEW } from "~/lib/env";
 import { chromeLocale } from "~/lib/i18n/create-i18n";
 import { LOCALE_PATTERN, isLanguageTag } from "~/lib/i18n/locale-pattern";
 import { AnalyticsBootstrap } from "~/shared/components/analytics-bootstrap";
 import { LocaleDetector } from "~/shared/components/locale-detector";
 import { PublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout";
 import { TENANT_NOT_FOUND } from "~/shared/components/tenant-not-found";
-import { DevTemplateSwitcher } from "~/shared/dev/dev-template-switcher";
 import { getPublicMenuQueryOptions } from "~/shared/public-menu/public-menu-query-options";
 
 import type { QmTemplateName } from "@qmenut/ui/theme/presets";
@@ -31,7 +31,7 @@ export interface LocaleRouteContext {
   /** Home-screen label for the installed app; the root route cannot reach `menu.publicData`. */
   branchName: string | undefined;
   defaultLanguage: string;
-  /** Dev-only `?template=` override, parsed and applied only when `import.meta.env.DEV`. */
+  /** `?template=` override, applied only where `TEMPLATE_PREVIEW` is on. */
   devTemplate: QmTemplateName | undefined;
   effectiveLocale: string;
   locale: string | undefined;
@@ -54,10 +54,6 @@ interface LocaleSearch {
 /** Unknown or deactivated tenant: a real 404 so search engines drop it. */
 function assertTenantFound(data: PublicMenuData | null): asserts data is PublicMenuData {
   if (!data) notFound({ data: TENANT_NOT_FOUND, throw: true });
-}
-
-function isQmTemplateName(value: unknown): value is QmTemplateName {
-  return typeof value === "string" && Object.hasOwn(TEMPLATES, value);
 }
 
 export const Route = createFileRoute("/{-$locale}")({
@@ -110,7 +106,7 @@ export const Route = createFileRoute("/{-$locale}")({
       availableLanguages: language.available,
       branchName: data.branch.name,
       defaultLanguage: language.default,
-      devTemplate: import.meta.env.DEV ? search.template : undefined,
+      devTemplate: TEMPLATE_PREVIEW ? search.template : undefined,
       effectiveLocale,
       locale: requested,
     };
@@ -153,7 +149,6 @@ function LocaleLayout() {
       <PublicRouteLayout contentProvider={MenuContentProvider} />
       <LocaleDetector />
       <AnalyticsBootstrap />
-      <DevTemplateSwitcher />
     </>
   );
 }

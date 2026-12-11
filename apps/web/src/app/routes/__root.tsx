@@ -1,3 +1,5 @@
+import { QM_FONT_CATALOG } from "@qmenut/ui/theme/font-catalog";
+import { resolveQmDesign } from "@qmenut/ui/theme/tenant-theme-config";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { I18nextProvider } from "react-i18next";
 
@@ -5,7 +7,7 @@ import appCss from "~/app/styles.css?url";
 import { DEFAULT_LOCALE } from "~/lib/i18n/create-i18n";
 import { ROBOTS_META_CONTENT } from "~/lib/robots";
 import { getCachedTenantContext } from "~/server/tenant-theme";
-import { getFontPreloadUrl, resolveTenantFontIds } from "~/shared/fonts/font-css";
+import { getFontPreloadUrl } from "~/shared/fonts/font-css";
 
 import type { ReactNode } from "react";
 import type { RouterAppContext } from "~/lib/trpc-client";
@@ -48,8 +50,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   },
   head: ({ match }) => {
     const { theme } = match.context.tenant;
-    const { heading, body } = resolveTenantFontIds(theme);
-    const preloadUrls = [...new Set([getFontPreloadUrl(heading, theme.headingWeight), getFontPreloadUrl(body, 400)])];
+    const { heading, body } = resolveQmDesign(theme).fonts;
+    const headingWeight = QM_FONT_CATALOG[heading].display?.weight ?? 400;
+    const preloadUrls = [...new Set([getFontPreloadUrl(heading, headingWeight), getFontPreloadUrl(body, 400)])];
 
     return {
       meta: [

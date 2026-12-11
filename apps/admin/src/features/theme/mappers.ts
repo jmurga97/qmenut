@@ -1,6 +1,6 @@
 import { DEFAULT_TEMPLATE } from "@qmenut/ui/theme/tenant-theme-config";
 
-import { defaultThemeFormValues, THEME_TEMPLATE_FONT_ID, themeFormSchema } from "./types";
+import { defaultThemeFormValues, THEME_TEMPLATE_FONT_ID, themeFormSchema, withAllOverrideKeys } from "./types";
 
 import type { ThemeFormValues } from "./types";
 import type { QmTenantThemeEditableConfig } from "@qmenut/ui/theme/tenant-theme-config";
@@ -14,7 +14,7 @@ export function toThemeFormValues(theme: ThemeConfig): ThemeFormValues {
     headingFont: theme?.headingFont ?? THEME_TEMPLATE_FONT_ID,
     bodyFont: theme?.bodyFont ?? THEME_TEMPLATE_FONT_ID,
   });
-  if (parsed.success) return parsed.data;
+  if (parsed.success) return withAllOverrideKeys(parsed.data);
   // Fall back to the tenant's own template so the photo flags match its preset (a photo-less
   // template must not default to both photo checkboxes checked). `qmenut` is never editable,
   // so a branch upgrading from it starts from the default template.
@@ -33,9 +33,7 @@ export function toThemeInput({ branchId, current, values }: ThemeMapperInput) {
   };
 }
 
-export function toThemeDraft({
-  values,
-}: Omit<ThemeMapperInput, "branchId">): QmTenantThemeEditableConfig & Pick<ThemeFormValues, "template"> {
+export function toThemeDraft({ values }: Omit<ThemeMapperInput, "branchId">): QmTenantThemeEditableConfig {
   const { bodyFont, headingFont, ...editableValues } = values;
 
   return {

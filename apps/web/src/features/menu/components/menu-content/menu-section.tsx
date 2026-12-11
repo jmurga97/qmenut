@@ -17,8 +17,9 @@ interface MenuSectionProps {
 }
 
 export function MenuSection({ index, onSelectDish, section, showDishPhotos }: MenuSectionProps) {
-  const layout = usePublicRouteLayout();
-  const photoLayout = getPhotoLayout(layout).thumbnail;
+  const { design } = usePublicRouteLayout();
+  const photoLayout = getPhotoLayout(design).thumbnail;
+  const grid = design.variants.dishes === "grid";
 
   return (
     <section
@@ -27,7 +28,7 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
       className="menu-section-frame"
       data-menu-section={section.id}
     >
-      <QmMenuList>
+      <QmMenuList layout={grid ? "grid" : "list"}>
         <QmSectionHeader
           slot="section-header"
           num={section.num}
@@ -50,6 +51,7 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
               onClick={(event) => onSelectDish({ dish, source: "section", trigger: event.currentTarget })}
             >
               <QmDishRow
+                layout={grid ? "tile" : "row"}
                 value={{
                   desc: dish.desc,
                   name: dish.name,

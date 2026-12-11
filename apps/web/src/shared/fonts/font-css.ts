@@ -13,10 +13,8 @@ import spectralCss from "@qmenut/ui/fonts/spectral.css?url";
 import workSansCss from "@qmenut/ui/fonts/work-sans.css?url";
 import yesevaOneCss from "@qmenut/ui/fonts/yeseva-one.css?url";
 import { QM_FONT_CATALOG, QM_FONT_IDS } from "@qmenut/ui/theme/font-catalog";
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
 
 import type { QmFontId } from "@qmenut/ui/theme/font-catalog";
-import type { QmTemplateName } from "@qmenut/ui/theme/presets";
 
 export const FONT_CSS_URLS: Record<QmFontId, string> = {
   "cormorant-garamond": cormorantGaramondCss,
@@ -65,22 +63,6 @@ export const FONT_PRELOAD_URLS = Object.fromEntries(
     Object.fromEntries(QM_FONT_CATALOG[fontId].weights.map((weight) => [weight, getFontAssetUrl(fontId, weight)])),
   ]),
 ) as FontPreloadUrls;
-
-export interface TenantFontTheme {
-  template: QmTemplateName;
-  headingFont?: QmFontId;
-  bodyFont?: QmFontId;
-}
-
-export function resolveTenantFontIds(theme: TenantFontTheme): { heading: QmFontId; body: QmFontId; mono?: QmFontId } {
-  const preset = TEMPLATES[theme.template];
-
-  return {
-    heading: theme.headingFont ?? preset.headingFontId,
-    body: theme.bodyFont ?? preset.bodyFontId,
-    mono: preset.monoFontId,
-  };
-}
 
 export function getFontPreloadUrl(fontId: QmFontId, requestedWeight: number): string {
   const familyUrls = FONT_PRELOAD_URLS[fontId];

@@ -16,7 +16,8 @@ import { DetailEmpty, MasterDetail } from "~/shared/components/master-detail";
 import { PageHeader } from "~/shared/components/page-header";
 import { CardSkeleton } from "~/shared/components/state/loading-state";
 import { NoBranchState } from "~/shared/components/state/no-branch-state";
-import { useCan } from "~/shared/hooks/use-can";
+import { PlanLockedState } from "~/shared/components/state/plan-locked-state";
+import { useCan, useFeature } from "~/shared/hooks/use-can";
 import { useEditorGuard } from "~/shared/hooks/use-editor-guard";
 import { useSelectedBranch } from "~/shared/hooks/use-selected-branch";
 
@@ -49,26 +50,24 @@ const STATUS_OPTIONS = [
 ];
 export function PromotionsLayout() {
   const branch = useSelectedBranch();
-  if (!branch)
-    return <NoBranchState description={i18n.t("promotions___Crea una sucursal para gestionar promociones.")} />;
+  const enabled = useFeature("promotions");
+  if (!branch) return null;
+  if (!enabled) return <PlanLockedState />;
   return (
-    <div className={"ming-page admin-page"}>
-      <PageHeader kicker={i18n.t("promotions___Promociones")} title={i18n.t("promotions___Promociones")} />
-      <MasterDetail
-        list={
-          <Suspense fallback={<CardSkeleton rows={4} title={i18n.t("promotions___Activas y programadas")} />}>
-            <PromotionsList branchId={branch.id} />
-          </Suspense>
-        }
-      />
-    </div>
+    <MasterDetail
+      list={
+        <Suspense fallback={<CardSkeleton rows={4} title={i18n.t("promotions___Activas y programadas")} />}>
+          <PromotionsList branchId={branch.id} />
+        </Suspense>
+      }
+    />
   );
 }
 function CreatePromotionButton() {
   const canWrite = useCan("promotions.write");
   if (!canWrite) return null;
   return (
-    <Button nativeButton={false} render={<Link to={"/promotions/new"} />} size={"sm"} variant={"secondary"}>
+    <Button nativeButton={false} render={<Link to={"/menu/promotions/new"} />} size={"sm"} variant={"secondary"}>
       {i18n.t("promotions___Nueva promoción")}
     </Button>
   );
@@ -91,7 +90,7 @@ function PromotionsList({ branchId }: { branchId: string }) {
             <Link
               className={"admin-link admin-list-label"}
               params={{ promotionId: promotion.id }}
-              to={"/promotions/$promotionId"}
+              to={"/menu/promotions/$promotionId"}
             >
               {promotion.name}
             </Link>

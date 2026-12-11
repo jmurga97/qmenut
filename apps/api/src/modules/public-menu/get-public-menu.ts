@@ -35,13 +35,18 @@ type PlanCheck = (feature: PlanFeature) => boolean;
 
 /** Business content stays stored on Basic; it is only left out of what diners receive. */
 function sanitizeCategories(categories: PublicCategory[], can: PlanCheck): PublicCategory[] {
+  const showImages = can("menu.images");
   return categories.map((category) => ({
     ...category,
     description: sanitizeNullableDescription(category.description),
+    imageUrl: showImages ? category.imageUrl : null,
+    variants: showImages ? category.variants : undefined,
     dishes: category.dishes.map((dish) => ({
       ...dish,
       availabilityWindows: can("menu.schedules") ? dish.availabilityWindows : [],
       description: sanitizeNullableDescription(dish.description),
+      imageUrl: showImages ? dish.imageUrl : null,
+      variants: showImages ? dish.variants : undefined,
       isFeatured: can("highlights") && dish.isFeatured,
       isRecommended: can("highlights") && dish.isRecommended,
       promotion: can("promotions") ? dish.promotion : null,
@@ -96,9 +101,7 @@ export async function getPublicMenu({
     ...data,
     branch: {
       ...data.branch,
-      googleReviewsEnabled: can("contact.googleReviews") && data.branch.googleReviewsEnabled,
-      // The first photo is the cover every plan keeps.
-      photos: can("contact.gallery") ? data.branch.photos : data.branch.photos.slice(0, 1),
+      photos: can("branch.gallery") ? data.branch.photos : data.branch.photos.slice(0, 1),
     },
     promotions: can("promotions") ? data.promotions : [],
     tagline:

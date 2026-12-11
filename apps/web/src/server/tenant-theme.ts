@@ -1,4 +1,8 @@
-import { resolvePublicTenantTheme, resolveTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
+import {
+  resolvePublicTenantTheme,
+  resolveQmDesign,
+  resolveTenantThemeConfig,
+} from "@qmenut/ui/theme/tenant-theme-config";
 import { createServerFn } from "@tanstack/react-start";
 
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
@@ -36,8 +40,7 @@ export const getTenantContext = createServerFn({ method: "GET" }).handler(async 
 
   const theme = await readTenantTheme(host, fallbackTemplate);
   const { FONT_CSS_TEXT } = await import("~/shared/fonts/font-css-server");
-  const { resolveTenantFontIds } = await import("~/shared/fonts/font-css");
-  const { heading, body, mono } = resolveTenantFontIds(theme);
+  const { heading, body, mono } = resolveQmDesign(theme).fonts;
 
   return {
     host,

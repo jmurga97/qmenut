@@ -23,6 +23,8 @@ sequenceDiagram
 
 Saves wait for the byte transfer; optimization and publication are asynchronous (≈1 minute via the cron outbox).
 
+Basic can upload a branch logo and one header cover photo. Business allows dish and category photos and additional branch photos. Downgrades keep stored images available for a future upgrade.
+
 ## Durable records and responsibilities
 
 | Owner  | Record                               | Responsibility                                                                                                    |

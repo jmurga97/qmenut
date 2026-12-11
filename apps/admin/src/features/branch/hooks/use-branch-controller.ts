@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { i18n } from "~/lib/i18n";
 import { trpc } from "~/lib/trpc";
+import { useFeature } from "~/shared/hooks/use-can";
 import { useImageDraft, useImageGalleryDraft } from "~/shared/images/use-image-drafts";
 import { useImageSave } from "~/shared/images/use-image-save";
 import { useImageUploads } from "~/shared/images/use-image-uploads";
@@ -29,7 +30,11 @@ export function useBranchController(branchId: string) {
   const schedules = useWatch({ control: form.control, name: "schedules" });
   const save = useMutation(getSaveBranchMutationOptions({ branchId, queryClient, trpc }));
   const logo = useImageDraft(settings.logoUrl);
-  const gallery = useImageGalleryDraft(settings.photos.map((photo) => photo.url));
+  const hasGallery = useFeature("branch.gallery");
+  const gallery = useImageGalleryDraft(
+    settings.photos.map((photo) => photo.url),
+    hasGallery ? undefined : 1,
+  );
   const uploads = useImageUploads();
   const imageSave = useImageSave();
   const submit = form.handleSubmit(async (values) => {
@@ -84,6 +89,7 @@ export function useBranchController(branchId: string) {
     fields,
     form,
     gallery,
+    hasGallery,
     logo,
     schedules,
     settings,

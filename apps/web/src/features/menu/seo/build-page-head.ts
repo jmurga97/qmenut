@@ -1,4 +1,4 @@
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
+import { resolveQmDesign } from "@qmenut/ui/theme/tenant-theme-config";
 
 import { pickFeaturedDish } from "~/features/menu/mappers/pick-featured-dish";
 import { buildHreflangAlternates } from "~/features/menu/seo/build-hreflang-alternates";
@@ -80,10 +80,10 @@ function getLcpPhotoSource({
   preload: boolean;
   theme: QmTenantThemeConfig;
 }) {
-  if (!preload || theme.template === "her") return;
+  if (!preload) return;
 
-  const headerMode = TEMPLATES[theme.template].photoMode;
-  if (headerMode === "hero" || headerMode === "heroxl") {
+  const design = resolveQmDesign(theme);
+  if (design.variants.header === "hero") {
     const photo = data.branch.photos[0];
     return responsivePhotoSource({
       canonicalUrl: photo?.url ?? FALLBACK_HERO_PHOTO_URL,
@@ -92,12 +92,13 @@ function getLcpPhotoSource({
     });
   }
 
-  if (!theme.showMenuPhotos) return;
+  // A side or minimal featured photo is a small thumbnail, never the LCP.
+  if (!theme.showMenuPhotos || design.variants.featured !== "stack") return;
   const dish = pickFeaturedDish(data);
   return responsivePhotoSource({
     canonicalUrl: dish?.imageUrl ?? undefined,
     variants: dish?.variants,
-    ...getPhotoLayout({ template: theme.template, theme }).featured,
+    ...getPhotoLayout(design).featured,
   });
 }
 

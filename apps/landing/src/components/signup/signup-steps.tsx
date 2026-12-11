@@ -2,17 +2,12 @@ import { Checkbox, Field, Input, Select } from "@jmurga97/components";
 
 import { Turnstile } from "./signup-widgets";
 
-import type { Template } from "./signup-widgets";
-
 export type Country = "ESP" | "VEN";
 
 export interface Draft {
   name: string;
   country: Country;
   slug: string | null;
-  template: Template;
-  primary: string;
-  secondary: string;
   ownerName: string;
   email: string;
   phone: string;
@@ -31,14 +26,6 @@ export const COUNTRIES: Record<Country, { label: string; prefix: string }> = {
   VEN: { label: "Venezuela", prefix: "+58" },
   ESP: { label: "España", prefix: "+34" },
 };
-
-const TEMPLATES: { id: Template; label: string }[] = [
-  { id: "her", label: "Herencia" },
-  { id: "fine", label: "Alta cocina" },
-  { id: "cafe", label: "Cafetería" },
-  { id: "tapas", label: "Bar de tapas" },
-  { id: "fast", label: "Comida rápida" },
-];
 
 export function RestaurantStep({
   draft,
@@ -84,38 +71,6 @@ export function RestaurantStep({
           <span>.qmenut.app</span>
         </div>
       </Field>
-    </>
-  );
-}
-
-export function BrandStep({ draft, update }: StepProps) {
-  return (
-    <>
-      <Field label="Plantilla">
-        <Select
-          ariaLabel="Plantilla"
-          onValueChange={(value) => update({ template: TEMPLATES.find((item) => item.id === value)?.id ?? "her" })}
-          options={TEMPLATES}
-          value={draft.template}
-        />
-      </Field>
-      <div className="signup-colors">
-        <Field label="Color principal">
-          <input
-            onChange={(event) => update({ primary: event.currentTarget.value })}
-            type="color"
-            value={draft.primary}
-          />
-        </Field>
-        <Field label="Color secundario">
-          <input
-            onChange={(event) => update({ secondary: event.currentTarget.value })}
-            type="color"
-            value={draft.secondary}
-          />
-        </Field>
-      </div>
-      <p className="signup-note">El logo, las fotos y tus platos los subes después, desde el panel.</p>
     </>
   );
 }

@@ -2,10 +2,10 @@ import { expect, test } from "../../fixtures/test";
 
 const TEMPLATES = [
   { host: "fine.localhost", rowRadius: "0px", template: "fine" },
-  { host: "her.localhost", rowRadius: "3px", template: "her" },
+  { host: "her.localhost", rowRadius: "2px", template: "her" },
   { host: "fast.localhost", rowRadius: "14px", template: "fast" },
   { host: "cafe.localhost", rowRadius: "18px", template: "cafe" },
-  { host: "tapas.localhost", rowRadius: "0px", template: "tapas" },
+  { host: "tapas.localhost", rowRadius: "2px", template: "tapas" },
 ] as const;
 
 for (const entry of TEMPLATES) {

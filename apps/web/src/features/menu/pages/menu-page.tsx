@@ -44,7 +44,7 @@ export function MenuPage() {
         <>
           <MenuFeatured
             featured={content.featured}
-            featuredLabel={t(`menu.featuredBadges.${template}`)}
+            featuredLabel={t(`menu.featuredBadges.${template}`, { defaultValue: t("menu.featuredBadges.qmenut") })}
             featuredPromo={content.featuredPromo}
             featuredPromoId={content.featuredPromoId}
             showDishPhotos={tenant.showMenuPhotos}

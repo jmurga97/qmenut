@@ -17,8 +17,13 @@ type Tone = "neutral" | "info" | "success" | "warning" | "error";
 const DAY_MS = 86_400_000;
 const ALL = "all";
 
+function isFree(row: Row): boolean {
+  return row.planCode === "basic" && (!row.hasStripe || row.status === "canceled");
+}
+
 function state(row: Row): { label: string; tone: Tone } {
   if (!row.isActive) return { label: "Apagado", tone: "error" };
+  if (isFree(row)) return { label: "Gratis", tone: "success" };
   if (row.status === "canceled") return { label: "Cancelado", tone: "neutral" };
   if (row.status === "past_due") return { label: "Pago pendiente", tone: "warning" };
   if (row.hasStripe) return { label: row.status === "trialing" ? "Prueba Stripe" : "Stripe", tone: "success" };
@@ -27,16 +32,19 @@ function state(row: Row): { label: string; tone: Tone } {
 }
 
 function daysLeft(row: Row): string {
-  if (!row.endsAt || row.hasStripe) return "—";
+  if (!row.endsAt || row.hasStripe || (row.isActive && isFree(row))) return "—";
   const days = Math.ceil((row.endsAt - Date.now()) / DAY_MS);
   return days >= 0 ? `${days} d` : "vencido";
 }
 
 const FILTERS: Record<string, { label: string; match: (row: Row) => boolean }> = {
   [ALL]: { label: "Todos", match: () => true },
-  demo: { label: "Demos", match: (row) => !row.hasStripe && row.status === "trialing" && row.endsAt !== null },
+  demo: {
+    label: "Demos",
+    match: (row) => row.planCode === "business" && !row.hasStripe && row.status === "trialing" && row.endsAt !== null,
+  },
   off: { label: "Apagados", match: (row) => !row.isActive },
-  paying: { label: "Pagando", match: (row) => row.status === "active" },
+  paying: { label: "Pagando", match: (row) => row.status === "active" && !isFree(row) },
 };
 
 const columns: ResourceTableColumn<Row>[] = [
@@ -69,7 +77,10 @@ const columns: ResourceTableColumn<Row>[] = [
   {
     id: "plan",
     header: "Plan",
-    render: (row) => `${row.planCode === "business" ? "Business" : "Basic"}${row.founder ? " · founder" : ""}`,
+    render: (row) => {
+      if (row.planCode === "basic") return "Basic";
+      return row.founder ? "Business · founder" : "Business";
+    },
   },
   {
     id: "state",
@@ -79,7 +90,7 @@ const columns: ResourceTableColumn<Row>[] = [
       return <Badge tone={tone}>{label}</Badge>;
     },
   },
-  { id: "ends", header: "Fin", align: "end", render: (row) => date(row.endsAt) },
+  { id: "ends", header: "Fin", align: "end", render: (row) => date(row.isActive && isFree(row) ? null : row.endsAt) },
   { id: "left", header: "Quedan", align: "end", render: daysLeft },
   { id: "created", header: "Alta", align: "end", render: (row) => date(row.createdAt) },
 ];
@@ -115,12 +126,12 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
           branchId: row.branchId,
           planCode,
           status,
-          endsAt: formText(form, "endsAt"),
+          endsAt: planCode === "business" ? formText(form, "endsAt") : undefined,
           founder: new FormData(form).get("founder") === "on",
         });
       }}
     >
-      <h3>{`${row.restaurantName} · pago directo o demo más larga`}</h3>
+      <h3>{`${row.restaurantName} · activar plan`}</h3>
       <div className="lab-form-row">
         <Field label="Plan">
           <Select
@@ -128,31 +139,35 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
             onValueChange={(value) => setPlanCode(value === "basic" ? "basic" : "business")}
             options={[
               { id: "business", label: "Business" },
-              { id: "basic", label: "Basic" },
+              { id: "basic", label: "Basic · Gratis" },
             ]}
             value={planCode}
           />
         </Field>
-        <Field label="Tipo">
-          <Select
-            ariaLabel="Tipo"
-            onValueChange={(value) => setStatus(value === "trialing" ? "trialing" : "active")}
-            options={[
-              { id: "active", label: "Pagado" },
-              { id: "trialing", label: "Demo" },
-            ]}
-            value={status}
-          />
-        </Field>
-        <Field label="Hasta">
-          <Input
-            defaultValue={inDays(status === "active" ? 365 : 14)}
-            min={inDays(1)}
-            name="endsAt"
-            required
-            type="date"
-          />
-        </Field>
+        {planCode === "business" ? (
+          <>
+            <Field label="Tipo">
+              <Select
+                ariaLabel="Tipo"
+                onValueChange={(value) => setStatus(value === "trialing" ? "trialing" : "active")}
+                options={[
+                  { id: "active", label: "Pagado" },
+                  { id: "trialing", label: "Demo" },
+                ]}
+                value={status}
+              />
+            </Field>
+            <Field label="Hasta">
+              <Input
+                defaultValue={inDays(status === "active" ? 365 : 14)}
+                min={inDays(1)}
+                name="endsAt"
+                required
+                type="date"
+              />
+            </Field>
+          </>
+        ) : null}
       </div>
       {planCode === "business" && status === "active" ? (
         <label className="ming-cluster">

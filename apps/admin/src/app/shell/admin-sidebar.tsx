@@ -18,6 +18,7 @@ interface AdminSidebarBranch {
 interface AdminSidebarProps {
   disabled?: boolean;
   branches: AdminSidebarBranch[];
+  email: string;
   items: NavListItem[];
   onBranchChange: (branchId: string) => void;
   /** Hover or focus on a section link; receives its href so the route can preload. */
@@ -33,6 +34,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({
   disabled = false,
   branches,
+  email,
   items,
   onBranchChange,
   onIntent,
@@ -70,17 +72,23 @@ export function AdminSidebar({
               {restaurantName}
             </div>
             <div className="admin-branch-select">
-              <span className={"ming-eyebrow"}>{i18n.t("shell___Sucursal activa")}</span>
-              <Select
-                ariaLabel={i18n.t("shell___Sucursal activa")}
-                disabled={branches.length < 2}
-                onValueChange={(branchId) => {
-                  if (branchId) onBranchChange(branchId);
-                }}
-                options={branches.map((branch) => ({ id: branch.id, label: branch.name }))}
-                portalContainer={selectPortalContainer}
-                value={selectedBranch?.id ?? null}
-              />
+              <span className="admin-sidebar-domain" title={email}>
+                {email}
+              </span>
+              {branches.length > 1 ? (
+                <>
+                  <span className={"ming-eyebrow"}>{i18n.t("shell___Sucursal activa")}</span>
+                  <Select
+                    ariaLabel={i18n.t("shell___Sucursal activa")}
+                    onValueChange={(branchId) => {
+                      if (branchId) onBranchChange(branchId);
+                    }}
+                    options={branches.map((branch) => ({ id: branch.id, label: branch.name }))}
+                    portalContainer={selectPortalContainer}
+                    value={selectedBranch?.id ?? null}
+                  />
+                </>
+              ) : null}
               <span className="admin-sidebar-domain" id="admin-sidebar-domain" title={domainStatus}>
                 {domainStatus}
               </span>

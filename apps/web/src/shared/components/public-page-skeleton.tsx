@@ -1,5 +1,5 @@
 import { buildQmThemeVars } from "@qmenut/ui/theme/apply-theme";
-import { TEMPLATES } from "@qmenut/ui/theme/presets";
+import { resolveQmDesign } from "@qmenut/ui/theme/tenant-theme-config";
 import { useMemo } from "react";
 
 import { useTenantContext } from "~/shared/hooks/use-tenant-context";
@@ -7,18 +7,8 @@ import { useTenantContext } from "~/shared/hooks/use-tenant-context";
 export function PublicPageSkeleton() {
   const rowCount = 5;
   const { theme } = useTenantContext();
-  const useHeroHeader =
-    TEMPLATES[theme.template].photoMode === "hero" || TEMPLATES[theme.template].photoMode === "heroxl";
-  const themeVars = useMemo(
-    () =>
-      buildQmThemeVars({
-        ...theme,
-        template: theme.template,
-        primary: theme.primary,
-        secondary: theme.secondary,
-      }),
-    [theme],
-  );
+  const useHeroHeader = resolveQmDesign(theme).variants.header === "hero";
+  const themeVars = useMemo(() => buildQmThemeVars(theme), [theme]);
 
   return (
     <div className="home-shell" data-template={theme.template} style={themeVars}>

@@ -10,12 +10,16 @@ import { getBillingOverviewQueryOptions } from "../api";
 
 const DAY_MS = 86_400_000;
 
-/** Owners of a demo or a staff-activated plan see how long is left, and a way to pay once it is over. */
+/** Owners on a Business trial or staff-activated plan see how long is left, and a way to pay once a menu went dark. */
 export function TrialBanner() {
   const { data } = useQuery(getBillingOverviewQueryOptions({ trpc }));
   // Days left only needs to be right when the panel opens.
   const [now] = useState(Date.now);
-  const branch = data?.branches.find((item) => !item.hasStripeSubscription && item.currentPeriodEnd !== null);
+  // A single branch that fell back to free Basic stays online and needs no banner.
+  const branch = data?.branches.find(
+    (item) =>
+      !item.hasStripeSubscription && item.currentPeriodEnd !== null && (item.planCode === "business" || !item.isActive),
+  );
   if (!branch?.currentPeriodEnd) return null;
 
   const link = (
@@ -24,7 +28,7 @@ export function TrialBanner() {
     </Link>
   );
 
-  if (branch.status === "canceled" || !branch.isActive) {
+  if (!branch.isActive) {
     return (
       <InlineMessage className="admin-trial-banner" tone="error" title={i18n.t("billing___Tu menú no está publicado")}>
         {i18n.t("billing___Terminó tu periodo. Activa tu plan para volver a publicarlo; no hemos borrado nada.")} {link}

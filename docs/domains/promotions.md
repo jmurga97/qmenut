@@ -29,6 +29,6 @@ flowchart LR
 
 - `admin.promotions.*` (`tenantProcedure`): `list`, `get`, `create`, `update`, `remove`. Zod rules in `promotion-input.schema.ts`.
 - Domain logic: `packages/db/src/domain/promotions.ts` (active windows), model `models/promotion.ts`, repos `{admin-promotions,promotions}.repository.ts`.
-- Admin UI: `apps/admin/src/features/promotions/`, routes `_auth.promotions.*`.
+- Admin UI: `apps/admin/src/features/promotions/`, routes `_auth.menu.promotions.*` (a tab of the Menu page).
 - Public: route `{-$locale}.destacados.tsx` → `apps/web/src/features/promos/` (`HighlightsPage`: active promotions + recommended dishes, mapped from `publicData`). Edge TTL is 15 min because promotion windows are time-bound ([Caching](../operations/performance-and-caching.md)).
 - Downgrade to Basic hides promotions publicly but keeps them in D1.

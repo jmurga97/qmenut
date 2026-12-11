@@ -3,6 +3,7 @@ import { QM_THEME_PREVIEW_SEARCH_PARAM, QM_THEME_PREVIEW_SEARCH_VALUE } from "@q
 import { env } from "cloudflare:workers";
 
 import { BROWSER_CACHE_CONTROL } from "~/lib/browser-cache";
+import { TEMPLATE_PREVIEW } from "~/lib/env";
 import { LOCALE_PATTERN } from "~/lib/i18n/locale-pattern";
 import { resolveRequestTenantHost } from "~/server/tenant-host";
 
@@ -35,8 +36,13 @@ const revalidations = new Map<string, Promise<void>>();
 
 type CacheStatus = "BYPASS" | "HIT" | "MISS" | "STALE";
 
+// The cache key ignores search, so previews render fresh and never fill the shared copy.
 function isThemePreviewRequest(request: Request): boolean {
-  return new URL(request.url).searchParams.get(QM_THEME_PREVIEW_SEARCH_PARAM) === QM_THEME_PREVIEW_SEARCH_VALUE;
+  const search = new URL(request.url).searchParams;
+  return (
+    search.get(QM_THEME_PREVIEW_SEARCH_PARAM) === QM_THEME_PREVIEW_SEARCH_VALUE ||
+    (TEMPLATE_PREVIEW && search.has("template"))
+  );
 }
 
 async function readPublicContentVersion(host: string): Promise<string | null> {

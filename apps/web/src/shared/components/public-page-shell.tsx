@@ -2,41 +2,31 @@ import { buildQmThemeVars } from "@qmenut/ui/theme/apply-theme";
 import { useEffect, useMemo } from "react";
 
 import { PublicBottomNav } from "~/shared/components/public-bottom-nav";
-import { FONT_CSS_URLS, resolveTenantFontIds } from "~/shared/fonts/font-css";
+import { FONT_CSS_URLS } from "~/shared/fonts/font-css";
 
-import type { QmFontId } from "@qmenut/ui/theme/font-catalog";
 import type { QmTemplateName } from "@qmenut/ui/theme/presets";
-import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
+import type { QmDesign, QmThemeInput } from "@qmenut/ui/theme/tenant-theme-config";
 import type { ReactNode } from "react";
 import type { PublicTenant } from "~/shared/types/public-tenant";
 
 interface PublicPageShellProps {
   children: ReactNode;
+  design: QmDesign;
   template: QmTemplateName;
   tenant: PublicTenant;
-  theme: QmTenantThemeConfig;
+  /** The theme on screen: the tenant's, or a dev-switched preset. */
+  theme: QmThemeInput;
 }
 
-export function PublicPageShell({ children, template, tenant, theme }: PublicPageShellProps) {
-  const themeVars = useMemo(() => {
-    // KV preset overrides only apply while the tenant's own template is active; switching
-    // templates (dev switcher) falls back to that template's stock preset.
-    const overrides = template === theme.template ? theme : {};
-
-    return buildQmThemeVars({
-      ...overrides,
-      template,
-      primary: tenant.primary,
-      secondary: tenant.secondary,
-    });
-  }, [template, tenant.primary, tenant.secondary, theme]);
-
-  const fontIds = useMemo(() => {
-    const activeTheme = template === theme.template ? theme : { template };
-    const { heading, body, mono } = resolveTenantFontIds(activeTheme);
-
-    return [...new Set([heading, body, mono ?? body])] as QmFontId[];
-  }, [template, theme]);
+export function PublicPageShell({ children, design, template, tenant, theme }: PublicPageShellProps) {
+  const themeVars = useMemo(
+    () => buildQmThemeVars({ ...theme, primary: tenant.primary, secondary: tenant.secondary }),
+    [theme, tenant.primary, tenant.secondary],
+  );
+  const fontIds = useMemo(
+    () => [...new Set(Object.values(design.fonts).filter((fontId) => fontId !== undefined))],
+    [design.fonts],
+  );
 
   useEffect(() => {
     for (const fontId of fontIds) {

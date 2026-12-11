@@ -51,12 +51,6 @@ const SECTIONS = [
   },
   { id: "menu", label: i18n.t("shell___Menú"), path: "/menu" },
   {
-    id: "promotions",
-    label: i18n.t("shell___Promociones"),
-    path: "/promotions",
-    feature: "promotions",
-  },
-  {
     id: "loyalty",
     label: i18n.t("shell___Fidelización"),
     path: "/loyalty",
@@ -195,6 +189,7 @@ export function AdminShell() {
         <AdminSidebar
           disabled={editorBusy}
           branches={tenant.branches}
+          email={session?.user.email ?? ""}
           items={getNavigationItems({
             isInternalSupport,
             pathname: location.pathname,
