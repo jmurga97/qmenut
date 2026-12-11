@@ -79,26 +79,28 @@ const [rate, founders] = await Promise.all([
       </div>
     </div>
   </section>
-  <section class="container section proof">
-    <div class="proof-copy">
-      <h2>Ya funciona en Nisia Café + Bocatas, en Valencia</h2>
-      <p>
-        Su menú vive en <a href="https://nisiacafeteria.com">nisiacafeteria.com</a>, y Google lee cada plato, cada
-        precio y cada horario directamente de él.
-      </p>
-    </div>
-    <img
-      class="proof-image"
-      src="/assets/proof/nisia-900.webp"
-      srcset="/assets/proof/nisia-600.webp 600w, /assets/proof/nisia-900.webp 900w"
-      sizes="(max-width: 56rem) min(100vw, 28rem), 40vw"
-      width="900"
-      height="1200"
-      alt="Expositor en la barra de Nisia Café + Bocatas con los QR para dejar una reseña y sumar sellos"
-      loading="lazy"
-      decoding="async"
-    />
-  </section>
+  {market === "es" && (
+    <section class="container section proof">
+      <div class="proof-copy">
+        <h2>Ya funciona en Nisia Café + Bocatas, en Valencia</h2>
+        <p>
+          Su menú vive en <a href="https://nisiacafeteria.com">nisiacafeteria.com</a>, y Google lee cada plato, cada
+          precio y cada horario directamente de él.
+        </p>
+      </div>
+      <img
+        class="proof-image"
+        src="/assets/proof/nisia-900.webp"
+        srcset="/assets/proof/nisia-600.webp 600w, /assets/proof/nisia-900.webp 900w"
+        sizes="(max-width: 56rem) min(100vw, 28rem), 40vw"
+        width="900"
+        height="1200"
+        alt="Expositor en la barra de Nisia Café + Bocatas con los QR para dejar una reseña y sumar sellos"
+        loading="lazy"
+        decoding="async"
+      />
+    </section>
+  )}
   <Faq market={market} />
   <section class="container section">
     <h2>{content.hero}</h2>

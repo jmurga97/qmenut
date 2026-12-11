@@ -1,4 +1,4 @@
-import { Checkbox, Field, Input, Select } from "@jmurga97/components";
+import { Checkbox, Field, Input } from "@jmurga97/components";
 
 import { TermsDialog } from "./signup-terms";
 import { Turnstile } from "./signup-widgets";
@@ -23,9 +23,10 @@ export interface StepProps {
   update: (patch: Partial<Draft>) => void;
 }
 
-export const COUNTRIES: Record<Country, { label: string; prefix: string }> = {
-  VEN: { label: "Venezuela", prefix: "+58" },
-  ESP: { label: "España", prefix: "+34" },
+// The country comes from the market page the visitor signs up on.
+export const COUNTRIES: Record<Country, { prefix: string }> = {
+  VEN: { prefix: "+58" },
+  ESP: { prefix: "+34" },
 };
 
 export function RestaurantStep({
@@ -45,14 +46,6 @@ export function RestaurantStep({
           onValueChange={(name) => update({ name })}
           required
           value={draft.name}
-        />
-      </Field>
-      <Field label="País">
-        <Select
-          ariaLabel="País"
-          onValueChange={(value) => update({ country: value === "ESP" ? "ESP" : "VEN" })}
-          options={Object.entries(COUNTRIES).map(([id, item]) => ({ id, label: item.label }))}
-          value={draft.country}
         />
       </Field>
       <Field
