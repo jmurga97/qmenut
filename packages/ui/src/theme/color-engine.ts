@@ -18,11 +18,18 @@ interface QmToneMix {
 }
 
 /** The `paper` knob: the stock the menu is printed on and how much the brand tints it. */
-const PAPERS: Record<QmKnobs["paper"], { paper: string; tone: QmToneMix }> = {
+/** `card` (default white) is the surface for cards and the nav bar. */
+const PAPERS: Record<QmKnobs["paper"], { paper: string; tone: QmToneMix; card?: string }> = {
   bright: { paper: "#FFFDF8", tone: { bgMix: 3, inkMix: 30, hairMix: 13, tintMix: 22, mutedMix: 50 } },
   ivory: { paper: "#FAF8F3", tone: { bgMix: 4, inkMix: 16, hairMix: 14, tintMix: 14, mutedMix: 44 } },
   linen: { paper: "#F6F0E8", tone: { bgMix: 8, inkMix: 24, hairMix: 16, tintMix: 18, mutedMix: 48 } },
   parchment: { paper: "#F7EEE0", tone: { bgMix: 7, inkMix: 26, hairMix: 18, tintMix: 20, mutedMix: 46 } },
+  // Yellowed paper; a low bgMix keeps a red primary from turning it pink.
+  aged: {
+    paper: "#F4E8CB",
+    card: "#FBF5E6",
+    tone: { bgMix: 2, inkMix: 28, hairMix: 20, tintMix: 18, mutedMix: 46 },
+  },
   kraft: { paper: "#EFE5D4", tone: { bgMix: 8, inkMix: 30, hairMix: 20, tintMix: 20, mutedMix: 46 } },
   mist: { paper: "#F5F5F5", tone: { bgMix: 0, inkMix: 16, hairMix: 8, tintMix: 11, mutedMix: 61 } },
 };
@@ -128,7 +135,7 @@ function legiblePercent(input: PaintMix & { step: 5 | -5; against: Paint[] }): n
  * values cascade into shadow DOM. Small-text tokens are checked against WCAG AA here.
  */
 export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
-  const { paper, tone } = PAPERS[input.paper];
+  const { paper, tone, card = WHITE } = PAPERS[input.paper];
   const cap = CHROMA_CAPS[input.color];
   const primary = clampChroma(input.primary || DEFAULT_PRIMARY, cap);
   const secondary = clampChroma(input.secondary || DEFAULT_SECONDARY, cap);
@@ -138,7 +145,7 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
   // Resolved twins of `bg`/`ink`, only to measure contrast; text sits on the page or on cards.
   const bgPaint = blend({ from: primary, percent: tone.bgMix, to: paper });
   const inkPaint = blend({ from: primary, percent: tone.inkMix, to: DARK_INK });
-  const against = [bgPaint, WHITE];
+  const against = [bgPaint, card];
   const towardInk = (color: string) =>
     mix({
       from: color,
@@ -161,7 +168,7 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
     secondary,
     paper,
     bg,
-    card: WHITE,
+    card,
     ink,
     muted: mix({ from: ink, percent: mutedPercent, to: bg }),
     hairline: mix({ from: ink, percent: tone.hairMix, to: bg }),

@@ -18,6 +18,7 @@ import "@qmenut/ui/fonts/jost.css";
 import "@qmenut/ui/fonts/nunito-sans.css";
 import "@qmenut/ui/fonts/playfair-display.css";
 import "@qmenut/ui/fonts/quicksand.css";
+import "@qmenut/ui/fonts/roboto.css";
 import "@qmenut/ui/fonts/spectral.css";
 import "@qmenut/ui/fonts/work-sans.css";
 import "@qmenut/ui/fonts/yeseva-one.css";

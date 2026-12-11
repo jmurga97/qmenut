@@ -44,7 +44,7 @@ Basic and Business are enforced in the app. See [Billing](../domains/billing.md)
 
 | Feature                                           | Key               | Basic                      | Business | Delivery |
 | ------------------------------------------------- | ----------------- | -------------------------- | -------- | -------- |
-| QMenut template (classic: Playfair + Jost, ivory) | `theme.qmenut`    | fixed                      | ✓        | ✓        |
+| QMenut template (Roboto + Jost on aged paper)     | `theme.qmenut`    | fixed                      | ✓        | ✓        |
 | The five templates (fine, her, fast, cafe, tapas) | `theme.templates` | —                          | ✓        | ✓        |
 | Brand colors                                      | `theme.colors`    | —                          | ✓        | ✓        |
 | Fonts, tagline, photo display toggles             | `theme.custom`    | —                          | ✓        | ✓        |

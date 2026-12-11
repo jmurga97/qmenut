@@ -20,6 +20,7 @@ export const QM_FONT_IDS = [
   "barlow",
   "nunito-sans",
   "dm-sans",
+  "roboto",
   "geist",
   "geist-mono",
 ] as const;
@@ -147,6 +148,14 @@ export const QM_FONT_CATALOG: Record<QmFontId, QmFontCatalogEntry> = {
     stack: "'DM Sans',sans-serif",
     role: "body",
     weights: [400, 500, 700],
+  },
+  roboto: {
+    id: "roboto",
+    label: "Roboto",
+    stack: "'Roboto',sans-serif",
+    role: "both",
+    weights: [400, 500, 700],
+    display: { weight: 500, numWeight: 500, scale: 1, leading: 1.15, tracking: -0.01 },
   },
   geist: {
     id: "geist",

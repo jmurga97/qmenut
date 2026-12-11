@@ -69,6 +69,7 @@ const KNOB_LABELS: ChoiceLabels<QmKnobs> = {
       ivory: i18n.t("theme___Marfil"),
       linen: i18n.t("theme___Lino"),
       parchment: i18n.t("theme___Pergamino"),
+      aged: i18n.t("theme___Papel antiguo"),
       kraft: i18n.t("theme___Kraft"),
       mist: i18n.t("theme___Gris"),
     },

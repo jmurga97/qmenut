@@ -9,6 +9,7 @@ import jostCss from "@qmenut/ui/fonts/jost.css?url";
 import nunitoSansCss from "@qmenut/ui/fonts/nunito-sans.css?url";
 import playfairDisplayCss from "@qmenut/ui/fonts/playfair-display.css?url";
 import quicksandCss from "@qmenut/ui/fonts/quicksand.css?url";
+import robotoCss from "@qmenut/ui/fonts/roboto.css?url";
 import spectralCss from "@qmenut/ui/fonts/spectral.css?url";
 import workSansCss from "@qmenut/ui/fonts/work-sans.css?url";
 import yesevaOneCss from "@qmenut/ui/fonts/yeseva-one.css?url";
@@ -29,6 +30,7 @@ export const FONT_CSS_URLS: Record<QmFontId, string> = {
   barlow: barlowCss,
   "nunito-sans": nunitoSansCss,
   "dm-sans": dmSansCss,
+  roboto: robotoCss,
   geist: geistCss,
   "geist-mono": geistMonoCss,
 };
