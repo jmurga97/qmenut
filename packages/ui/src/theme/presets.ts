@@ -282,20 +282,20 @@ export const PRESETS = {
     },
   },
   qmenut: {
-    // Basic plan's fixed look: the Ming design system, light palette only (ink on paper, hairlines,
-    // no shadows). Never offered in the admin preset picker.
+    // Basic plan's fixed look: between Fine Dining and a casual menu, so it suits any restaurant and
+    // reads well without dish photos (cover and logo only). Never offered in the admin preset picker.
     label: "QMenut",
-    fonts: { heading: "geist", body: "geist", mono: "geist-mono" },
+    fonts: { heading: "playfair-display", body: "jost" },
     knobs: {
       density: "regular",
       corners: "crisp",
       elevation: "flat",
-      rules: "hairline",
-      paper: "mist",
-      color: "muted",
-      typeSize: "small",
+      rules: "thin",
+      paper: "ivory",
+      color: "soft",
+      typeSize: "regular",
       caps: "labels",
-      weight: "light",
+      weight: "regular",
       photoSize: "regular",
       badges: "outline",
       highlight: "ink",
@@ -308,10 +308,10 @@ export const PRESETS = {
       sections: "underline",
       featured: "stack",
       dishes: "lines",
-      nav: "signal",
+      nav: "bar",
       modal: "framed",
     },
-    fixedColors: { primary: "#1A1A1A", secondary: "#1A1A1A" },
+    fixedColors: { primary: "#2E2925", secondary: "#8C5A3C" },
   },
 } satisfies Record<string, QmPreset>;
 
