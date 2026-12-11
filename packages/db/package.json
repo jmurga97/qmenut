@@ -239,6 +239,18 @@
     "./repositories/onboarding.repository": {
       "types": "./src/repositories/onboarding.repository.ts",
       "import": "./src/repositories/onboarding.repository.ts"
+    },
+    "./schema/ordering": {
+      "types": "./src/schema/ordering.ts",
+      "import": "./src/schema/ordering.ts"
+    },
+    "./domain/ordering": {
+      "types": "./src/domain/ordering.ts",
+      "import": "./src/domain/ordering.ts"
+    },
+    "./repositories/ordering.repository": {
+      "types": "./src/repositories/ordering.repository.ts",
+      "import": "./src/repositories/ordering.repository.ts"
     }
   },
   "scripts": {

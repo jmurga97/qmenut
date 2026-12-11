@@ -97,6 +97,22 @@
         "period": 60,
       },
     },
+    {
+      "name": "ORDER_LIMITER",
+      "namespace_id": "1007",
+      "simple": {
+        "limit": 5,
+        "period": 60,
+      },
+    },
+    {
+      "name": "ORDER_EMAIL_LIMITER",
+      "namespace_id": "1008",
+      "simple": {
+        "limit": 3,
+        "period": 60,
+      },
+    },
   ],
   "queues": {
     "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications-local" }],
@@ -230,6 +246,22 @@
           "namespace_id": "2006",
           "simple": {
             "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_LIMITER",
+          "namespace_id": "2007",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_EMAIL_LIMITER",
+          "namespace_id": "2008",
+          "simple": {
+            "limit": 3,
             "period": 60,
           },
         },
@@ -379,6 +411,22 @@
           "namespace_id": "1006",
           "simple": {
             "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_LIMITER",
+          "namespace_id": "1007",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_EMAIL_LIMITER",
+          "namespace_id": "1008",
+          "simple": {
+            "limit": 3,
             "period": 60,
           },
         },

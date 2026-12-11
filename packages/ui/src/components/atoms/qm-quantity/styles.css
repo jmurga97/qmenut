@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--qm-hairline);
+  border-radius: var(--qm-row-radius);
+  font: var(--qm-text-md) var(--qm-body);
+  color: var(--qm-ink);
+}
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-width: var(--qm-touch-min);
+  min-height: var(--qm-touch-min);
+}
+button:disabled {
+  opacity: 0.4;
+}
+output {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

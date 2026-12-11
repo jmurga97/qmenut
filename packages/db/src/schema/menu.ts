@@ -27,6 +27,7 @@ export const categories = sqliteTable(
     imageUrl: text("image_url"),
     position: integer("position").notNull().default(0),
     isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+    closedForOrdering: integer("closed_for_ordering", { mode: "boolean" }).notNull().default(false),
     // Optional visibility window; all null = always visible. Same semantics as promotions.
     recurringDays: text("recurring_days"),
     recurringStartMinute: integer("recurring_start_minute"),

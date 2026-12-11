@@ -8,6 +8,7 @@ import { FormProvider, useFieldArray, useFormContext, useWatch } from "react-hoo
 import { i18n } from "~/lib/i18n";
 import { trpc } from "~/lib/trpc";
 import { getTenantQueryOptions } from "~/shared/api";
+import { CategoryOrdering } from "~/shared/components/category-ordering";
 import { EntityListCard } from "~/shared/components/entity-list-card";
 import { FormCheckbox } from "~/shared/components/forms/adapters/form-checkbox";
 import { FormSelect } from "~/shared/components/forms/adapters/form-select";
@@ -254,6 +255,7 @@ function CategoryForm({ branchId, categoryId }: { branchId: string; categoryId?:
               />
             </PlanLock>
             <FormCheckbox<CategoryFormValues> label={i18n.t("menu___Categoría activa")} name={"isActive"} />
+            {categoryId && <CategoryOrdering branchId={branchId} categoryId={categoryId} />}
             <CategoryScheduleFields />
           </div>
         </FormShell>

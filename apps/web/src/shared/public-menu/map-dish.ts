@@ -1,3 +1,5 @@
+import { promotedVariantPrice } from "@qmenut/db/domain/ordering";
+
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 import { formatDiscount } from "~/shared/public-menu/promotion-formatting";
 
@@ -16,20 +18,6 @@ function isAllergenCode(code: string): code is AllergenCode {
 
 export function stripHtml(html: string): string {
   return html.replaceAll(/<[^<>]*>/g, "");
-}
-
-/**
- * Mirrors v_dish_promotion_prices per variant: the view prices the base (cheapest, delta 0)
- * variant; percentage promotions scale every variant, fixed-price ones only replace the base.
- */
-function promotedVariantPrice({ dish, priceDelta }: { dish: PublicMenuDish; priceDelta: number }): number {
-  const { promotion } = dish;
-  const regular = dish.price + priceDelta;
-  if (!promotion) return regular;
-  if (priceDelta === 0) return promotion.effectiveUnitPrice;
-  const scales =
-    promotion.type === "percentage_discount" || (promotion.type === "happy_hour" && promotion.specialPrice === null);
-  return scales ? Math.round((regular * (100 - (promotion.percentage ?? 0))) / 100) : regular;
 }
 
 /** Price variants are the first group whose options cost differently; free choices (flavour, drink…) are not. */

@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  gap: 0.45rem;
+  padding-block: var(--qm-row-gap);
+  border-bottom: 1px solid var(--qm-hairline);
+  color: var(--qm-ink);
+  font: var(--qm-text-md) var(--qm-body);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+strong {
+  font: var(--qm-dish-weight) var(--qm-row-name-size) var(--qm-heading);
+  overflow-wrap: anywhere;
+}
+b {
+  color: var(--qm-price);
+  white-space: nowrap;
+}
+small {
+  color: var(--qm-muted);
+}
+small:empty {
+  display: none;
+}

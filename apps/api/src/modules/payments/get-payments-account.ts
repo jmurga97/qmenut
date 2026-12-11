@@ -25,7 +25,7 @@ interface GetPaymentsAccountInput {
   restaurantId: string;
 }
 
-function statusFor(account: Stripe.V2.Core.Account): StripeAccountStatus {
+export function statusFor(account: Stripe.V2.Core.Account): StripeAccountStatus {
   const cardPayments = account.configuration?.merchant?.capabilities?.card_payments?.status;
 
   if (cardPayments === "active") return "connected";
@@ -35,7 +35,7 @@ function statusFor(account: Stripe.V2.Core.Account): StripeAccountStatus {
 
 /**
  * Reads the restaurant's Connect account and refreshes its stored status from Stripe.
- * ponytail: syncs on read; the Connect webhook that delivery adds (account.updated) replaces it.
+ * The Connect webhook (account.updated) also syncs it; reading keeps Billing right when that webhook is missing or late.
  */
 export async function getPaymentsAccount({ db, env, restaurantId }: GetPaymentsAccountInput): Promise<PaymentsAccount> {
   const [restaurant, stored] = await Promise.all([

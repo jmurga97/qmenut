@@ -46,7 +46,7 @@ async function checkAppliedMigrationsStillExist(): Promise<void> {
  */
 async function checkForUnsafeParentTableRebuilds(): Promise<void> {
   const migrationsDirectory = join(apiDirectory, "migrations");
-  const migrationFiles = (await readdir(migrationsDirectory)).filter((file) => file.endsWith(".sql"));
+  const migrationFiles = (await readdir(migrationsDirectory)).filter((file) => file.endsWith(".sql")).sort();
   const migrations = await Promise.all(
     migrationFiles.map(async (file) => ({
       file,
@@ -55,36 +55,30 @@ async function checkForUnsafeParentTableRebuilds(): Promise<void> {
   );
   const referencingTables = new Map<string, Set<string>>();
 
-  for (const { statements } of migrations) {
+  // Only dependencies that exist at the DROP matter. A table name may be reused by a later migration.
+  for (const { file, statements } of migrations) {
     for (const statement of statements) {
       const subjectMatch = statement.match(/(?:CREATE\s+TABLE|ALTER\s+TABLE)\s+[`"]?([A-Za-z0-9_]+)[`"]?/i);
 
-      if (subjectMatch === null) continue;
+      if (subjectMatch) {
+        const subject = subjectMatch[1];
 
-      const subject = subjectMatch[1];
+        for (const match of statement.matchAll(/REFERENCES\s+[`"]?([A-Za-z0-9_]+)[`"]?/gi)) {
+          const referenced = match[1];
 
-      for (const match of statement.matchAll(/REFERENCES\s+[`"]?([A-Za-z0-9_]+)[`"]?/gi)) {
-        const referenced = match[1];
+          if (referenced === subject) continue;
 
-        if (referenced === subject) continue;
-
-        const tables = referencingTables.get(referenced) ?? new Set<string>();
-        tables.add(subject);
-        referencingTables.set(referenced, tables);
+          const tables = referencingTables.get(referenced) ?? new Set<string>();
+          tables.add(subject);
+          referencingTables.set(referenced, tables);
+        }
       }
-    }
-  }
-
-  for (const { file, statements } of migrations) {
-    const dropped = new Set<string>();
-
-    for (const statement of statements) {
       const dropMatch = statement.match(/DROP\s+TABLE(?:\s+IF\s+EXISTS)?\s+[`"]?([A-Za-z0-9_]+)[`"]?/i);
 
       if (dropMatch === null) continue;
 
       const table = dropMatch[1];
-      const unsafeTables = [...(referencingTables.get(table) ?? [])].filter((child) => !dropped.has(child));
+      const unsafeTables = [...(referencingTables.get(table) ?? [])];
 
       if (unsafeTables.length > 0) {
         throw new Error(
@@ -94,7 +88,7 @@ async function checkForUnsafeParentTableRebuilds(): Promise<void> {
         );
       }
 
-      dropped.add(table);
+      for (const children of referencingTables.values()) children.delete(table);
     }
   }
 }

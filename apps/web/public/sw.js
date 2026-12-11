@@ -135,6 +135,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
+    if (new URL(request.url).pathname.split("/").includes("pedido")) return;
     event.respondWith(handleNavigation(event));
 
     return;
