@@ -290,3 +290,123 @@ _Avoid_: Broadcast, newsletter, message
 A phone, tablet or computer on which a member has turned on push notifications; it follows
 one or more of the restaurant's branches and receives pushes only for those.
 _Avoid_: Subscription, endpoint, browser
+
+## Ordering
+
+**Order**:
+A guest's order for dishes from one branch's public menu, sent from the menu itself. It
+reaches the restaurant as soon as the guest sends it. Its fulfillment is pickup or delivery.
+_Avoid_: Cart, purchase
+
+**Fulfillment**:
+How an order reaches the guest: pickup, collected by the guest at the branch, or delivery,
+taken to the guest's address by one of the restaurant's riders.
+_Avoid_: Order type, shipping
+
+**Pickup order**:
+An order the guest collects at the branch.
+_Avoid_: Takeaway
+
+**Delivery order**:
+An order one of the restaurant's riders takes to the guest's address, inside the branch's
+delivery distance, for the branch's flat delivery fee.
+_Avoid_: Shipment, dispatch
+
+**Rider**:
+A restaurant member who delivers its delivery orders with the rider app. Riders see only their
+branches and have no access to the admin.
+_Avoid_: Driver, courier, motorizado (in code and docs)
+
+**Delivery queue**:
+The accepted delivery orders of a branch that no rider has taken yet. Any rider of the branch
+can take one; the first to take it keeps it unless staff release it.
+_Avoid_: Dispatch, assignment
+
+**Payment option**:
+A way a branch lets guests pay for an order: online, through the restaurant's own payment
+account; in person, at pickup or at the door on delivery; or reported, paid beforehand
+straight to the restaurant. The restaurant chooses which options each branch offers; Qmenut
+never holds the money.
+_Avoid_: Checkout type
+
+**Payment method**:
+A specific way a branch takes money, such as Pago Móvil, Zelle, USD cash or card at the
+counter, with the details a guest needs to pay it and an optional surcharge such as IGTF.
+In-person and reported payments name one.
+_Avoid_: Payment option (that is online, in person or reported)
+
+**Reported payment**:
+A payment the guest makes before the order is prepared, straight to the restaurant's account
+by a payment method with no integration, then reports with its reference. Staff accept the
+order only once they find the payment.
+_Avoid_: Manual payment, transfer order
+
+**Unpaid order**:
+An order the guest will pay in person, at pickup or at the door. Staff or the rider mark it
+paid when the guest receives it.
+_Avoid_: Pending payment, cash order
+
+**Pickup time**:
+When the guest will collect a pickup order: as soon as possible, or a time later the same
+day within the branch's opening hours. As soon as possible means now plus the prep time.
+_Avoid_: Slot, delivery time
+
+**Prep time**:
+The minutes a branch needs to have a typical order ready, set by the restaurant.
+It sets the earliest pickup time.
+_Avoid_: Wait time, ETA
+
+**Paused ordering**:
+A branch temporarily taking no new orders, switched by staff, for example during a
+rush, or switched automatically after two orders in a row expire. Orders already sent are
+unaffected; only staff turn ordering back on.
+_Avoid_: Closed, offline
+
+**Order link**:
+The link in a order's emails that opens the order's live status. Knowing it is
+enough to view the order; the guest needs no account or code.
+_Avoid_: Tracking link, magic link
+
+**Order contact**:
+The name, phone and email a guest gives with a order. Staff use the phone to reach
+the guest; emails go to the address. Giving them does not join the restaurant's loyalty
+program.
+_Avoid_: Customer account, guest profile
+
+**Order acceptance**:
+Staff accepting or rejecting a order. On acceptance they may move the pickup time
+later. Online payment is only charged once the order is accepted.
+_Avoid_: Confirmation, approval
+
+**Expired order**:
+A order no one accepted or rejected within 10 minutes. It ends without being
+prepared or charged, and the guest is told by email.
+_Avoid_: Missed order, auto-cancelled order
+
+**Orderable dish**:
+A dish a guest can add to an order: its category is open for ordering and the dish is
+available at the chosen time. The restaurant closes whole categories to ordering,
+such as wines or the set menu; their dishes still show on the menu.
+_Avoid_: Takeaway item, pickup product
+
+**Order line**:
+One dish in a order, with its chosen options, extras, quantity and price, copied
+when the guest sends the order so later menu edits never change it.
+_Avoid_: Cart item, order item
+
+**Ordering access**:
+Whether a branch can take orders. Qmenut staff switch it on per branch after
+agreeing terms with the restaurant; it does not depend on the branch's plan.
+_Avoid_: Pickup plan, ordering add-on
+
+**Cancelled order**:
+A order called off before it was collected: by the guest until staff accept it, or
+by staff at any time. A cancelled order paid online is refunded in full; partial refunds
+are made in the restaurant's own payment account.
+_Avoid_: Rejected order, refunded order
+
+**Not-collected order**:
+An accepted pickup order the guest never collected, marked so by staff, or a delivery order
+the rider could not hand over (not delivered). It records the
+outcome only.
+_Avoid_: No-show, abandoned order

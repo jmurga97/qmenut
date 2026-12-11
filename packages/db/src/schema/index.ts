@@ -9,6 +9,7 @@ export * from "./loyalty";
 export * from "./menu";
 export * from "./messaging";
 export * from "./notifications";
+export * from "./ordering";
 export * from "./promotions";
 export * from "./referrals";
 export * from "./reservations";

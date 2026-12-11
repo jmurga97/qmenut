@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: var(--qm-touch-min);
+  padding: 0.35rem 1rem;
+  background: var(--qm-accent);
+  color: var(--qm-on-accent);
+  border-radius: var(--qm-surface-radius);
+  font: var(--qm-text-md) var(--qm-body);
+}
+span {
+  font-variant-numeric: tabular-nums;
+  border-inline-end: 1px solid currentColor;
+  padding-inline-end: 0.8rem;
+}
+b {
+  margin-inline-start: auto;
+}

@@ -5,6 +5,8 @@ import { X } from "@qmenut/ui/icons";
 import { useTranslation } from "react-i18next";
 
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
+import { useCart } from "~/shared/ordering/cart-state";
+import { DishOptions } from "~/shared/ordering/dish-options";
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 
 import type { MenuDishViewModel } from "~/shared/public-menu/menu-view-model";
@@ -23,6 +25,7 @@ export function MenuDishModalContent({
   showDishPhoto: boolean;
 }) {
   const { t } = useTranslation();
+  const orderDish = useCart().dishes.get(dish.rowKey);
   const photoSource = responsivePhotoSource({
     canonicalUrl: dish.photoUrl,
     cssWidth: MODAL_IMAGE_WIDTH_PX,
@@ -50,10 +53,11 @@ export function MenuDishModalContent({
       <X slot="close-icon" size={16} strokeWidth={2} />
       {/* Descriptions may contain sanitized rich-text HTML (bold/italic/lists) from the CRM. */}
       {dish.descHtml ? <div dangerouslySetInnerHTML={{ __html: dish.descHtml }} /> : null}
-      {dish.variantList ? (
+      {orderDish && open ? <DishOptions key={orderDish.id} dish={orderDish} close={onClose} /> : null}
+      {!orderDish && dish.variantList ? (
         <QmDishExtras slot="extras" label={dish.variantList.label} items={dish.variantList.items} />
       ) : null}
-      {dish.extras && dish.extras.length > 0 ? (
+      {!orderDish && dish.extras && dish.extras.length > 0 ? (
         <QmDishExtras slot="extras" label={t("menu.extrasLabel")} items={dish.extras} />
       ) : null}
       {dish.allergens?.map((code) => {

@@ -32,6 +32,7 @@ import {
 } from "./lab-review";
 import { activateManualPlan, createCheckoutLink, listLabSubscriptions } from "./lab-subscriptions";
 import { labProcedure, router } from "../../trpc/trpc";
+import { labOrderingRouter } from "../ordering/settings";
 import { MAX_CAMPAIGN_RECIPIENTS, QUALIFYING_PAYMENT_CENTS } from "../referrals/referral-domain";
 import { labIntakesRouter } from "../signup/onboarding.router";
 
@@ -170,6 +171,7 @@ const participantsRouter = router({
 });
 
 export const labRouter = router({
+  ordering: labOrderingRouter,
   intakes: labIntakesRouter,
   me: labProcedure.query(({ ctx }) => ({ email: ctx.staffEmail, delivery: ctx.env.REFERRAL_DELIVERY })),
   overview: labProcedure.query(({ ctx }) => getOverview(ctx)),

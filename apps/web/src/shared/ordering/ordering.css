@@ -1,0 +1,146 @@
+.dish-action {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.dish-action .dish-trigger {
+  min-width: 0;
+  flex: 1;
+}
+qm-menu-list[layout="grid"] .dish-action {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+}
+.dish-action .add-dish,
+.pickup-submit {
+  min-height: var(--qm-touch-min);
+  min-width: var(--qm-touch-min);
+  border-radius: var(--qm-surface-radius);
+  cursor: pointer;
+  font: var(--qm-dish-weight) var(--qm-text-md) var(--qm-body);
+  border: 0;
+  color: var(--qm-on-accent);
+  background: var(--qm-accent);
+}
+.dish-action .add-dish {
+  font: var(--qm-text-xl) var(--qm-body);
+  background: var(--qm-tint);
+  color: var(--qm-accent-ink);
+}
+.pickup-submit {
+  padding: 0.75rem 1rem;
+  flex: 1;
+}
+.pickup-submit:disabled,
+.add-dish:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cart-bar {
+  display: block;
+  flex: none;
+  margin: 0.4rem var(--qm-shell-pad-x);
+  text-decoration: none;
+}
+.pickup-stack,
+.pickup-stack fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--qm-ink);
+  font: var(--qm-text-md)/1.45 var(--qm-body);
+  overflow-wrap: anywhere;
+}
+.pickup-stack fieldset {
+  gap: 0.7rem;
+}
+.pickup-stack h1,
+.pickup-stack h2,
+.pickup-stack legend {
+  margin: 0;
+  font: var(--qm-hw) var(--qm-text-xl)/1.2 var(--qm-heading);
+  padding: 0;
+}
+.pickup-stack h1 {
+  font-size: var(--qm-text-2xl);
+}
+.pickup-stack legend {
+  margin-bottom: 0.8rem;
+}
+.pickup-stack label {
+  display: grid;
+  gap: 0.35rem;
+}
+.pickup-stack :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font: 1rem var(--qm-body);
+  color: var(--qm-ink);
+  border: 1px solid var(--qm-hairline);
+  background: var(--qm-card);
+  border-radius: var(--qm-row-radius);
+  padding: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--qm-touch-min);
+}
+.pickup-stack label:has(input:is([type="radio"], [type="checkbox"])),
+.pickup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: var(--qm-touch-min);
+  flex-wrap: wrap;
+}
+.pickup-stack input:is([type="radio"], [type="checkbox"]) {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--qm-accent);
+}
+.pickup-row {
+  justify-content: space-between;
+}
+.pickup-stack button:not(.pickup-submit) {
+  padding: 0.4rem;
+  border: 0;
+  min-height: var(--qm-touch-min);
+  background: transparent;
+  color: var(--qm-accent-ink);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.pickup-stack [role="alert"] {
+  padding: 0.75rem;
+  border-inline-start: 3px solid var(--qm-accent);
+  background: var(--qm-tint);
+  margin: 0;
+}
+.pickup-stack a {
+  color: var(--qm-accent-ink);
+}
+.pickup-stack :focus-visible,
+.add-dish:focus-visible,
+.cart-bar:focus-visible {
+  outline: 2px solid var(--qm-accent-ink);
+  outline-offset: 2px;
+}
+.pickup-stack .pickup-summary {
+  border-block: 1px solid var(--qm-hairline);
+  padding-block: 1rem;
+  font-weight: var(--qm-price-weight);
+}
+.pickup-allergens {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: var(--qm-text-sm);
+  color: var(--qm-muted);
+}
+.pickup-allergens span {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}

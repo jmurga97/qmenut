@@ -230,6 +230,16 @@ export const envSchema = z.object({
       typeof value === "object" && value !== null && typeof (value as { limit?: unknown }).limit === "function",
     "El binding RESERVATION_LIMITER debe implementar limit",
   ),
+  ORDER_LIMITER: z.custom<RateLimit>(
+    (value) =>
+      typeof value === "object" && value !== null && typeof (value as { limit?: unknown }).limit === "function",
+    "El binding ORDER_LIMITER debe implementar limit",
+  ),
+  ORDER_EMAIL_LIMITER: z.custom<RateLimit>(
+    (value) =>
+      typeof value === "object" && value !== null && typeof (value as { limit?: unknown }).limit === "function",
+    "El binding ORDER_EMAIL_LIMITER debe implementar limit",
+  ),
   SIGNUP_LIMITER: z.custom<RateLimit>(
     (value) =>
       typeof value === "object" && value !== null && typeof (value as { limit?: unknown }).limit === "function",
@@ -240,6 +250,8 @@ export const envSchema = z.object({
   // Missing: self-serve sign-up refuses every request instead of the whole API failing to boot.
   TURNSTILE_SECRET_KEY: optionalSecret,
   // Stripe coupon for the founder price (Business, first 12 months). Empty: no founder discount at checkout.
+  STRIPE_CONNECT_WEBHOOK_SECRET: optionalSecret,
+  ORDERING_FAKE_PAYMENTS: z.string().optional(),
   STRIPE_COUPON_FOUNDER: optionalSecret,
   STRIPE_SECRET_KEY: z.string().min(1),
   STRIPE_WEBHOOK_SECRET: z.string().min(1),

@@ -14,6 +14,8 @@ import { runReferralJobs } from "@/modules/lab/campaign-jobs";
 import { handleEmailEvents } from "@/modules/lab/email-events";
 import { handleMessagingEvents } from "@/modules/messaging/handle-messaging-events";
 import { consumePushMessages, runNotificationMaintenance } from "@/modules/notifications/notification-jobs";
+import { runOrderingJobs } from "@/modules/ordering/lifecycle";
+import { connectWebhook } from "@/modules/ordering/stripe-checkout";
 import { runReservationJobs } from "@/modules/reservations/reservation-jobs";
 import { createContext } from "@/trpc/context";
 import { appRouter } from "@/trpc/router";
@@ -45,6 +47,8 @@ async function handleRequest({
     return jsonResponse({ status: "ok" });
   }
 
+  if (url.pathname === "/webhooks/stripe-connect" && request.method === "POST")
+    return connectWebhook({ request, env, db: createDb(env.DB) });
   if (url.pathname === STRIPE_WEBHOOK_PATH && request.method === "POST") {
     return handleStripeWebhook({ request, env, db: createDb(env.DB) });
   }
@@ -127,6 +131,7 @@ export default Sentry.withSentry(
             publishPendingImages(env),
             runNotificationMaintenance(env),
             runReservationJobs(env),
+            runOrderingJobs(env),
             runReferralJobs(env),
           ]),
         );

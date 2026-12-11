@@ -49,6 +49,7 @@ const SECTIONS = [
     permission: "analytics.read",
     feature: "analytics",
   },
+  { id: "ordering", label: i18n.t("ordering___Pedidos"), path: "/pedidos", permission: "ordering.operate" },
   { id: "menu", label: i18n.t("shell___Menú"), path: "/menu" },
   {
     id: "loyalty",
@@ -78,6 +79,12 @@ const SECTIONS = [
     path: "/users",
     permission: "users.manage",
     feature: "users",
+  },
+  {
+    id: "billing",
+    label: i18n.t("shell___Facturación"),
+    path: "/billing",
+    permission: "billing.manage",
   },
   { id: "messaging", label: i18n.t("shell___Mensajería"), path: "/messaging", internalOnly: true },
 ] as const satisfies readonly Section[];

@@ -118,6 +118,14 @@ export function describeNotification(row: NotificationRow): { title: string; det
       url: "/loyalty",
     };
   }
+  if (row.type === "order.received" || row.type === "order.cancelled" || row.type === "ordering.paused") {
+    const title = {
+      "order.received": i18n.t("ordering___Nuevo pedido"),
+      "order.cancelled": i18n.t("ordering___El cliente canceló el pedido"),
+      "ordering.paused": i18n.t("ordering___Pausado tras dos pedidos sin responder"),
+    };
+    return { title: title[row.type], detail: String(facts.summary ?? ""), url: "/pedidos" };
+  }
   const reservationTitle = RESERVATION_TITLES[row.type];
   if (reservationTitle) {
     return {

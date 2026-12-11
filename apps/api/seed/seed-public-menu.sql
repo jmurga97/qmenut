@@ -341,3 +341,6 @@ VALUES ('branch_ven', 'rest_ven', 'Sazón Caracas', 'Av. Francisco de Miranda 10
 
 -- Seeded tenants exercise every feature, so they all run on Business.
 UPDATE branches SET plan_code = 'business';
+
+INSERT INTO branch_ordering_settings (restaurant_id,branch_id,access_granted,granted_at,is_enabled,pay_in_person,pay_online)
+VALUES ('rest_fine','branch_fine',1,unixepoch()*1000,1,1,1);

@@ -244,7 +244,11 @@ interface ServeWithEdgeCacheInput {
  * the background. Callers always receive the short browser-cache contract.
  */
 export async function serveWithEdgeCache({ ctx, render, request }: ServeWithEdgeCacheInput): Promise<Response> {
-  if (isThemePreviewRequest(request) || new URL(request.url).searchParams.get(SHOWCASE_PARAM) === SHOWCASE_VALUE) {
+  if (
+    new URL(request.url).pathname.split("/").includes("pedido") ||
+    isThemePreviewRequest(request) ||
+    new URL(request.url).searchParams.get(SHOWCASE_PARAM) === SHOWCASE_VALUE
+  ) {
     const response = await render();
 
     return withCacheStatus({

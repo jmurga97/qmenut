@@ -32,6 +32,8 @@ sequenceDiagram
 - `checkout`: Basic activates an eligible single branch directly. Business opens Stripe Checkout and grants a Stripe trial only to branches that never had one (same rule as `startTrial`, so an admin trial is never followed by a second one).
 - `changePlan`: moving a paid Business branch to free Basic uses the Customer Portal cancellation flow. The Stripe webhook applies Basic when the subscription ends.
 - Billing writes are owner-only (`billing.manage`).
+- Never infer state from the Checkout response.
+- `restaurant_stripe_accounts` holds each restaurant's own Stripe Connect account (see [Payments](payments.md)).
 - Stripe webhooks are the source of truth for paid subscription state.
 
 ## Plans billed outside Stripe

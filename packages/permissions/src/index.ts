@@ -29,6 +29,8 @@ export type Permission =
   | "analytics.read"
   | "exchangeRates.write"
   | "users.manage"
+  | "ordering.manage"
+  | "ordering.operate"
   | "reservations.manage";
 
 const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
@@ -46,6 +48,8 @@ const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
     "billing.manage",
     "analytics.read",
     "users.manage",
+    "ordering.manage",
+    "ordering.operate",
     "reservations.manage",
   ],
   admin: [
@@ -60,9 +64,18 @@ const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
     "loyalty.operate",
     "analytics.read",
     "exchangeRates.write",
+    "ordering.manage",
+    "ordering.operate",
     "reservations.manage",
   ],
-  staff: ["menu.write", "menu.toggleDishAvailability", "loyalty.operate", "exchangeRates.write", "reservations.manage"],
+  staff: [
+    "ordering.operate",
+    "menu.write",
+    "menu.toggleDishAvailability",
+    "loyalty.operate",
+    "exchangeRates.write",
+    "reservations.manage",
+  ],
 };
 
 export function can(role: RestaurantRoleCode, permission: Permission): boolean {

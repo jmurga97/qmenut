@@ -6,6 +6,8 @@ import {
   getBillingOverviewQueryOptions,
   getChangePlanMutationOptions,
   getCheckoutMutationOptions,
+  getConnectStripeMutationOptions,
+  getPaymentsAccountQueryOptions,
   getPortalMutationOptions,
   getStartTrialMutationOptions,
 } from "../api";
@@ -25,5 +27,15 @@ export function useBillingController() {
     openPortal: () => portal.mutate(),
     subscribe: (branchId: string, planCode: PlanCode) => checkout.mutate({ branchId, planCode }),
     startTrial: (branchId: string) => startTrial.mutate({ branchId }),
+  };
+}
+
+export function usePaymentsController() {
+  const { data: account } = useSuspenseQuery(getPaymentsAccountQueryOptions({ trpc }));
+  const connect = useMutation(getConnectStripeMutationOptions({ trpc }));
+  return {
+    account,
+    busy: connect.isPending,
+    connect: () => connect.mutate(),
   };
 }

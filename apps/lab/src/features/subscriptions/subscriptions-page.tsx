@@ -1,4 +1,4 @@
-import { Badge, Button, Field, Input, ResourceTable, Select } from "@jmurga97/components";
+import { Badge, Button, Field, Input, ResourceTable, Select, Switch } from "@jmurga97/components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -99,6 +99,29 @@ function inDays(days: number): string {
   return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+function OrderingAccess({ branchId }: { branchId: string }) {
+  const access = useQuery(trpc.lab.ordering.access.queryOptions({ branchId }));
+  const change = useMutation(
+    trpc.lab.ordering.setAccess.mutationOptions({
+      onSuccess: async () => {
+        await access.refetch();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
+  return (
+    <div className="ming-cluster">
+      <Switch
+        label="Pedidos"
+        checked={Boolean(access.data)}
+        disabled={!access.isSuccess || change.isPending}
+        onCheckedChange={(granted) => change.mutate({ branchId, granted })}
+      />
+      {access.data ? date(access.data) : null}
+    </div>
+  );
+}
+
 function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlotsLeft: number; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [planCode, setPlanCode] = useState<"basic" | "business">("business");
@@ -132,6 +155,7 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
       }}
     >
       <h3>{`${row.restaurantName} · activar plan`}</h3>
+      {row.countryCode === "ESP" && <OrderingAccess branchId={row.branchId} />}
       <div className="lab-form-row">
         <Field label="Plan">
           <Select
