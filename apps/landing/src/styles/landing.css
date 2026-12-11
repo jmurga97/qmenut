@@ -423,7 +423,7 @@
 
 @media (max-width: 56rem) {
   @layer landing {
-    .site-nav nav:not(.country-nav) {
+    .site-nav nav {
       display: none;
     }
     .grid {

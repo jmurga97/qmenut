@@ -14,6 +14,8 @@ interface Props {
 }
 const { title, description, market, page = "", neutral = false, noindex = false } = Astro.props;
 const path = market ? `/${market}/${page}` : "/";
+// The other market lives only in the footer, for visitors the country redirect got wrong.
+const other = market && (market === "es" ? "ve" : "es");
 const url = (path: string) => new URL(path, "https://qmenut.app").href;
 const structuredData = {
   "@context": "https://schema.org",
@@ -106,13 +108,6 @@ const structuredData = {
           )}
           <a href={adminUrl}>Entrar</a>
         </nav>
-        <nav aria-label="País" class="country-nav">
-          {(["es", "ve"] as const).map((id) => (
-            <a href={`/${id}/${page}`} aria-current={market === id ? "page" : undefined}>
-              {markets[id].country}
-            </a>
-          ))}
-        </nav>
       </div>
     </header>
     <main id="contenido">
@@ -123,6 +118,7 @@ const structuredData = {
       <nav aria-label="Pie de página">
         {market && <a href={`/${market}/precios`}>Precios</a>}
         <a href={adminUrl}>Entrar</a>
+        {other && <a href={`/${other}/${page}`}>¿Tu restaurante está en {markets[other].country}?</a>}
       </nav>
     </footer>
   </body>
