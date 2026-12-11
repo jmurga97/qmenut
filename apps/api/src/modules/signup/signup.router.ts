@@ -14,6 +14,9 @@ import { syncBasicThemeFlag } from "../billing/sync-subscription-state";
 import type { RuntimeEnv } from "../../config/env/schema";
 import type { DrizzleDb } from "@qmenut/db/client";
 
+// The team inbox told about every self-serve sign-up.
+const SIGNUP_ALERT_TO = "murgapja@pm.me";
+
 const COUNTRIES = {
   ESP: { sourceCurrency: "EUR", timezone: "Europe/Madrid" },
   VEN: { sourceCurrency: "USD", timezone: "America/Caracas" },
@@ -113,6 +116,18 @@ async function assertNotLimited(env: RuntimeEnv, request: Request): Promise<void
   if (!success) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Demasiados intentos. Espera un minuto." });
 }
 
+async function sendEmail(
+  { env, template, to }: { env: RuntimeEnv; template: "trial-welcome" | "signup-alert"; to: string },
+  data: Record<string, unknown>,
+): Promise<void> {
+  const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ template, fromProfile: "qmenut-default", to, data }),
+  });
+  if (!response.ok) throw new Error(`${template} email rejected (${response.status})`);
+}
+
 /** Public, called by the landing at qmenut.app/empezar. Nothing is written until the email code checks out. */
 export const signupRouter = router({
   founders: publicProcedure.query(async ({ ctx }) => ({
@@ -196,26 +211,31 @@ export const signupRouter = router({
 
     const adminUrl = `${ctx.env.ADMIN_APP_URL}/menu`;
     const webUrl = host.endsWith(".localhost") ? `http://${host}:5173/` : `https://${host}/`;
+    const { name: restaurantName, countryCode } = input.restaurant;
     ctx.executionCtx.waitUntil(
-      (async () => {
-        const response = await ctx.env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            template: "trial-welcome",
-            fromProfile: "qmenut-default",
-            to: input.email,
-            data: {
-              ownerName: input.owner.name,
-              restaurantName: input.restaurant.name,
-              webUrl,
-              adminUrl,
-              countryCode: input.restaurant.countryCode,
-            },
-          }),
-        });
-        if (!response.ok) throw new Error(`Welcome email rejected (${response.status})`);
-      })().catch((error: unknown) => Sentry.captureException(error, { tags: { module: "trial-welcome" } })),
+      Promise.all([
+        sendEmail(
+          { env: ctx.env, template: "trial-welcome", to: input.email },
+          {
+            ownerName: input.owner.name,
+            restaurantName,
+            webUrl,
+            adminUrl,
+            countryCode,
+          },
+        ),
+        sendEmail(
+          { env: ctx.env, template: "signup-alert", to: SIGNUP_ALERT_TO },
+          {
+            restaurantName,
+            ownerName: input.owner.name,
+            email: input.email,
+            phone: input.owner.phone,
+            countryCode,
+            webUrl,
+          },
+        ),
+      ]).catch((error: unknown) => Sentry.captureException(error, { tags: { module: "signup-emails" } })),
     );
     return { host, adminUrl };
   }),

@@ -21,8 +21,9 @@ type Market = {
   rows: [string, Cell, Cell][];
 };
 
-// Placeholder numbers: replace with the real WhatsApp lines before launch.
-const whatsapp = (phone: string, text: string): string => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+// One line for both markets until Venezuela has its own.
+const SUPPORT_WHATSAPP = "34624946046";
+export const whatsapp = (text: string): string => `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 // Copy is written out per market: "la carta" and "el menú" differ in gender, so templated nouns break agreement.
 const languages = {
@@ -73,8 +74,8 @@ const exchangeRate = {
 const es: Market = {
   country: "España",
   whatsapp: {
-    contact: whatsapp("34600000000", "Hola, quiero saber más sobre Qmenut para mi restaurante."),
-    waitlist: whatsapp("34600000000", "Hola, quiero que me aviséis cuando lleguen los pedidos de Qmenut."),
+    contact: whatsapp("Hola, quiero saber más sobre Qmenut para mi restaurante."),
+    waitlist: whatsapp("Hola, quiero que me aviséis cuando lleguen los pedidos de Qmenut."),
   },
   currency: "EUR",
   noun: "carta",
@@ -243,8 +244,8 @@ const es: Market = {
 const ve: Market = {
   country: "Venezuela",
   whatsapp: {
-    contact: whatsapp("584120000000", "Hola, quiero saber más sobre Qmenut para mi restaurante."),
-    waitlist: whatsapp("584120000000", "Hola, quiero que me avisen cuando lleguen los pedidos de Qmenut."),
+    contact: whatsapp("Hola, quiero saber más sobre Qmenut para mi restaurante."),
+    waitlist: whatsapp("Hola, quiero que me avisen cuando lleguen los pedidos de Qmenut."),
   },
   currency: "USD",
   noun: "menú",

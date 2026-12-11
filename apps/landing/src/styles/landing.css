@@ -487,3 +487,49 @@
     font-family: var(--font-mono);
   }
 }
+
+/* ---- Free-plan terms dialog (/empezar) -------------------------------------------- */
+@layer landing {
+  .signup-terms-open {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .signup-terms {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: min(40rem, calc(100dvh - 2rem));
+    padding: var(--ming-space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .signup-terms::backdrop {
+    background: color-mix(in srgb, var(--foreground) 40%, transparent);
+  }
+  .signup-terms h2 {
+    margin-block: 0 var(--ming-space-4);
+  }
+  .signup-terms dl {
+    display: grid;
+    gap: var(--ming-space-4);
+    margin: 0 0 var(--ming-space-4);
+  }
+  .signup-terms dt {
+    font-weight: 600;
+  }
+  .signup-terms a {
+    color: var(--foreground);
+  }
+  .signup-terms dd {
+    margin: var(--ming-space-1) 0 0;
+    color: var(--muted-foreground);
+  }
+}

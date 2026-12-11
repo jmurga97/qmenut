@@ -1,5 +1,6 @@
 import { Checkbox, Field, Input, Select } from "@jmurga97/components";
 
+import { TermsDialog } from "./signup-terms";
 import { Turnstile } from "./signup-widgets";
 
 export type Country = "ESP" | "VEN";
@@ -112,10 +113,11 @@ export function AccountStep({ draft, update }: StepProps) {
       </Field>
       <Checkbox
         checked={draft.terms}
-        label="Acepto las condiciones del servicio y la política de privacidad."
+        label="Acepto las condiciones del plan gratuito y el tratamiento de mis datos."
         onCheckedChange={(value) => update({ terms: value === true })}
         required
       />
+      <TermsDialog />
       <Checkbox
         checked={draft.marketing}
         label="Quiero recibir novedades y consejos de Qmenut (opcional)."

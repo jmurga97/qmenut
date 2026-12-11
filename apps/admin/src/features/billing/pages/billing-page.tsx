@@ -49,7 +49,7 @@ function planActionLabel(planCode: PlanCode, subscribed: boolean): string {
 }
 
 // Placeholder until the real sales line exists; same number as the landing's Venezuelan WhatsApp.
-const VENEZUELA_SALES_WHATSAPP = "584120000000";
+const SALES_WHATSAPP = "34624946046";
 const trialLabel = i18n.t("billing___Probar {{plan}} 14 días", { plan: PLAN_LABELS.business });
 const dateFormat = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric" });
 
@@ -57,7 +57,7 @@ function whatsappActivationUrl(restaurantName: string): string {
   const text = i18n.t("billing___Hola, quiero activar el plan de {{restaurant}} en QMenut.", {
     restaurant: restaurantName,
   });
-  return `https://wa.me/${VENEZUELA_SALES_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
 function BillingBranches() {
