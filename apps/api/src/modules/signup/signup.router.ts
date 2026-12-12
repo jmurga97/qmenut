@@ -77,6 +77,14 @@ const createRestaurantInput = z.object({
     marketingConsent: z.boolean(),
   }),
   termsAccepted: z.literal(true),
+  // utm_source the visitor landed with; anything odd is dropped rather than failing the sign-up.
+  source: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]{1,60}$/)
+    .nullish()
+    .catch(null),
 });
 
 function signupHost(env: RuntimeEnv, slug: string): string {
@@ -190,6 +198,7 @@ export const signupRouter = router({
           name: input.restaurant.name,
           countryCode: input.restaurant.countryCode,
           ...COUNTRIES[input.restaurant.countryCode],
+          signupSource: input.source,
         },
         host,
       });

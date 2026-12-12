@@ -29,7 +29,13 @@ export async function hasAnyMembership({ db, userId }: { db: DrizzleDb; userId: 
 export interface CreateSignupTenantInput {
   db: DrizzleDb;
   owner: { userId: string; phone: string; marketingConsent: boolean };
-  restaurant: { name: string; countryCode: string; sourceCurrency: string; timezone: string };
+  restaurant: {
+    name: string;
+    countryCode: string;
+    sourceCurrency: string;
+    timezone: string;
+    signupSource?: string | null;
+  };
   host: string;
 }
 
@@ -124,6 +130,7 @@ const subscriptionRow = {
   branchId: branchSubscriptions.branchId,
   restaurantName: restaurants.name,
   countryCode: restaurants.countryCode,
+  signupSource: restaurants.signupSource,
   host: branches.customDomain,
   isActive: branches.isActive,
   planCode: branchSubscriptions.planCode,

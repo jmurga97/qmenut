@@ -92,6 +92,7 @@ const columns: ResourceTableColumn<Row>[] = [
   },
   { id: "ends", header: "Fin", align: "end", render: (row) => date(row.isActive && isFree(row) ? null : row.endsAt) },
   { id: "left", header: "Quedan", align: "end", render: daysLeft },
+  { id: "source", header: "Origen", render: (row) => row.signupSource ?? "—" },
   { id: "created", header: "Alta", align: "end", render: (row) => date(row.createdAt) },
 ];
 

@@ -4,7 +4,7 @@ import { marketFromRequest } from "../lib/markets";
 return new Response(null, {
   status: 302,
   headers: {
-    Location: `/${marketFromRequest(Astro.request) ?? "ve"}/empezar`,
+    Location: `/${marketFromRequest(Astro.request) ?? "ve"}/empezar${Astro.url.search}`,
     Vary: "CF-IPCountry",
     "Cache-Control": "private, no-store",
   },

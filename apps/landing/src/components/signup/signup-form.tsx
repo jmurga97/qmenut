@@ -73,6 +73,7 @@ function createRestaurant(draft: Draft, slug: string) {
         marketingConsent: draft.marketing,
       },
       termsAccepted: true,
+      source: new URLSearchParams(window.location.search).get("utm_source") ?? undefined,
     },
   });
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `restaurants` ADD `signup_source` text;

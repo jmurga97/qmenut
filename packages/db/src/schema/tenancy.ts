@@ -33,6 +33,8 @@ export const restaurants = sqliteTable(
     taxId: text("tax_id"),
     legalAddress: text("legal_address"),
     dataProtectionEmail: text("data_protection_email"),
+    // utm_source of the self-serve sign-up (QR cards, ads…); null for tenants made by ops.
+    signupSource: text("signup_source"),
     createdAt: integer("created_at").notNull().default(epochMilliseconds),
     updatedAt: integer("updated_at").notNull().default(epochMilliseconds),
     deletedAt: integer("deleted_at"),
