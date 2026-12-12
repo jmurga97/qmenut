@@ -167,3 +167,10 @@ DO UPDATE SET source_text = excluded.source_text, value = coalesce(nullif(trim(t
 
 -- Seeded tenants exercise every feature, so they all run on Business.
 UPDATE branches SET plan_code = 'business';
+
+-- Pickup ordering runs on fine.localhost whatever day E2E runs: open all day, every day, with the shortest prep.
+-- ponytail: still closed from 23:55 Europe/Madrid (ASAP would fall on the next day).
+DELETE FROM branch_schedules WHERE branch_id = 'branch_fine';
+INSERT INTO branch_schedules (id, branch_id, day_of_week, open_minute, close_minute)
+SELECT 'bs_fine_e2e_' || value, 'branch_fine', value, 0, 1439 FROM json_each('[1,2,3,4,5,6,7]');
+UPDATE branch_ordering_settings SET prep_minutes = 5, paused_at = NULL, paused_by = NULL WHERE branch_id = 'branch_fine';
