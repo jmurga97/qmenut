@@ -1,5 +1,5 @@
 import { getLocalDayAndMinute } from "@qmenut/db/domain/local-time";
-import { availableAt, pickupTimes, priceLine } from "@qmenut/db/domain/ordering";
+import { availableAt, pickupTimes, priceLine, reportedAmount, reportedKinds } from "@qmenut/db/domain/ordering";
 import { isPromotionLikeActiveNow } from "@qmenut/db/domain/promotions";
 import {
   branchOrdering,
@@ -43,22 +43,32 @@ const contactInput = z.object({
     .trim()
     .max(24)
     .transform((v) => v.replaceAll(/[ ().-]/g, "").replace(/^00/, "+"))
-    .pipe(z.string().regex(/^\+?[1-9]\d{5,14}$/)),
+    .pipe(z.string().regex(/^(?:\+?[1-9]\d{5,14}|04\d{9})$/)),
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
 });
+const reportedPayment = z.object({
+  option: z.literal("reported"),
+  method: z.enum(reportedKinds),
+  reference: z.string().trim().min(4).max(40),
+});
+const paymentChoice = z.discriminatedUnion("option", [
+  z.object({ option: z.enum(["online", "in_person"]) }),
+  reportedPayment,
+]);
 const placeInput = z.object({
   lines: z.array(lineInput).min(1).max(30),
   pickup: pickupInput,
   contact: contactInput,
   note: z.string().trim().max(200).optional(),
   fulfillment: z.literal("pickup"),
-  payment: z.object({ option: z.enum(["online", "in_person"]) }),
+  payment: paymentChoice,
   expectedTotal: z.number().int().nonnegative(),
   locale: z.string().max(20),
 });
 type Guest = OrderContext & { info: BranchInfo; tenant: PublicTenant };
-/** Staff tap to call and emails show it: a bare Spanish number (nine digits) gets its +34. */
+/** Staff tap to call and emails show it: a bare Spanish (nine digits) or Venezuelan (04…) number gets its prefix. */
 function internationalPhone(phone: string, country: string) {
+  if (country === "VEN" && /^04\d{9}$/.test(phone)) return `+58${phone.slice(1)}`;
   return country === "ESP" && /^\d{9}$/.test(phone) ? `+34${phone}` : phone;
 }
 function invalid(message: string): never {
@@ -89,7 +99,7 @@ const byToken = guest
 
 async function status(ctx: Guest) {
   const { settings, branch, timeZone } = ctx.info;
-  const enabled = Boolean(settings?.accessGranted && settings.isEnabled && ctx.info.country === "ESP");
+  const enabled = Boolean(settings?.accessGranted && settings.isEnabled && ["ESP", "VEN"].includes(ctx.info.country));
   const paused = Boolean(settings?.pausedAt);
   const times = pickupTimes({
     nowMs: Date.now(),
@@ -103,6 +113,7 @@ async function status(ctx: Guest) {
     paused,
     payOnline: Boolean(settings?.payOnline && paymentAccount(ctx.env, ctx.info)),
     payInPerson: Boolean(settings?.payInPerson),
+    reported: ctx.info.country === "VEN" ? (settings?.reportedMethods ?? null) : null,
   };
 }
 
@@ -139,16 +150,33 @@ async function quote(ctx: Guest, { input, pickupAt }: { input: z.infer<typeof pl
   if (total !== input.expectedTotal) invalid("PRICE_CHANGED");
   return { menu, lines, total };
 }
+/** Money changes hands before the food: never for nothing, and a reported method needs an amount to ask for. */
+function payable(input: {
+  payment: z.infer<typeof paymentChoice>;
+  total: number;
+  currency: string;
+  rate: string | null;
+}) {
+  const { payment, ...amount } = input;
+  if (payment.option === "in_person") return true;
+  if (amount.total === 0) return false;
+  if (payment.option !== "reported") return true;
+  return Boolean(reportedAmount({ kind: payment.method, ...amount }));
+}
 async function place(ctx: Guest, input: z.infer<typeof placeInput>) {
   const state = await status(ctx);
   const pickupAt = input.pickup.kind === "at" ? input.pickup.at : state.asap;
   if (!pickupAt || !state.enabled || state.paused || (input.pickup.kind === "at" && !state.slots.includes(pickupAt)))
     invalid("CLOSED");
-  const online = input.payment.option === "online";
-  if (online ? !state.payOnline : !state.payInPerson) invalid("PAYMENT_UNAVAILABLE");
+  const { payment } = input;
+  const online = payment.option === "online";
+  const reported = payment.option === "reported" ? payment : null;
+  const offered = { online: state.payOnline, in_person: state.payInPerson, reported: Boolean(state.reported) };
+  if (!offered[payment.option] || (reported && !state.reported?.[reported.method])) invalid("PAYMENT_UNAVAILABLE");
   const { menu, lines, total } = await quote(ctx, { input, pickupAt });
   const host = menu.branch.customDomain;
-  if (!host || (online && total === 0)) invalid("PAYMENT_UNAVAILABLE");
+  const rate = menu.vesExchangeRate;
+  if (!host || !payable({ payment, total, currency: menu.sourceCurrency, rate })) invalid("PAYMENT_UNAVAILABLE");
   const orderId = crypto.randomUUID();
   const token = await orderToken(ctx.env, orderId);
   const now = Date.now();
@@ -161,7 +189,9 @@ async function place(ctx: Guest, input: z.infer<typeof placeInput>) {
       localDay: state.localDay,
       fulfillment: "pickup",
       status: online ? "awaiting_payment" : "received",
-      paymentOption: input.payment.option,
+      paymentOption: payment.option,
+      paymentMethod: reported?.method,
+      paymentReference: reported?.reference,
       contactName: input.contact.name,
       contactEmail: input.contact.email,
       contactPhone: internationalPhone(input.contact.phone, ctx.info.country),
@@ -170,7 +200,8 @@ async function place(ctx: Guest, input: z.infer<typeof placeInput>) {
       isAsap: input.pickup.kind === "asap",
       currency: menu.sourceCurrency,
       total,
-      vesRate: menu.vesPricesEnabled ? menu.vesExchangeRate : null,
+      // Staff and guest see the same bolívar amount the guest was asked to send.
+      vesRate: menu.vesPricesEnabled || reported?.method === "pago_movil" ? rate : null,
       locale: menu.language.effective,
       tokenHash: await tokenHash(token),
       stripeAccountId: online ? paymentAccount(ctx.env, ctx.info) : null,
@@ -219,6 +250,8 @@ export const orderingRouter = router({
       status,
       fulfillment,
       paymentOption,
+      paymentMethod,
+      paymentReference,
       paidAt,
       refundedAt,
       pickupAt,
@@ -233,6 +266,8 @@ export const orderingRouter = router({
       status,
       fulfillment,
       paymentOption,
+      paymentMethod,
+      paymentReference,
       branch: { name: info.branch.name, address: info.branch.address, phone: info.branch.phone },
       canCancel: status === "received" && !order.pendingAction,
       vesRate: order.vesRate,

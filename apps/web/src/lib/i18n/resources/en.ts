@@ -379,5 +379,15 @@ export default {
     expired: "Expired",
     rejected: "Rejected",
     cancelled: "Cancelled",
+    reported: {
+      send: "Send {{amount}} by {{method}} to these details, then enter the payment reference.",
+      bank: "Bank",
+      phone: "Phone",
+      document: "ID or RIF",
+      email: "Email",
+      account: "Binance Pay ID or email",
+      reference: "Reference",
+      checking: "The restaurant is checking your payment. This page updates by itself.",
+    },
   },
 } as const;

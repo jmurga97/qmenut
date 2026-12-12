@@ -1,3 +1,4 @@
+import { reportedAmount, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { QmOrderStatus } from "@qmenut/ui/components/qm-order-status/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
@@ -7,6 +8,10 @@ import { useTranslation } from "react-i18next";
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { saveLocal, useCart } from "~/shared/ordering/cart-state";
+
+import type { ReportedKind } from "@qmenut/db/domain/ordering";
+
+type AmountInput = { total: number; currency: string; vesRate: string | null };
 
 const ongoing = ["awaiting_payment", "received", "accepted", "ready"];
 export function OrderStatus() {
@@ -76,6 +81,9 @@ export function OrderStatus() {
         {t("order.total")}
         <strong>{format(order.total)}</strong>
       </div>
+      {order.paymentMethod && (
+        <ReportedSummary order={{ ...order, paymentMethod: order.paymentMethod }} locale={effectiveLocale} />
+      )}
       {order.status === "received" && (
         <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate({ host, token })}>
           {t("order.cancel")}
@@ -87,6 +95,29 @@ export function OrderStatus() {
           {t("order.call")} · {branch.phone}
         </a>
       )}
+    </div>
+  );
+}
+function ReportedSummary({
+  order,
+  locale,
+}: {
+  order: { paymentMethod: ReportedKind; paymentReference: string | null; status: string } & AmountInput;
+  locale: string;
+}) {
+  const { t } = useTranslation();
+  const due = reportedAmount({ kind: order.paymentMethod, ...order, rate: order.vesRate });
+  const amount =
+    due && new Intl.NumberFormat(locale, { style: "currency", currency: due.currency }).format(due.amount / 100);
+  return (
+    <div>
+      <div className="pickup-row">
+        <span>
+          {reportedMethodNames[order.paymentMethod]} · {t("order.reported.reference")} {order.paymentReference}
+        </span>
+        {amount}
+      </div>
+      {order.status === "received" && <p role="status">{t("order.reported.checking")}</p>}
     </div>
   );
 }

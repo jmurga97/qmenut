@@ -1,3 +1,4 @@
+import { reportedMethodsSchema } from "@qmenut/db/domain/ordering";
 import { branchOrdering, orderingCategories } from "@qmenut/db/repositories/ordering.repository";
 import { categories } from "@qmenut/db/schema/menu";
 import { branchOrderingSettings as settings } from "@qmenut/db/schema/ordering";
@@ -34,7 +35,7 @@ export const labOrderingRouter = router({
   }),
   setAccess: labProcedure.input(accessInput).mutation(async ({ ctx, input: { branchId, granted } }) => {
     const info = await branchOrdering(ctx.db, branchId);
-    if (!info || info.country !== "ESP") throw new TRPCError({ code: "BAD_REQUEST" });
+    if (!info || !["ESP", "VEN"].includes(info.country)) throw new TRPCError({ code: "BAD_REQUEST" });
     const restaurantId = info.branch.restaurantId;
     const values = { accessGranted: granted, grantedAt: granted ? (info.settings?.grantedAt ?? Date.now()) : null };
     await ctx.db
@@ -68,6 +69,8 @@ export const controls = {
     return {
       ...row,
       connected: Boolean(paymentAccount(ctx.env, ctx.info)),
+      // Reported payments are for Venezuela, where there is no Stripe.
+      canReport: ctx.info.country === "VEN",
       categories: groups.map(({ id, name, closedForOrdering }) => ({
         id,
         name,
@@ -81,16 +84,23 @@ export const controls = {
         isEnabled: z.boolean(),
         payOnline: z.boolean(),
         payInPerson: z.boolean(),
+        reportedMethods: reportedMethodsSchema.nullable(),
         prepMinutes: z.number().int().min(5).max(120),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if ((!input.payInPerson && !input.payOnline) || (input.payOnline && !paymentAccount(ctx.env, ctx.info)))
-        throw new TRPCError({ code: "BAD_REQUEST" });
       const { isEnabled, payOnline, payInPerson, prepMinutes } = input;
+      const methods = input.reportedMethods;
+      const reportedMethods = methods && Object.values(methods).some(Boolean) ? methods : null;
+      if (
+        (!payInPerson && !payOnline && !reportedMethods) ||
+        (payOnline && !paymentAccount(ctx.env, ctx.info)) ||
+        (reportedMethods && ctx.info.country !== "VEN")
+      )
+        throw new TRPCError({ code: "BAD_REQUEST" });
       await ctx.db
         .update(settings)
-        .set({ isEnabled, payInPerson, payOnline, prepMinutes })
+        .set({ isEnabled, payInPerson, payOnline, reportedMethods, prepMinutes })
         .where(and(eq(settings.branchId, ctx.branchId), eq(settings.accessGranted, true)));
       await bumpPublicContentVersionForBranch(ctx);
     }),

@@ -9,7 +9,7 @@ Status: research notes 2026-11-27; options 1 and 2 decided in the 2026-12-09 gri
 | When          | What                                                                                                                                                                                                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Release 2     | In-person payment and **reported payment** ([ADR 0014](../../adr/0014-reported-payments-checked-by-staff.md)): the branch lists its payment methods with details; the guest pays and sends the reference; staff check before accepting. |
-| After release | Pago Móvil checked automatically through one aggregator, on the same flow: the check confirms the reference instead of a person. Wink sells exactly this as its headline feature.                                                       |
+| After release | No third-party aggregator (Pagolink and Pabilo reviewed and dropped 2026-12-12). Automatic checking, if it comes, is built into Qmenut with the banks, on the same flow: the check confirms the reference instead of a person.          |
 | Later         | Binance Pay merchant, Cashea (instalments; Wink has it), card processors. Split payment across methods ("pago combinado") is out until a restaurant asks.                                                                               |
 
 What the market expects, from Wink's live checkout (Cocos Altagua, 2026-12-09): prices in USD
