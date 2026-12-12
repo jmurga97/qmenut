@@ -1,6 +1,7 @@
 import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
-const STAMP_POLL_INTERVAL_MS = 15_000;
+// VITE_LOYALTY_POLL_MS only shortens polling for E2E; production builds never set it.
+const STAMP_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 15_000;
 
 interface LoyaltyProgramQueryOptionsInput {
   host: string;

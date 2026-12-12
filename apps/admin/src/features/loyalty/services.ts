@@ -3,7 +3,9 @@ import { formatDate } from "~/shared/services/format";
 
 import type { LoyaltyCustomer } from "~/features/loyalty/types";
 
-export const LOYALTY_POLL_INTERVAL_MS = 5000;
+// VITE_LOYALTY_POLL_MS only shortens polling for E2E; production builds never set it.
+export const LOYALTY_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 5000;
+
 export function formatRelativeAge(createdAt: number, now: number): string {
   const elapsedSeconds = Math.max(0, Math.floor((now - createdAt) / 1000));
   const relativeTime = new Intl.RelativeTimeFormat(i18n.resolvedLanguage ?? "es", {

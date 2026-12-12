@@ -10,7 +10,7 @@ import { useLoyaltyClock } from "~/features/loyalty/hooks/use-loyalty-clock";
 import type { LoyaltyCard, LoyaltyReward, PendingRedemption, RedeemedNotice } from "~/features/loyalty/types";
 import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
-const REDEMPTION_POLL_INTERVAL_MS = 2000;
+const REDEMPTION_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 2000;
 
 interface RedemptionFlowInput {
   card: LoyaltyCard | null;
