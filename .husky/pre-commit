@@ -1,2 +1,2 @@
 export PATH="$HOME/.bun/bin:$PATH"
-bun run lint && bun run check
+bun run lint

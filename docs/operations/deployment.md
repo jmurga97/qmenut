@@ -16,12 +16,26 @@ bun run deploy --production
 
 ```mermaid
 flowchart LR
-  pre[Preflight<br/>qmenut-ops config check] --> unit[Unit tests] --> e2e[E2E] --> build[Build] --> check[Type check]
+  plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> lint[Lint] --> unit[Unit tests] --> e2e[E2E<br/>dev: @critical · prod: full] --> build[Build] --> check[Type check]
   check --> mig[D1 migrations<br/>Time Travel bookmark +<br/>row-count guard]
-  mig --> api[Deploy api] --> web[Deploy web] --> admin[Deploy admin] --> lab[Deploy lab] --> referrals[Deploy referrals] --> landing[Deploy landing<br/>prod only]
+  mig --> deploy[Deploy changed apps only<br/>api · web · admin · lab · referrals · landing prod only] --> tag[Move deployed/env tag to HEAD]
 ```
 
+- This is the only way to ship: no Worker is connected to Workers Builds and there is no CI, so a push never deploys. Keep it that way: a push-triggered deploy skips lint, tests and D1 migrations.
 - The environment flag is mandatory. The first failing step stops everything.
+- Only apps whose code changed since the last successful deploy of that environment are deployed. The base is the local tag `deployed/<env>`, moved to `HEAD` on success. `apps/<app>/**` deploys that app; `packages/<pkg>/**` deploys the apps that depend on it; `docs/`, `e2e/`, hooks and lint config deploy nothing; any other root file (`bun.lock`, `scripts/deploy.ts`, `tsconfig.json`…) deploys everything. No tag (first run, other machine) → everything. Nothing changed → exits before the tests.
+- `--plan` prints which apps would deploy and exits. `--all` deploys everything.
+- E2E runs only when api, web or admin deploy (lab, referrals and landing have no E2E coverage).
+
+### Git flow
+
+- Small fixes and admin tweaks: commit on `develop`, `bun run deploy --development`.
+- Bigger features: a `feat/*` branch. Deploy the branch itself to development to try it end to end (`bun run deploy --development` from the branch); merge into `develop` when done.
+- Release: merge `develop` into `main`, push, `bun run deploy --production`.
+- `--plan` shows which branch is live on that environment (`Ahora en development: feat/x · abc123 · 2 hours ago`). Development holds one branch at a time: the last deploy wins.
+- A branch with migrations warns before deploying: they stay applied to the development D1 even if the branch is never merged.
+- Production deploys only from a clean `main` equal to `origin/main`, and runs the full E2E suite (~8 min). Development runs only the `@critical` stories.
+- Git hooks: `pre-commit` lints, `pre-push` type-checks.
 - Production migrations are auto-confirmed (`--production` is the acknowledgement). `--allow-data-loss` and `--auto-rollback` are forwarded to the migration wrapper. `--skip-e2e` skips the Playwright step (unit tests still run).
 - Build-time variables (`VITE_ADMIN_ORIGIN`, `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`) live in the map at the top of `scripts/deploy.ts`.
 
@@ -269,14 +283,3 @@ bun run --cwd apps/api wrangler rollback --name qmenut-api
 ```
 
 Same for `qmenut-web`, `qmenut-admin`, `qmenut-landing`. A Worker rollback does **not** revert D1: fix schema with a new compensating migration. `ming-image-worker` rolls back from its own repo; keep its qmenut policy backward-compatible.
-
-## Workers Builds (CI deploy)
-
-Workers Builds installs the whole workspace, and `@jmurga97/components` comes from GitHub Packages via the root `.npmrc`. Every connected Worker needs an encrypted build variable `NPM_TOKEN` (GitHub PAT, `read:packages` only), or install fails with `401`.
-
-| Worker           | Root       | Build           | Deploy                                   |
-| ---------------- | ---------- | --------------- | ---------------------------------------- |
-| `qmenut-api-dev` | `apps/api` | `bun run build` | `bunx wrangler deploy --env development` |
-| `qmenut-api`     | `apps/api` | `bun run build` | `bunx wrangler deploy --env production`  |
-
-Use the pinned `bunx wrangler`, never `npx wrangler`. The orchestrator preflight does not run here.

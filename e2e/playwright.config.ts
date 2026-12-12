@@ -1,7 +1,15 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig, devices } from "@playwright/test";
+
+// Workers find their service bindings by name in a dev registry. A private one keeps any other `wrangler dev`
+// named qmenut-api (bun run dev, another worktree, a stray process) from answering the E2E web Worker.
+process.env.CLOUDFLARE_DEV_REGISTRY_PATH = fileURLToPath(new URL("../.wrangler-shared/e2e-registry", import.meta.url));
 
 const isCi = Boolean(process.env.CI);
 const runVisual = isCi || process.env.E2E_VISUAL === "1";
+// Loyalty screens poll every 2–15s; tests would mostly wait on those timers.
+const FAST_POLL = "VITE_LOYALTY_POLL_MS=300";
 
 export default defineConfig({
   testDir: ".",
@@ -29,15 +37,14 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: "VITE_PUBLIC_MENU_PORT=4011 bun run --cwd ../apps/admin dev",
+      command: `VITE_PUBLIC_MENU_PORT=4011 ${FAST_POLL} bun run --cwd ../apps/admin dev`,
       url: "http://localhost:5174",
       // The dev admin previews the public menu on 5173, not on the E2E worker at 4011.
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
-      command:
-        "VITE_ADMIN_ORIGIN=http://localhost:5174 bun run --cwd ../apps/web build && bun run --cwd ../apps/web wrangler dev --config dist/server/wrangler.json --port 4011 --persist-to ../api/.wrangler/state --var DISABLE_EDGE_CACHE:false",
+      command: `VITE_ADMIN_ORIGIN=http://localhost:5174 ${FAST_POLL} bun run --cwd ../apps/web build && bun run --cwd ../apps/web wrangler dev --config dist/server/wrangler.json --port 4011 --persist-to ../api/.wrangler/state --var DISABLE_EDGE_CACHE:false`,
       url: "http://tapas.localhost:4011/robots.txt",
       reuseExistingServer: true,
       timeout: 180_000,

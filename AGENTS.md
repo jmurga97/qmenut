@@ -35,7 +35,7 @@ Keep `dist`, `.wrangler`, `.turbo`, `node_modules` out of changes.
 | `bun run test`                               | Unit tests (`packages/ui`).                                                                  |
 | `bun run test:e2e`                           | Playwright. See [docs/operations/testing.md](docs/operations/testing.md).                    |
 | `bun run db:generate -- --name <change>`     | Generate a migration from the schema.                                                        |
-| `bun run deploy --development\|--production` | Preflight → tests → build → D1 migrations → deploy. Flag is mandatory.                       |
+| `bun run deploy --development\|--production` | Deploys only changed apps. `--plan` previews, `--all` forces. See Shipping.                  |
 
 Per app: `bun run --cwd apps/<app> <script>`. Wrangler too: `bun run --cwd apps/api wrangler …` (never `bunx wrangler` from the root: it fetches a broken `wrangler@latest`).
 
@@ -63,6 +63,17 @@ Per app: `bun run --cwd apps/<app> <script>`. Wrangler too: `bun run --cwd apps/
 **DO NOT IMPLEMENT EARLY TESTS IF IM NOT ASKING FOR IT.**
 
 E2E needs the tenant hosts in `/etc/hosts` and `bun run dev` stopped (Playwright starts its own API :8787 and admin :5174; it reuses web :4011). Sign in as `e2e@test.local`, OTP `000000` (`DEV_FIXED_OTP`: local, E2E and dev Worker only, never production).
+
+## Shipping
+
+- `bun run deploy` is the only way to deploy. No CI, no Workers Builds: a push never deploys. Don't add either.
+- Branches: small fixes on `develop`; bigger features on `feat/*`. No worktrees unless asked.
+- Development: deploy any branch to try it (`bun run deploy --development` from the branch). One branch live at a time; `--plan` shows which.
+- Production: merge `develop` → `main`, push, `bun run deploy --production` (clean, pushed `main` only).
+- The script deploys only apps changed since tag `deployed/<env>` and runs E2E only if api, web or admin changed (dev: `@critical`, prod: full).
+- Branch migrations stay applied on the development D1 even if never merged.
+- Hooks: pre-commit lints, pre-push type-checks. After switching branches, rebuild web/admin to regenerate route trees.
+- Details: [docs/operations/deployment.md](docs/operations/deployment.md).
 
 ## Commits and PRs
 

@@ -26,7 +26,10 @@ export async function requestStamps(input: { diner: Page; staff: Page }) {
   await input.diner.getByLabel("Código de sala de cuatro dígitos").fill(digits);
 }
 
-/** Request plus staff acceptance: the diner reopens the card and sees the stamp confirmed. */
+/**
+ * Request plus staff acceptance: the open card polls and shows the stamp confirmed. No reload: the outcome is
+ * shown once and marked seen, so a reload after the poll already delivered it would find no notice.
+ */
 export async function earnStamp(input: { diner: Page; staff: Page }) {
   const { card: before } = await card(input.diner);
   await requestStamps(input);
@@ -34,7 +37,6 @@ export async function earnStamp(input: { diner: Page; staff: Page }) {
   const accept = input.staff.getByRole("button", { name: `Aceptar la solicitud de ${before.email}`, exact: true });
   await accept.click({ timeout: 15_000 });
   await expect(accept).toHaveCount(0);
-  await input.diner.reload();
   await expect(input.diner.getByText("Confirmaron tu sello", { exact: true })).toBeVisible();
 }
 

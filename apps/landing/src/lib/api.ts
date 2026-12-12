@@ -2,7 +2,10 @@
 // where the admin reads it. Baked at build time by scripts/deploy.ts.
 export const API_URL: string =
   import.meta.env.PUBLIC_API_URL || (import.meta.env.DEV ? "http://localhost:8787" : "https://api.qmenut.app");
-export const TURNSTILE_SITE_KEY: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+// A production build without the variable must not ship Cloudflare's always-pass test key: the API rejects its token.
+export const TURNSTILE_SITE_KEY: string =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+  (import.meta.env.DEV ? "1x00000000000000000000AA" : "0x4AAAAAAF7JFM7N4u3p7XwL");
 
 export const FOUNDER_PRICE = 39;
 
