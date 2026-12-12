@@ -6,11 +6,11 @@ Status: research notes 2026-11-27; options 1 and 2 decided in the 2026-12-09 gri
 
 ## Decided
 
-| When          | What                                                                                                                                                                                                                                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Release 2     | In-person payment and **reported payment** ([ADR 0014](../../adr/0014-reported-payments-checked-by-staff.md)): the branch lists its payment methods with details; the guest pays and sends the reference; staff check before accepting. |
-| After release | No third-party aggregator (Pagolink and Pabilo reviewed and dropped 2026-12-12). Automatic checking, if it comes, is built into Qmenut with the banks, on the same flow: the check confirms the reference instead of a person.          |
-| Later         | Binance Pay merchant, Cashea (instalments; Wink has it), card processors. Split payment across methods ("pago combinado") is out until a restaurant asks.                                                                               |
+| When          | What                                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release 2     | In-person payment and **reported payment** ([ADR 0014](../../adr/0014-reported-payments-checked-by-staff.md)) through three rails: **Pago Móvil** (Bs. at the order's rate), **Zelle** (email only, USD) and **Binance** (Pay ID or email, USD). The branch lists its methods with details; the guest pays and sends the reference; staff check before accepting. |
+| After release | No third-party aggregator (Pagolink and Pabilo reviewed and dropped 2026-12-12). Automatic checking, if it comes, is built into Qmenut with the banks, on the same flow: the check confirms the reference instead of a person.                                                                                                                                    |
+| Later         | Zinli as a fourth reported rail, international cards (see [International cards](#international-cards)), Binance Pay merchant, Cashea (instalments; Wink has it). Split payment across methods ("pago combinado") is out until a restaurant asks.                                                                                                                  |
 
 What the market expects, from Wink's live checkout (Cocos Altagua, 2026-12-09): prices in USD
 ("REF") with Bs. at the BCV rate, methods Zelle, Pago Móvil, transfer, Venmo, USD cash and
@@ -49,11 +49,14 @@ Ordered by effort; all keep the money in the restaurant's own account.
    the restaurant shows, then enters the reference (and bank or email). The order is still unpaid
    until staff confirm it in the inbox. No integration, works for every rail. Biggest question: do
    staff accept the order before or after the reference is checked?
-2. **Pago Móvil checked automatically** _(decided as the next step after release 2)_ through one aggregator (Cachicamo or Pabilo) or one bank API,
-   using the restaurant's own credentials. Needs a credential per restaurant, which is the opposite
-   of the Stripe model (no secret per restaurant today).
-3. **Binance Pay merchant** (restaurant's own KYB'd merchant account, API key per restaurant), or
-   via Crixto.
+2. **Pago Móvil checked automatically** _(parked 2026-12-12: only once Qmenut is a registered
+   company in Venezuela and can sign an integrator agreement with a bank)_ through the
+   bank API of the restaurant's own bank (aggregators dropped 2026-12-12). Only the receiving bank
+   matters: a Pago Móvil from any bank lands in the restaurant's account. Needs a credential per
+   restaurant (or one integrator agreement per bank), which is the opposite of the Stripe model (no
+   secret per restaurant today).
+3. **Binance Pay merchant** (restaurant's own KYB'd merchant account, API key per restaurant).
+   Crixto is an aggregator and was dropped with the others.
 4. **Stripe for restaurants with a foreign entity** (Spain, US): already works if the restaurant's
    Qmenut country is set to that entity's country; needs a rule for currency (USD vs EUR) and the
    country/market mismatch.
@@ -62,6 +65,32 @@ Ordered by effort; all keep the money in the restaurant's own account.
 Questions to settle then: which rails each beta restaurant actually uses today, whether Qmenut will
 hold any per-restaurant payment credentials (secrets in D1, encryption, rotation), and what
 "refund" means for rails without an API.
+
+## International cards
+
+Status: research notes 2026-12-12, nothing decided.
+
+Many Venezuelan guests hold a USD card that isn't from a Venezuelan bank: Binance Card, OKX Card,
+Zinli, or a debit card on a US bank account. Diaspora paying for a delivery to family in Venezuela
+and tourists are the same case.
+
+**Who the card is from doesn't matter; who the merchant is does.** These are ordinary Visa or
+Mastercard cards, and Stripe Checkout takes them like any other. What blocks Stripe is the
+merchant side: the restaurant needs its own Stripe account with an entity and bank account in a
+supported country, and Venezuela isn't one. Qmenut can't take the card on the restaurant's behalf
+either: that makes Qmenut the merchant of record holding the restaurant's money, which breaks
+[ADR 0009](../../adr/0009-pickup-orders-can-be-paid-at-pickup.md) and is money transmission.
+
+| Path                                         | Who it serves                                                                                                                                  | State                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pay through the wallet behind the card**   | Most local card holders: a Binance or OKX card spends a Binance or OKX balance, Zinli is a wallet, a US card sits on an account that has Zelle | Mostly covered today: Binance and Zelle are reported rails. Zinli (person-to-person transfer by email or phone) would be a fourth kind with the same shape as Binance; add it when a restaurant asks. OKX only if asked. Zinli has had reports of mass account blocks in 2026.                                                                                                 |
+| **Stripe, restaurant with a foreign entity** | Restaurants that already have a US (or Spanish) company and bank account                                                                       | Already built ([ADR 0012](../../adr/0012-online-pickup-payments-through-hosted-stripe-checkout.md)) if the restaurant's Stripe country is that entity's. Open: currency rule (USD vs EUR), adding `USA` to `stripeCountryFor`, and Stripe's screening of Venezuelan owners and operations. Qmenut doesn't recommend opening a company; that's the restaurant's legal decision. |
+| **Venezuelan acquirer taking foreign cards** | Every restaurant, through its own bank                                                                                                         | No online merchant offering found. Mercantil's portal takes foreign Visa, Mastercard, Diners and Discover, but as a remittance into a Bs. account (4% paid by the sender), not as a merchant checkout. Ask each bank's merchant area. Sanctions talk around Visa and Mastercard in Venezuela is a risk for any card path.                                                      |
+
+Recommendation: cover local card holders with reported rails (add Zinli on request) and leave card
+processing for a restaurant that already has a foreign entity (Stripe path) or a Venezuelan bank
+that offers foreign cards online. Real card processing matters mostly for diaspora and tourists,
+who rarely order pickup.
 
 ## Sources
 
@@ -76,3 +105,6 @@ hold any per-restaurant payment credentials (secrets in D1, encryption, rotation
 - [Protos: Bridge reclassifies Venezuela](https://protos.com/stripe-stablecoin-unit-bridge-denies-shipping-trucks-to-company-in-venezuela/)
 - [Countries where Stripe isn't available](https://usllcglobal.com/guides/countries-where-stripe-not-available)
 - [Zinli and wallets in Venezuela](https://diariodelosandes.com/asi-funcionan-las-principales-apps-financieras-y-billeteras-virtuales-que-operan-en-venezuela)
+- [Mercantil: foreign cards through its payments portal](https://finanzasdigital.com/mercantil-banco-permite-servicio-de-envio-directo-de-remesas-al-pais/) · [El Diario on the 4% fee](https://eldiario.com/2023/12/05/mercantil-envio-de-divisas-desde-el-exterior-procedimiento/)
+- [Reports of Zinli account blocks, 2026](https://www.descubre.vc/noticia/usuarios-reportan-bloqueos-masivos-en-la-billetera-digital-zinli-2026-03-26)
+- [Portafolio: possible sanctions on Visa and Mastercard in Venezuela](https://www.portafolio.co/internacional/visa-y-mastercard-saldrian-como-mecanismos-de-pago-en-venezuela-527791)
