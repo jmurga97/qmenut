@@ -1,5 +1,5 @@
 import { getLocalDayAndMinute } from "@qmenut/db/domain/local-time";
-import { availableAt } from "@qmenut/db/domain/ordering";
+import { availableAt, reportedAmount, reportedKinds, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { QmCartLine } from "@qmenut/ui/components/qm-cart-line/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -12,6 +12,7 @@ import { Quantity } from "~/shared/ordering/cart";
 import { saveLocal, useCart, useLocal } from "~/shared/ordering/cart-state";
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 
+import type { ReportedKind } from "@qmenut/db/domain/ordering";
 import type { FormEvent } from "react";
 import type { AllergenCode } from "~/shared/public-menu/allergens";
 
@@ -54,6 +55,33 @@ function pickupChoice(state: { asap: number | null; slots: number[] } | undefine
   const offered = selected === "asap" || state?.slots.includes(Number(selected));
   return { selected, at: offered && at ? at : null };
 }
+interface Reported {
+  kind: ReportedKind;
+  details: Record<string, string>;
+  due: { amount: number; currency: string };
+}
+/** The details the guest pays to, the amount to send and the reference staff will look for. */
+function ReportedPayment({ method, locale }: { method: Reported; locale: string }) {
+  const { t } = useTranslation();
+  const amount = new Intl.NumberFormat(locale, { style: "currency", currency: method.due.currency }).format(
+    method.due.amount / 100,
+  );
+  return (
+    <div className="pickup-stack">
+      <p>{t("order.reported.send", { amount, method: reportedMethodNames[method.kind] })}</p>
+      {Object.entries(method.details).map(([field, value]) => (
+        <div key={field} className="pickup-row">
+          <span>{t(`order.reported.${field}`)}</span>
+          <strong>{value}</strong>
+        </div>
+      ))}
+      <label>
+        {t("order.reported.reference")}
+        <input required name="reference" minLength={4} maxLength={40} autoComplete="off" />
+      </label>
+    </div>
+  );
+}
 function goToCheckout({ url, key, items }: { url: string; key: string; items: unknown }) {
   try {
     sessionStorage.setItem(key, JSON.stringify(items));
@@ -91,8 +119,16 @@ export function Checkout() {
   const local = at ? getLocalDayAndMinute({ timeZone, nowMs: at }) : null;
   const offHours = (dish: (typeof lines)[number]["dish"]) => local !== null && !availableAt(dish, local);
   const unavailable = lines.some((l) => !l.price || offHours(l.dish));
-  const option = method || (state?.payInPerson ? "in_person" : "online");
-  const payable = option === "online" ? state?.payOnline : state?.payInPerson;
+  const reported = reportedKinds.flatMap((kind): Reported[] => {
+    const details = state?.reported?.[kind];
+    const currency = cart.menu?.sourceCurrency ?? "";
+    const due = details && reportedAmount({ kind, total, currency, rate: cart.menu?.vesExchangeRate ?? null });
+    return due ? [{ kind, details, due }] : [];
+  });
+  const fallback = state?.payOnline ? "online" : (reported[0]?.kind ?? "in_person");
+  const option = method || (state?.payInPerson ? "in_person" : fallback);
+  const chosen = reported.find((r) => r.kind === option);
+  const payable = chosen ?? (option === "online" ? state?.payOnline : state?.payInPerson);
   const closed = !state?.enabled || state.paused || !at;
   const sending = place.isPending || place.isSuccess;
   const submitLabel = option === "online" ? "order.pay" : "order.send";
@@ -120,7 +156,9 @@ export function Checkout() {
       {
         host,
         contact,
-        payment: { option: option === "online" ? "online" : "in_person" },
+        payment: chosen
+          ? { option: "reported", method: chosen.kind, reference: field("reference") }
+          : { option: option === "online" ? "online" : "in_person" },
         note: field("note"),
         locale: effectiveLocale,
         expectedTotal: total,
@@ -252,6 +290,19 @@ export function Checkout() {
                 {t("order.online")}
               </label>
             )}
+            {reported.map(({ kind }) => (
+              <label key={kind}>
+                <input
+                  type="radio"
+                  name="payment"
+                  value={kind}
+                  checked={option === kind}
+                  onChange={() => setMethod(kind)}
+                />
+                {reportedMethodNames[kind]}
+              </label>
+            ))}
+            {chosen && <ReportedPayment method={chosen} locale={effectiveLocale} />}
           </fieldset>
           <div className="pickup-row pickup-summary">
             <span>{t("order.total")}</span>

@@ -1,4 +1,5 @@
 import { Badge, Button, ConfirmAction, Field, Select, Switch } from "@jmurga97/components";
+import { reportedAmount, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -174,8 +175,12 @@ function Ticket({ row, timeZone }: { row: Row; timeZone: string }) {
   const time = new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit", timeZone }).format(
     row.pickupAt,
   );
-  const unpaid = row.paymentOption === "online" ? "Pago online" : "Paga al recoger";
+  const unpaid = ({ online: "Pago online", in_person: "Paga al recoger", reported: "Comprobar pago" } as const)[
+    row.paymentOption
+  ];
   const payment = t(row.paidAt ? "Pagado" : unpaid);
+  const method = row.paymentMethod;
+  const due = method && reportedAmount({ kind: method, total: row.total, currency: row.currency, rate: row.vesRate });
   return (
     <article className="admin-card order-ticket">
       <header>
@@ -203,6 +208,12 @@ function Ticket({ row, timeZone }: { row: Row; timeZone: string }) {
         <Badge tone={row.paidAt ? "success" : "neutral"}>{row.refundedAt ? t("Reembolsado") : payment}</Badge>{" "}
         {formatMoney(row.total, row.currency)}
       </div>
+      {method && (
+        <div>
+          <b>{reportedMethodNames[method]}</b>
+          {due && ` · ${formatMoney(due.amount, due.currency)}`} · {t("Ref.")} <b>{row.paymentReference}</b>
+        </div>
+      )}
       {stages.some((s) => s === row.status) && <TicketActions row={row} />}
     </article>
   );
@@ -212,6 +223,10 @@ function failure(err: Error) {
   if (errorCode(err) === "CONFLICT") return t("Otro dispositivo ya respondió");
   // A Stripe failure keeps the action claimed and the minute job finishes it.
   return t("No se pudo completar. Lo reintentamos en un minuto.");
+}
+function cancelMessage(row: Row) {
+  if (!row.paidAt) return "Se avisará al cliente.";
+  return row.paymentOption === "reported" ? "Devuelve el pago al cliente." : "Se reembolsará el importe.";
 }
 function TicketActions({ row }: { row: Row }) {
   const [delay, setDelay] = useState("0");
@@ -272,7 +287,7 @@ function TicketActions({ row }: { row: Row }) {
       </Button>
       <ConfirmAction
         title={t("¿Cancelar pedido?")}
-        message={t(row.paidAt ? "Se reembolsará el importe." : "Se avisará al cliente.")}
+        message={t(cancelMessage(row))}
         open={confirm}
         onOpenChange={setConfirm}
         onConfirm={() => mutation.mutate("cancel")}

@@ -79,6 +79,13 @@ export async function transition(
   await finish(ctx, { order: claimed, handledBy });
 }
 
+/** Accepting a reported order means staff found the payment. Only Stripe refunds; reported money goes back by hand. */
+function money({ order, accepted, now }: { order: Order; accepted: boolean; now: number }) {
+  return {
+    paidAt: accepted && order.paymentOption !== "in_person" ? now : order.paidAt,
+    refundedAt: order.paidAt && order.paymentOption === "online" ? now : null,
+  };
+}
 async function finish(ctx: OrderContext, { order, handledBy }: { order: Order; handledBy?: string }) {
   const action = order.pendingAction;
   if (!action) conflict();
@@ -99,8 +106,7 @@ async function finish(ctx: OrderContext, { order, handledBy }: { order: Order; h
       isAsap: moved ? false : order.isAsap,
       acceptedAt: accepted ? now : order.acceptedAt,
       closedAt: accepted ? null : now,
-      paidAt: accepted && order.paymentOption === "online" ? now : order.paidAt,
-      refundedAt: order.paidAt ? now : null,
+      ...money({ order, accepted, now }),
       cancelledBy: status === "cancelled" ? by : null,
     })
     .where(and(eq(orders.id, order.id), eq(orders.status, order.status), eq(orders.pendingAction, action)))

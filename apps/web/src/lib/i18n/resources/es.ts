@@ -391,5 +391,15 @@ export default {
     expired: "Caducado",
     rejected: "Rechazado",
     cancelled: "Cancelado",
+    reported: {
+      send: "Envía {{amount}} por {{method}} a estos datos y escribe la referencia del pago.",
+      bank: "Banco",
+      phone: "Teléfono",
+      document: "Cédula o RIF",
+      email: "Correo",
+      account: "Binance Pay ID o correo",
+      reference: "Referencia",
+      checking: "El local está comprobando tu pago. Esta página se actualiza sola.",
+    },
   },
 } as const;

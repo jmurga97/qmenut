@@ -4,6 +4,7 @@ import { check, foreignKey, index, integer, primaryKey, sqliteTable, text, uniqu
 import { branches } from "./branches";
 import { dishes } from "./menu";
 
+import type { ReportedKind, ReportedMethods } from "../domain/ordering";
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 const branchColumns = () => ({ restaurantId: text("restaurant_id").notNull(), branchId: text("branch_id").notNull() });
@@ -21,6 +22,8 @@ export const branchOrderingSettings = sqliteTable(
     isEnabled: flag("is_enabled"),
     payOnline: flag("pay_online"),
     payInPerson: integer("pay_in_person", { mode: "boolean" }).notNull().default(true),
+    // Null: the branch takes no reported payments.
+    reportedMethods: text("reported_methods", { mode: "json" }).$type<ReportedMethods>(),
     prepMinutes: integer("prep_minutes").notNull().default(20),
     pausedAt: integer("paused_at"),
     pausedBy: text("paused_by", { enum: ["staff", "auto"] }),
@@ -29,7 +32,7 @@ export const branchOrderingSettings = sqliteTable(
   (t) => [
     primaryKey({ columns: [t.branchId] }),
     branchKey(t),
-    check("ordering_payment", sql`${t.payOnline} or ${t.payInPerson}`),
+    check("ordering_payment", sql`${t.payOnline} or ${t.payInPerson} or ${t.reportedMethods} is not null`),
     check("ordering_prep", sql`${t.prepMinutes} between 5 and 120`),
     check("ordering_pause", sql`${t.pausedBy} in ('staff','auto')`),
   ],
@@ -57,6 +60,9 @@ export const orders = sqliteTable(
     status: text("status", { enum: orderStatuses }).notNull(),
     paymentOption: text("payment_option", { enum: ["online", "in_person", "reported"] }).notNull(),
     paidAt: integer("paid_at"),
+    // Reported only: the method the guest paid with and the reference staff look for in their bank or wallet.
+    paymentMethod: text("payment_method").$type<ReportedKind>(),
+    paymentReference: text("payment_reference"),
     contactName: text("contact_name").notNull(),
     contactPhone: text("contact_phone").notNull(),
     contactEmail: text("contact_email").notNull(),

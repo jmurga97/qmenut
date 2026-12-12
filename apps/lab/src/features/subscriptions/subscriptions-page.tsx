@@ -156,7 +156,7 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
       }}
     >
       <h3>{`${row.restaurantName} · activar plan`}</h3>
-      {row.countryCode === "ESP" && <OrderingAccess branchId={row.branchId} />}
+      {["ESP", "VEN"].includes(row.countryCode) && <OrderingAccess branchId={row.branchId} />}
       <div className="lab-form-row">
         <Field label="Plan">
           <Select
