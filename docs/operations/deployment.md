@@ -16,7 +16,7 @@ bun run deploy --production
 
 ```mermaid
 flowchart LR
-  plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> lint[Lint] --> unit[Unit tests] --> e2e[E2E<br/>dev: @critical · prod: full] --> build[Build] --> check[Type check]
+  plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> routes[Route trees<br/>web + admin, from scratch] --> lint[Lint] --> unit[Unit tests] --> e2e[E2E<br/>dev: @critical · prod: full] --> build[Build] --> check[Type check]
   check --> mig[D1 migrations<br/>Time Travel bookmark +<br/>row-count guard]
   mig --> deploy[Deploy changed apps only<br/>api · web · admin · lab · referrals · landing prod only] --> tag[Move deployed/env tag to HEAD]
 ```

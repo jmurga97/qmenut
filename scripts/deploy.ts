@@ -1,5 +1,5 @@
 // Orquestador de deploy, único camino a Cloudflare (sin Workers Builds ni CI):
-// git → preflight → lint → tests → build → migraciones D1 → deploy.
+// git → preflight → route trees → lint → tests → build → migraciones D1 → deploy.
 //
 //   bun run deploy --development
 //   bun run deploy --production [--allow-data-loss] [--auto-rollback] [--skip-e2e] [--all] [--plan]
@@ -14,6 +14,7 @@
 // que el wrapper de migraciones exige.
 
 import { $ } from "bun";
+import { rm } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
 type Environment = "development" | "production";
@@ -192,6 +193,14 @@ try {
   await step(`Preflight ${environment}`, () =>
     run(["bun", join(opsDirectory, "scripts/check-deployment-config.ts"), environment], rootDirectory),
   );
+
+  // Gitignored, so a branch switch leaves the other branch's routes behind; lint and tsc read them. A build rewrites them.
+  await step("Route trees", async () => {
+    for (const app of ["web", "admin"]) {
+      await rm(join(appDirectory(app), "src/app/route-tree.gen.ts"), { force: true });
+      await run(["bun", "run", "build"], appDirectory(app));
+    }
+  });
 
   await step("Lint", () => run(["bun", "run", "lint"], rootDirectory));
 
