@@ -25,6 +25,8 @@ export function OrderStatus() {
       { host, token },
       {
         retry: false,
+        // The nav's active-order poll may have cached an older status of this same order.
+        refetchOnMount: "always",
         refetchInterval: (q) => (q.state.data && ongoing.includes(q.state.data.status) ? 10_000 : false),
       },
     ),

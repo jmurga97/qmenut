@@ -9,7 +9,12 @@ async function placeOrder(diner: Page, payment: "Online con tarjeta" | "Al recog
   const name = `Cliente E2E ${crypto.randomUUID().slice(0, 8)}`;
   await diner.goto(FINE);
   await diner.getByRole("button", { name: "Añadir · Pan de queso" }).first().click();
-  await diner.getByRole("link", { name: /Ver pedido/ }).click();
+  // Pan de queso has an optional extra, so "+" opens the dish sheet instead of adding it bare.
+  await diner.getByRole("button", { name: /^Añadir · [\d,]+ €$/ }).click();
+  await diner
+    .getByRole("link", { name: /Ver pedido/ })
+    .first()
+    .click();
   await diner.getByLabel("Nombre").fill(name);
   await diner.getByLabel("Teléfono").fill("600111222");
   await diner.getByLabel("Email").fill(`${crypto.randomUUID()}.e2e@test.local`);
@@ -42,7 +47,8 @@ test("diner pays online and staff take the order to collection @critical", async
   await expect(diner.getByRole("heading", { name: "Pago simulado" })).toBeVisible();
   await diner.getByRole("button", { name: "Pagar", exact: true }).click();
   await expect(status(diner, "Recibido")).toBeVisible();
-  await expect(diner.getByRole("link", { name: /Ver pedido/ })).toHaveCount(0);
+  // The nav always links the cart; an emptied cart drops its count and the cart bar.
+  await expect(diner.getByRole("link", { name: /^Ver pedido.+/ })).toHaveCount(0);
 
   const order = await ticket(fineOwner, name);
   await expect(order).toContainText("Pago online");
