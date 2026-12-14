@@ -1,0 +1,55 @@
+/* Club pages reuse the pickup form styles (`.pickup-stack`); only the pass and its confirmation are new. */
+
+.club-plan {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+}
+.club-pass,
+.club-confirm {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: var(--qm-radius-lg, 16px);
+  text-align: center;
+}
+.club-left {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.5rem 0 0;
+}
+.club-left strong {
+  font: 700 3rem / 1 var(--qm-display, var(--qm-body));
+}
+.club-confirm__item {
+  font: 700 var(--qm-text-xl, 1.5rem) / 1.2 var(--qm-display, var(--qm-body));
+}
+.club-confirm__clock {
+  font: 600 2.25rem / 1 var(--qm-body);
+  font-variant-numeric: tabular-nums;
+}
+.club-confirm__ring {
+  inline-size: 72px;
+  block-size: 72px;
+  border: 6px solid var(--qm-primary, currentColor);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: club-spin 1.2s linear infinite;
+}
+@keyframes club-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* The ticking clock still proves it is live. */
+@media (prefers-reduced-motion: reduce) {
+  .club-confirm__ring {
+    animation: none;
+    border-block-start-color: var(--qm-primary, currentColor);
+  }
+}
+.club-terms h2 {
+  margin-block-start: 1rem;
+}

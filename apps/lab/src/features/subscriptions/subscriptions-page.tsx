@@ -123,6 +123,26 @@ function OrderingAccess({ branchId }: { branchId: string }) {
   );
 }
 
+function ClubAccess({ restaurantId }: { restaurantId: string }) {
+  const enabled = useQuery(trpc.lab.club.enabled.queryOptions({ restaurantId }));
+  const change = useMutation(
+    trpc.lab.club.setEnabled.mutationOptions({
+      onSuccess: async () => {
+        await enabled.refetch();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
+  return (
+    <Switch
+      label="Club"
+      checked={Boolean(enabled.data)}
+      disabled={!enabled.isSuccess || change.isPending}
+      onCheckedChange={(on) => change.mutate({ restaurantId, enabled: on })}
+    />
+  );
+}
+
 function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlotsLeft: number; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [planCode, setPlanCode] = useState<"basic" | "business">("business");
@@ -157,6 +177,7 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
     >
       <h3>{`${row.restaurantName} · activar plan`}</h3>
       {["ESP", "VEN"].includes(row.countryCode) && <OrderingAccess branchId={row.branchId} />}
+      {row.countryCode === "ESP" && <ClubAccess restaurantId={row.restaurantId} />}
       <div className="lab-form-row">
         <Field label="Plan">
           <Select

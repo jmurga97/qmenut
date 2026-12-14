@@ -14,6 +14,7 @@ import { adminTenantRouter } from "../modules/admin-tenant/admin-tenant.router";
 import { adminTranslationsRouter } from "../modules/admin-translations/admin-translations.router";
 import { adminUsersRouter } from "../modules/admin-users/admin-users.router";
 import { billingRouter } from "../modules/billing/billing.router";
+import { adminClubRouter, clubRouter } from "../modules/club/club.router";
 import { labRouter } from "../modules/lab/lab.router";
 import { loyaltyRouter } from "../modules/loyalty/loyalty.router";
 import { notificationsRouter } from "../modules/notifications/notifications.router";
@@ -32,6 +33,7 @@ export const appRouter = router({
   menu: publicMenuRouter,
   ordering: orderingRouter,
   loyalty: loyaltyRouter,
+  club: clubRouter,
   reservations: reservationsRouter,
   // QMenut staff only (Cloudflare Access); restaurant memberships grant nothing here.
   lab: labRouter,
@@ -52,6 +54,7 @@ export const appRouter = router({
     billing: billingRouter,
     payments: paymentsRouter,
     loyalty: adminLoyaltyRouter,
+    club: adminClubRouter,
     reservations: adminReservationsRouter,
     notifications: notificationsRouter,
     languages: adminTranslationsRouter.languages,

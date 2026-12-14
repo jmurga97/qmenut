@@ -1,6 +1,6 @@
 import { QmNavBar } from "@qmenut/ui/components/qm-nav-bar/react";
 import { QmTab } from "@qmenut/ui/components/qm-tab/react";
-import { Calendar, Gift, Phone, ShoppingBag, Tag, UtensilsCrossed } from "@qmenut/ui/icons";
+import { Calendar, Gift, Phone, ShoppingBag, Sparkles, Tag, UtensilsCrossed } from "@qmenut/ui/icons";
 import { Link, useNavigate, useRouter, useRouterState, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ interface PublicBottomNavProps {
   showHighlights: boolean;
   showLoyalty: boolean;
   showReservations: boolean;
+  showClub: boolean;
 }
 
 const TABS = [
@@ -48,6 +49,14 @@ const TABS = [
     Icon: Gift,
     label: "common.navigation.loyalty",
     feature: "showLoyalty",
+  },
+  {
+    value: "/club",
+    to: "/{-$locale}/club",
+    id: "/{-$locale}/club/",
+    Icon: Sparkles,
+    label: "common.navigation.club",
+    feature: "showClub",
   },
 ] as const;
 

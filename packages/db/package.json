@@ -240,6 +240,10 @@
       "types": "./src/repositories/onboarding.repository.ts",
       "import": "./src/repositories/onboarding.repository.ts"
     },
+    "./schema/club": {
+      "types": "./src/schema/club.ts",
+      "import": "./src/schema/club.ts"
+    },
     "./schema/ordering": {
       "types": "./src/schema/ordering.ts",
       "import": "./src/schema/ordering.ts"

@@ -59,6 +59,7 @@ export function PublicPageShell({ children, design, template, tenant, theme }: P
           showHighlights={tenant.publicFeatures.highlights}
           showLoyalty={tenant.publicFeatures.loyalty}
           showReservations={tenant.publicFeatures.reservations}
+          showClub={tenant.publicFeatures.club}
         />
       </div>
     </div>

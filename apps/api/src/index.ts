@@ -15,7 +15,7 @@ import { handleEmailEvents } from "@/modules/lab/email-events";
 import { handleMessagingEvents } from "@/modules/messaging/handle-messaging-events";
 import { consumePushMessages, runNotificationMaintenance } from "@/modules/notifications/notification-jobs";
 import { runOrderingJobs } from "@/modules/ordering/lifecycle";
-import { connectWebhook } from "@/modules/ordering/stripe-checkout";
+import { connectWebhook } from "@/modules/payments/connect-webhook";
 import { runReservationJobs } from "@/modules/reservations/reservation-jobs";
 import { createContext } from "@/trpc/context";
 import { appRouter } from "@/trpc/router";

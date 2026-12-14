@@ -19,6 +19,10 @@ export function getStandardHeaderCopy(routeId: string | undefined, t: TFunction)
     case "/{-$locale}/pedido/$token":
     case "/{-$locale}/pedido/pago-simulado":
       return { subtitle: "", title: t("order.order") };
+    case "/{-$locale}/club/":
+    case "/{-$locale}/club/pase":
+    case "/{-$locale}/club/condiciones":
+      return { subtitle: "", title: t("club.title") };
     case "/{-$locale}/offline":
       return { subtitle: "", title: t("offline.title") };
     // oxlint-disable-next-line unicorn/no-useless-switch-case -- keeps `undefined` visible for switch-exhaustiveness-check.
