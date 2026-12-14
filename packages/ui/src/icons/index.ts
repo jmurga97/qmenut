@@ -38,6 +38,15 @@ function createIcon(iconNode: IconNode): QmIcon {
   };
 }
 
+export const ArrowRight = createIcon([
+  ["path", { d: "M5 12h14" }],
+  ["path", { d: "m12 5 7 7-7 7" }],
+]);
+export const Banknote = createIcon([
+  ["rect", { width: "20", height: "12", x: "2", y: "6", rx: "2" }],
+  ["circle", { cx: "12", cy: "12", r: "2" }],
+  ["path", { d: "M6 12h.01M18 12h.01" }],
+]);
 export const Bean = createIcon([
   [
     "path",
@@ -61,6 +70,14 @@ export const ChefHat = createIcon([
     },
   ],
   ["path", { d: "M6 17h12" }],
+]);
+export const Clock = createIcon([
+  ["circle", { cx: "12", cy: "12", r: "10" }],
+  ["path", { d: "M12 6v6l4 2" }],
+]);
+export const CreditCard = createIcon([
+  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2" }],
+  ["line", { x1: "2", x2: "22", y1: "10", y2: "10" }],
 ]);
 export const Droplet = createIcon([
   [
@@ -113,9 +130,27 @@ export const Gift = createIcon([
   ["path", { d: "M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" }],
   ["rect", { x: "3", y: "7", width: "18", height: "4", rx: "1" }],
 ]);
+export const Landmark = createIcon([
+  ["path", { d: "M10 18v-7" }],
+  [
+    "path",
+    { d: "M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z" },
+  ],
+  ["path", { d: "M14 18v-7" }],
+  ["path", { d: "M18 18v-7" }],
+  ["path", { d: "M3 22h18" }],
+  ["path", { d: "M6 18v-7" }],
+]);
 export const Leaf = createIcon([
   ["path", { d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" }],
   ["path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" }],
+]);
+export const MapPin = createIcon([
+  [
+    "path",
+    { d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" },
+  ],
+  ["circle", { cx: "12", cy: "10", r: "3" }],
 ]);
 export const Milk = createIcon([
   ["path", { d: "M8 2h8" }],
@@ -150,6 +185,10 @@ export const Phone = createIcon([
     },
   ],
 ]);
+export const Plus = createIcon([
+  ["path", { d: "M5 12h14" }],
+  ["path", { d: "M12 5v14" }],
+]);
 export const Share = createIcon([
   ["path", { d: "M12 2v13" }],
   ["path", { d: "m16 6-4-4-4 4" }],
@@ -160,6 +199,16 @@ export const Shell = createIcon([
     "path",
     {
       d: "M14 11a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 1 1-20 0 11.93 11.93 0 0 1 2.42-7.22 2 2 0 1 1 3.16 2.44",
+    },
+  ],
+]);
+export const ShoppingBag = createIcon([
+  ["path", { d: "M16 10a4 4 0 0 1-8 0" }],
+  ["path", { d: "M3.103 6.034h17.794" }],
+  [
+    "path",
+    {
+      d: "M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z",
     },
   ],
 ]);
@@ -207,11 +256,29 @@ export const Tag = createIcon([
   ],
   ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor" }],
 ]);
+export const Trash2 = createIcon([
+  ["path", { d: "M10 11v6" }],
+  ["path", { d: "M14 11v6" }],
+  ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" }],
+  ["path", { d: "M3 6h18" }],
+  ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" }],
+]);
+export const User = createIcon([
+  ["path", { d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" }],
+  ["circle", { cx: "12", cy: "7", r: "4" }],
+]);
 export const UtensilsCrossed = createIcon([
   ["path", { d: "m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8" }],
   ["path", { d: "M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7" }],
   ["path", { d: "m2.1 21.8 6.4-6.3" }],
   ["path", { d: "m19 5-7 7" }],
+]);
+export const Wallet = createIcon([
+  [
+    "path",
+    { d: "M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" },
+  ],
+  ["path", { d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" }],
 ]);
 export const Wheat = createIcon([
   ["path", { d: "M2 22 16 8" }],

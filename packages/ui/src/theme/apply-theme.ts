@@ -596,6 +596,56 @@ function navTokens({ knobs, variants, colors }: DeriveArgs): Tokens {
   }
 }
 
+/** Fills of the ordering controls (add button, stepper, cart bar): the `order` variant. */
+const ORDER = {
+  text: { bg: "transparent", color: "var(--qm-accent-ink)", border: "none", stepper: "transparent" },
+  outline: {
+    bg: "var(--qm-card)",
+    color: "var(--qm-accent-ink)",
+    border: "1px solid currentColor",
+    stepper: "transparent",
+  },
+  tint: {
+    bg: "var(--qm-tint)",
+    color: "var(--qm-accent-ink)",
+    border: "1px solid transparent",
+    stepper: "var(--qm-tint)",
+  },
+  solid: {
+    bg: "var(--qm-accent)",
+    color: "var(--qm-on-accent)",
+    border: "1px solid transparent",
+    stepper: "var(--qm-tint)",
+  },
+} as const;
+
+/**
+ * Ordering controls. `text` writes the actions out (fine dining's printed look) and reserves a strip
+ * under each dish for "Añadir"; icon variants reserve a square under the price instead.
+ */
+function orderTokens({ knobs, variants }: DeriveArgs): Tokens {
+  const fill = ORDER[variants.order];
+  const icon = variants.order !== "text";
+  const radius = icon ? CORNERS[knobs.corners].pill : "0px";
+
+  return {
+    "--qm-order-icon-display": icon ? "inline-flex" : "none",
+    "--qm-order-label-display": icon ? "none" : "inline",
+    "--qm-order-bg": fill.bg,
+    "--qm-order-color": fill.color,
+    "--qm-order-border": fill.border,
+    "--qm-order-radius": radius,
+    "--qm-order-shadow": variants.order === "solid" ? ELEVATION[knobs.elevation].card : "none",
+    "--qm-order-size": icon ? "36px" : "28px",
+    "--qm-order-reserve-w": icon ? "44px" : "0px",
+    "--qm-order-reserve-h": icon ? "44px" : "0px",
+    "--qm-order-reserve-row": icon ? "0px" : "38px",
+    "--qm-stepper-bg": fill.stepper,
+    "--qm-stepper-border": fill.stepper === "transparent" ? "1px solid var(--qm-hairline)" : "1px solid transparent",
+    "--qm-cart-radius": icon ? radius : "var(--qm-surface-radius)",
+  };
+}
+
 function colorTokens(colors: QmDerivedColors): Tokens {
   return {
     "--qm-primary": colors.primary,
@@ -644,6 +694,7 @@ export function buildQmThemeVars(input: QmThemeInput & { showMenuPhotos?: boolea
     ...modalTokens({ ...args, display }),
     ...badgeTokens(args),
     ...navTokens(args),
+    ...orderTokens(args),
     "--qm-photo": (input.showDishPhoto ?? presetPhotos) ? "block" : "none",
   };
 }

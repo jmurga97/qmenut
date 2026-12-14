@@ -1,7 +1,7 @@
 import { priceLine } from "@qmenut/db/domain/ordering";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useRouteContext, useSearch } from "@tanstack/react-router";
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
 
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
@@ -129,6 +129,50 @@ export function useCartState() {
     menu,
     refresh: query.refetch,
   };
+}
+/** Statuses in which the guest still has something to wait for. */
+export const ongoing: string[] = ["awaiting_payment", "received", "accepted", "ready"];
+/** An order placed on this device: only the token and what "Mis pedidos" shows, no contact data. */
+export interface SavedOrder {
+  token: string;
+  number?: number;
+  pickupAt?: number;
+}
+/** Orders placed on this device, newest first. Tokens kept by the old "remember" checkbox are folded in. */
+export function useSavedOrders() {
+  const { key } = useCart();
+  const ordersKey = key.replace("qm-cart:", "qm-orders:");
+  const saved = useLocal<SavedOrder[]>(ordersKey, []);
+  const legacy = useLocal<{ tokens?: string[] } | null>(key + ":remember", null);
+  const list = Array.isArray(saved) ? saved.filter((o) => typeof o?.token === "string") : [];
+  const known = new Set(list.map((o) => o.token));
+  const old = (Array.isArray(legacy?.tokens) ? legacy.tokens : []).filter((t) => !known.has(t));
+  const orders: SavedOrder[] = [...list, ...old.map((token) => ({ token }))].slice(0, 10);
+  function save(order: SavedOrder) {
+    saveLocal(ordersKey, [order, ...orders.filter((o) => o.token !== order.token)].slice(0, 10));
+  }
+  return { orders, save };
+}
+/** The newest order of the last 12 h while the server still calls it ongoing; polled only while the tab is visible. */
+export function useActiveOrder() {
+  const { host } = useCart();
+  const trpc = useAppTrpc();
+  const latest = useSavedOrders().orders[0];
+  // Read once per mount: a page left open past the 12 h simply polls until the server says the order is over.
+  const [now] = useState(Date.now);
+  const query = useQuery(
+    trpc.ordering.get.queryOptions(
+      { host, token: latest?.token ?? "" },
+      {
+        enabled: Boolean(latest?.pickupAt && latest.pickupAt > now - 12 * 3_600_000),
+        retry: false,
+        refetchInterval: (q) => (q.state.data && ongoing.includes(q.state.data.status) ? 30_000 : false),
+      },
+    ),
+  );
+  const order = query.data;
+  if (!latest || !order || !ongoing.includes(order.status)) return null;
+  return { ...order, token: latest.token };
 }
 export const CartContext = createContext<ReturnType<typeof useCartState> | null>(null);
 export function useCart() {

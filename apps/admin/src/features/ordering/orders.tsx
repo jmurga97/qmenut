@@ -211,7 +211,9 @@ function Ticket({ row, timeZone }: { row: Row; timeZone: string }) {
       {method && (
         <div>
           <b>{reportedMethodNames[method]}</b>
-          {due && ` · ${formatMoney(due.amount, due.currency)}`} · {t("Ref.")} <b>{row.paymentReference}</b>
+          {due && ` · ${formatMoney(due.amount, due.currency)}`} ·{" "}
+          {{ pago_movil: t("Ref."), zelle: t("Titular"), binance: t("ID de orden") }[method]}{" "}
+          <b>{row.paymentReference}</b>
         </div>
       )}
       {stages.some((s) => s === row.status) && <TicketActions row={row} />}

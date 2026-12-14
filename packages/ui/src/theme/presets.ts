@@ -34,6 +34,8 @@ export const QM_VARIANT_VALUES = {
   dishes: ["lines", "plain", "cards", "grid"],
   nav: ["bar", "text", "floating", "solid", "signal"],
   modal: ["framed", "bleed", "tab"],
+  /** Ordering controls: `text` shows words (printed-menu look), the others show icons. */
+  order: ["text", "outline", "tint", "solid"],
 } as const;
 
 export type QmKnobs = { -readonly [K in keyof typeof QM_KNOB_VALUES]: (typeof QM_KNOB_VALUES)[K][number] };
@@ -76,6 +78,7 @@ export const PRESETS = {
       dishes: "lines",
       nav: "text",
       modal: "framed",
+      order: "text",
     },
   },
   her: {
@@ -105,6 +108,7 @@ export const PRESETS = {
       dishes: "cards",
       nav: "bar",
       modal: "framed",
+      order: "outline",
     },
   },
   fast: {
@@ -134,6 +138,7 @@ export const PRESETS = {
       dishes: "cards",
       nav: "floating",
       modal: "bleed",
+      order: "solid",
     },
   },
   cafe: {
@@ -163,6 +168,7 @@ export const PRESETS = {
       dishes: "plain",
       nav: "floating",
       modal: "tab",
+      order: "tint",
     },
   },
   tapas: {
@@ -192,6 +198,7 @@ export const PRESETS = {
       dishes: "lines",
       nav: "solid",
       modal: "framed",
+      order: "solid",
     },
   },
   bistro: {
@@ -221,6 +228,7 @@ export const PRESETS = {
       dishes: "grid",
       nav: "bar",
       modal: "framed",
+      order: "outline",
     },
   },
   mercado: {
@@ -250,6 +258,7 @@ export const PRESETS = {
       dishes: "grid",
       nav: "solid",
       modal: "bleed",
+      order: "solid",
     },
   },
   nordico: {
@@ -279,6 +288,7 @@ export const PRESETS = {
       dishes: "plain",
       nav: "floating",
       modal: "tab",
+      order: "tint",
     },
   },
   qmenut: {
@@ -310,6 +320,7 @@ export const PRESETS = {
       dishes: "lines",
       nav: "bar",
       modal: "framed",
+      order: "text",
     },
     fixedColors: { primary: "#7A3524", secondary: "#8A4A2F" },
   },

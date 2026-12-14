@@ -29,6 +29,9 @@ const componentStyles = createComponentStyles(componentStylesText);
  * already resolves `bar`/`floating`/`solid` globally; a second selector on this organism
  * would just be a second source of truth for the same choice.
  *
+ * `notched` opens a gap in the middle for an action (the cart) slotted into `center`: tabs before it go in the
+ * default slot, tabs after it in `end`. The action sits outside the tablist, so arrows still move between tabs only.
+ *
  * Does not implement `FocusableMixin`: this organism hosts an arbitrary number of
  * independently-focusable `qm-tab` children (each already `delegatesFocus`), not a single
  * delegatable control, so there is no one `focusableElement` to point at.
@@ -38,6 +41,9 @@ export class QmNavBar extends LitElement {
 
   @property({ type: String, attribute: "aria-label" })
   ariaLabel: string | null = null;
+
+  @property({ type: Boolean, reflect: true })
+  notched = false;
 
   connectedCallback() {
     super.connectedCallback();
@@ -50,14 +56,14 @@ export class QmNavBar extends LitElement {
   }
 
   private getTabs(): QmTab[] {
-    const slot = this.renderRoot.querySelector("slot");
-    const assigned = slot?.assignedElements({ flatten: true }) ?? [];
+    const slots = this.renderRoot.querySelectorAll<HTMLSlotElement>(".bar slot");
+    const assigned = [...slots].flatMap((slot) => slot.assignedElements({ flatten: true }));
     return assigned.filter((el): el is QmTab => el.tagName.toLowerCase() === QM_TAB_TAG_NAME);
   }
 
   private readonly handleKeydown = (event: KeyboardEvent) => {
     const tabs = this.getTabs();
-    if (tabs.length === 0) return;
+    if (tabs.length === 0 || (event.target as Element).slot === "center") return;
 
     const currentIndex = tabs.findIndex((tab) => tab.active);
     const fallbackIndex = currentIndex === -1 ? 0 : currentIndex;
@@ -89,8 +95,11 @@ export class QmNavBar extends LitElement {
   render() {
     return html`
       <div part="bar" class="bar" role="tablist" aria-label=${this.ariaLabel ?? nothing}>
-        <slot></slot>
+        <div class="half"><slot></slot></div>
+        <span class="notch"></span>
+        <div class="half"><slot name="end"></slot></div>
       </div>
+      <slot name="center"></slot>
     `;
   }
 }
@@ -103,7 +112,7 @@ export function defineQmNavBar() {
   }
 }
 
-export type QmNavBarArgs = Partial<Pick<QmNavBar, "ariaLabel">>;
+export type QmNavBarArgs = Partial<Pick<QmNavBar, "ariaLabel" | "notched">>;
 
 declare global {
   interface HTMLElementTagNameMap {

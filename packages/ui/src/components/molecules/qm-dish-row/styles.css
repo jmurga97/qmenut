@@ -128,3 +128,20 @@ qm-price {
 .row--tile .body {
   flex: 1;
 }
+
+/* Room for the ordering button the web lays over the row (`--qm-action-*`, unset = no ordering):
+   a strip under the whole row for a written action, or a square under the price for an icon. */
+.row {
+  padding-block-end: calc(var(--qm-row-pad, 13px) + var(--qm-action-row, 0px));
+}
+
+.row:not(.row--tile) > :is(qm-price, .prices) {
+  min-inline-size: var(--qm-action-w, 0px);
+  padding-block-end: var(--qm-action-h, 0px);
+  justify-content: flex-end;
+}
+
+.row--tile > :is(qm-price, .prices) {
+  padding-inline-end: var(--qm-action-w, 0px);
+  min-block-size: var(--qm-action-h, 0px);
+}

@@ -12,9 +12,11 @@ export class QmCartBar extends QmElement {
   static styles = [qmHostResetStyles, componentStyles];
   @property() label = "";
   @property() amount = "";
-  @property({ type: Number }) count = 0;
+  /** Item count, or the order number on the "your order" bar. */
+  @property() count: number | string = 0;
   render() {
-    return html`<span>${this.count}</span><strong>${this.label}</strong><b>${this.amount}</b>`;
+    return html`<span class="count"><slot name="icon"></slot>${this.count}</span><strong>${this.label}</strong
+      ><b>${this.amount}</b>`;
   }
 }
 export function defineQmCartBar() {

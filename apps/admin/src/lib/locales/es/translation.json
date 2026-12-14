@@ -975,9 +975,11 @@
     "Déjanos una reseña en Google": "Déjanos una reseña en Google"
   },
   "theme": {
+    "Botones de pedido": "Botones de pedido",
     "No disponible": "No disponible",
     "Cargando": "Cargando",
     "En directo": "En directo",
+    "Rellenos": "Rellenos",
     "Vista previa de la carta": "Vista previa de la carta",
     "Vista previa": "Vista previa",
     "La carta real, antes de publicar.": "La carta real, antes de publicar.",
@@ -1372,6 +1374,8 @@
     "Pago online": "Pago online",
     "Comprobar pago": "Comprobar pago",
     "Ref.": "Ref.",
+    "Titular": "Titular",
+    "ID de orden": "ID de orden",
     "Devuelve el pago al cliente.": "Devuelve el pago al cliente.",
     "Pago reportado": "Pago reportado",
     "El cliente paga a estos datos y envía la referencia. Acepta el pedido solo cuando encuentres el pago.": "El cliente paga a estos datos y envía la referencia. Acepta el pedido solo cuando encuentres el pago.",

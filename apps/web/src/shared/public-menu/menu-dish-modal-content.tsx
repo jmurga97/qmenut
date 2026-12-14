@@ -47,6 +47,7 @@ export function MenuDishModalContent({
       oldPrice={dish.oldPrice}
       prices={dish.prices}
       tag={dish.badge?.fullText}
+      compact={Boolean(orderDish)}
       allergensLabel={t("menu.allergensLabel")}
       onQmClose={onClose}
     >

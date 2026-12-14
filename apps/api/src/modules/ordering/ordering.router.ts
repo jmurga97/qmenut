@@ -221,6 +221,8 @@ async function place(ctx: Guest, input: z.infer<typeof placeInput>) {
   if (!online) await announce(ctx, { order });
   return {
     token,
+    number: order.number,
+    pickupAt: order.pickupAt,
     status: order.status,
     checkoutUrl: online ? await checkout(ctx, { order, host, token, lines }) : null,
   };

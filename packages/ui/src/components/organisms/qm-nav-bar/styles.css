@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: block;
 }
 
@@ -22,4 +23,34 @@
 .bar ::slotted(*) {
   flex: 0 1 auto;
   min-width: 0;
+}
+
+/* Without a notch the halves vanish and the tabs lay out exactly as one row. */
+.half {
+  display: contents;
+}
+.notch {
+  display: none;
+}
+
+/* Notched: two halves around a gap that is always the bar's exact centre, whatever the tab count. */
+:host([notched]) .bar {
+  display: grid;
+  grid-template-columns: 1fr var(--qm-nav-notch-w, min(72px, 18vw)) 1fr;
+}
+:host([notched]) .half {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 0;
+}
+:host([notched]) .notch {
+  display: block;
+}
+/* The action rises out of the bar over the gap. */
+::slotted([slot="center"]) {
+  position: absolute;
+  inset-block-start: calc(var(--qm-nav-m, 0px) - var(--qm-nav-notch-rise, 18px));
+  left: 50%;
+  translate: -50% 0;
 }

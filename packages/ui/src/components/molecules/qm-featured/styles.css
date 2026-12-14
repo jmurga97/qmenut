@@ -107,3 +107,10 @@ qm-price {
   gap: 4px 18px;
   --qm-price-align: flex-start;
 }
+
+/* Room for the ordering button the web lays over the card's bottom corner (see qm-dish-row). */
+.body > :is(qm-price, .prices) {
+  padding-inline-end: var(--qm-action-w, 0px);
+  min-block-size: var(--qm-action-h, 0px);
+  margin-block-end: var(--qm-action-row, 0px);
+}

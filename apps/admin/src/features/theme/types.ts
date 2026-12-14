@@ -150,6 +150,15 @@ const VARIANT_LABELS: ChoiceLabels<Omit<QmVariants, "nav"> & { nav: Exclude<QmVa
     i18n.t("theme___Ficha del plato"),
     { framed: i18n.t("theme___Enmarcada"), bleed: i18n.t("theme___A sangre"), tab: i18n.t("theme___Pestaña") },
   ],
+  order: [
+    i18n.t("theme___Botones de pedido"),
+    {
+      text: TEXT,
+      outline: i18n.t("theme___Contorno"),
+      tint: i18n.t("theme___Tinte"),
+      solid: i18n.t("theme___Rellenos"),
+    },
+  ],
 };
 
 function toChoices<T>({
@@ -174,7 +183,7 @@ function toChoices<T>({
 export const VARIANT_CHOICES = toChoices({
   group: "variants",
   labels: VARIANT_LABELS,
-  names: ["header", "categories", "sections", "featured", "dishes", "nav", "modal"],
+  names: ["header", "categories", "sections", "featured", "dishes", "nav", "modal", "order"],
 });
 
 /** Knobs grouped as the editor shows them. */

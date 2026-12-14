@@ -1,6 +1,18 @@
 import { getLocalDayAndMinute } from "@qmenut/db/domain/local-time";
 import { availableAt, reportedAmount, reportedKinds, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { QmCartLine } from "@qmenut/ui/components/qm-cart-line/react";
+import {
+  ArrowRight,
+  Banknote,
+  Clock,
+  CreditCard,
+  Landmark,
+  MapPin,
+  Smartphone,
+  Trash2,
+  User,
+  Wallet,
+} from "@qmenut/ui/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -9,16 +21,16 @@ import { useTranslation } from "react-i18next";
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { Quantity } from "~/shared/ordering/cart";
-import { saveLocal, useCart, useLocal } from "~/shared/ordering/cart-state";
+import { saveLocal, useCart, useLocal, useSavedOrders } from "~/shared/ordering/cart-state";
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
+import type { QmIcon } from "@qmenut/ui/icons";
 import type { FormEvent } from "react";
 import type { AllergenCode } from "~/shared/public-menu/allergens";
 
 interface History {
   contact: { name: string; phone: string; email: string };
-  tokens: string[];
 }
 function Allergens({ codes }: { codes: string[] }) {
   const { t } = useTranslation();
@@ -55,6 +67,30 @@ function pickupChoice(state: { asap: number | null; slots: number[] } | undefine
   const offered = selected === "asap" || state?.slots.includes(Number(selected));
   return { selected, at: offered && at ? at : null };
 }
+const PAYMENT_ICONS: Record<string, QmIcon> = {
+  in_person: Banknote,
+  online: CreditCard,
+  pago_movil: Smartphone,
+  zelle: Landmark,
+  binance: Wallet,
+};
+/** A payment method as a selectable card; the icon hides on word-only themes. */
+function PaymentChoice(props: { value: string; label: string; checked: boolean; choose: (value: string) => void }) {
+  const Icon = PAYMENT_ICONS[props.value];
+  return (
+    <label>
+      <input
+        type="radio"
+        name="payment"
+        value={props.value}
+        checked={props.checked}
+        onChange={() => props.choose(props.value)}
+      />
+      {props.label}
+      {Icon && <Icon className="order-icon" size={20} />}
+    </label>
+  );
+}
 interface Reported {
   kind: ReportedKind;
   details: Record<string, string>;
@@ -76,8 +112,16 @@ function ReportedPayment({ method, locale }: { method: Reported; locale: string 
         </div>
       ))}
       <label>
-        {t("order.reported.reference")}
-        <input required name="reference" minLength={4} maxLength={40} autoComplete="off" />
+        {t(`order.reported.reference.${method.kind}`)}
+        <input
+          required
+          name="reference"
+          minLength={4}
+          maxLength={40}
+          autoComplete="off"
+          inputMode={method.kind === "zelle" ? "text" : "numeric"}
+          enterKeyHint="done"
+        />
       </label>
     </div>
   );
@@ -97,6 +141,7 @@ export function Checkout() {
   const { host, branch, locale, lines, format, total, effectiveLocale, key } = cart;
   const historyKey = key + ":remember";
   const remembered = useLocal<History | null>(historyKey, null);
+  const saved = useSavedOrders();
   const trpc = useAppTrpc();
   const navigate = useNavigate();
   const status = useQuery(trpc.ordering.status.queryOptions({ host }, { refetchInterval: 15_000 }));
@@ -115,6 +160,8 @@ export function Checkout() {
   const timeZone = branch?.timeZone ?? "Europe/Madrid";
   const time = (at: number) =>
     new Intl.DateTimeFormat(effectiveLocale, { timeZone, hour: "2-digit", minute: "2-digit" }).format(at);
+  const day = (at: number) =>
+    new Intl.DateTimeFormat(effectiveLocale, { timeZone, dateStyle: "short", timeStyle: "short" }).format(at);
   const { selected, at } = pickupChoice(state, slot);
   const local = at ? getLocalDayAndMinute({ timeZone, nowMs: at }) : null;
   const offHours = (dish: (typeof lines)[number]["dish"]) => local !== null && !availableAt(dish, local);
@@ -133,8 +180,18 @@ export function Checkout() {
   const sending = place.isPending || place.isSuccess;
   const submitLabel = option === "online" ? "order.pay" : "order.send";
 
-  function sent({ token, checkoutUrl }: { token: string; checkoutUrl: string | null }, history: History | null) {
-    saveLocal(historyKey, history && { ...history, tokens: [token, ...(remembered?.tokens ?? [])].slice(0, 10) });
+  function sent(
+    {
+      token,
+      number,
+      pickupAt,
+      checkoutUrl,
+    }: { token: string; number: number; pickupAt: number; checkoutUrl: string | null },
+    history: History | null,
+  ) {
+    // Every order is remembered on the device (token only) so the guest can get back to it; the checkbox is contact data.
+    saved.save({ token, number, pickupAt });
+    saveLocal(historyKey, history);
     if (checkoutUrl) return goToCheckout({ url: checkoutUrl, key: key + ":checkout", items: cart.items });
     track("order_sent", { payment_option: option });
     saveLocal(key, []);
@@ -149,7 +206,7 @@ export function Checkout() {
       return typeof value === "string" ? value : "";
     };
     const contact = { name: field("name"), phone: field("phone"), email: field("email") };
-    const history = data.has("remember") ? { contact, tokens: [] } : null;
+    const history = data.has("remember") ? { contact } : null;
     setMessage("");
     track("checkout_started", { payment_option: option });
     place.mutate(
@@ -177,14 +234,14 @@ export function Checkout() {
   }
   return (
     <div className="pickup-stack">
-      <h1>{t("order.view")}</h1>
-      {remembered?.tokens?.length ? (
+      {saved.orders.length > 0 ? (
         <details>
           <summary>{t("order.history")}</summary>
-          {remembered.tokens.map((token, i) => (
+          {saved.orders.map(({ token, number, pickupAt }, i) => (
             <div key={token}>
               <Link to="/{-$locale}/pedido/$token" params={{ locale, token }}>
-                {t("order.order")} · {remembered.tokens.length - i}
+                {t("order.order")} {number ? `#${number}` : `· ${saved.orders.length - i}`}
+                {pickupAt ? ` · ${day(pickupAt)}` : null}
               </Link>
             </div>
           ))}
@@ -196,27 +253,43 @@ export function Checkout() {
         </Link>
       ) : (
         <form className="pickup-stack" onSubmit={submit}>
-          {lines.map(({ dish, line, price }, index) => (
-            <QmCartLine
-              key={`${dish.id}-${index}`}
-              name={dish.name}
-              amount={price ? format(price.lineTotal) : "—"}
-              choices={price?.choices.map((c) => c.option).join(" · ")}
-            >
-              <Allergens codes={dish.allergens.map((a) => a.code)} />
-              {(!price || offHours(dish)) && <p role="alert">{t("order.unavailable")}</p>}
-              <div className="pickup-row">
-                <Quantity quantity={line.quantity} set={(n) => cart.change(index, n)} />
-                <button type="button" onClick={() => cart.change(index, 0)}>
-                  {t("order.remove")}
-                </button>
-              </div>
-            </QmCartLine>
-          ))}
+          <div className="pickup-lines">
+            {lines.map(({ dish, line, price }, index) => (
+              <QmCartLine
+                key={`${dish.id}-${index}`}
+                name={dish.name}
+                amount={price ? format(price.lineTotal) : "—"}
+                choices={price?.choices.map((c) => c.option).join(" · ")}
+              >
+                <Allergens codes={dish.allergens.map((a) => a.code)} />
+                {(!price || offHours(dish)) && <p role="alert">{t("order.unavailable")}</p>}
+                <div className="pickup-cart-actions">
+                  <Quantity quantity={line.quantity} set={(n) => cart.change(index, n)} />
+                  <button
+                    type="button"
+                    className="order-action"
+                    aria-label={`${t("order.remove")} · ${dish.name}`}
+                    onClick={() => cart.change(index, 0)}
+                  >
+                    <Trash2 className="order-icon" size={18} />
+                    <span className="order-label">{t("order.remove")}</span>
+                  </button>
+                </div>
+              </QmCartLine>
+            ))}
+          </div>
           <fieldset>
-            <legend>{t("order.pickup")}</legend>
-            <strong>{branch?.name}</strong>
-            {branch?.address}
+            <legend>
+              <Clock className="order-icon" size={20} />
+              {t("order.pickup")}
+            </legend>
+            <div className="pickup-place">
+              <MapPin className="order-icon" size={18} />
+              <div>
+                <strong>{branch?.name}</strong>
+                <div className="pickup-muted">{branch?.address}</div>
+              </div>
+            </div>
             {state && (state.asap || state.slots.length > 0) ? (
               <select aria-label={t("order.pickup")} value={selected} onChange={(e) => setSlot(e.target.value)}>
                 {state.asap && (
@@ -234,7 +307,10 @@ export function Checkout() {
             {closed && !status.isPending && <p role="alert">{t(state?.paused ? "order.paused" : "order.closed")}</p>}
           </fieldset>
           <fieldset>
-            <legend>{t("reservations.contact.title")}</legend>
+            <legend>
+              <User className="order-icon" size={20} />
+              {t("reservations.contact.title")}
+            </legend>
             {(["name", "phone", "email"] as const).map((field) => {
               const type = { name: "text", phone: "tel", email: "email" }[field];
               return (
@@ -245,6 +321,7 @@ export function Checkout() {
                     type={type}
                     name={field}
                     autoComplete={field === "phone" ? "tel" : field}
+                    enterKeyHint="next"
                     defaultValue={remembered?.contact?.[field]}
                     maxLength={{ name: 80, phone: 24, email: 254 }[field]}
                     minLength={field === "phone" ? 6 : 1}
@@ -265,53 +342,48 @@ export function Checkout() {
             </Link>
           </fieldset>
           <fieldset>
-            <legend>{t("order.payment")}</legend>
+            <legend>
+              <CreditCard className="order-icon" size={20} />
+              {t("order.payment")}
+            </legend>
             {state?.payInPerson && (
-              <label>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="in_person"
-                  checked={option === "in_person"}
-                  onChange={() => setMethod("in_person")}
-                />
-                {t("order.inPerson")}
-              </label>
+              <PaymentChoice
+                value="in_person"
+                label={t("order.inPerson")}
+                checked={option === "in_person"}
+                choose={setMethod}
+              />
             )}
             {state?.payOnline && (
-              <label>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="online"
-                  checked={option === "online"}
-                  onChange={() => setMethod("online")}
-                />
-                {t("order.online")}
-              </label>
+              <PaymentChoice
+                value="online"
+                label={t("order.online")}
+                checked={option === "online"}
+                choose={setMethod}
+              />
             )}
             {reported.map(({ kind }) => (
-              <label key={kind}>
-                <input
-                  type="radio"
-                  name="payment"
-                  value={kind}
-                  checked={option === kind}
-                  onChange={() => setMethod(kind)}
-                />
-                {reportedMethodNames[kind]}
-              </label>
+              <PaymentChoice
+                key={kind}
+                value={kind}
+                label={reportedMethodNames[kind]}
+                checked={option === kind}
+                choose={setMethod}
+              />
             ))}
             {chosen && <ReportedPayment method={chosen} locale={effectiveLocale} />}
           </fieldset>
-          <div className="pickup-row pickup-summary">
-            <span>{t("order.total")}</span>
-            <strong>{format(total)}</strong>
+          <div className="pickup-checkout">
+            {message && <p role="alert">{message}</p>}
+            <div className="pickup-row pickup-summary">
+              <span>{t("order.total")}</span>
+              <strong>{format(total)}</strong>
+            </div>
+            <button type="submit" className="pickup-submit" disabled={closed || sending || unavailable || !payable}>
+              {t(sending ? "reservations.review.sending" : submitLabel)}
+              {!sending && <ArrowRight className="order-icon" size={18} />}
+            </button>
           </div>
-          {message && <p role="alert">{message}</p>}
-          <button type="submit" className="pickup-submit" disabled={closed || sending || unavailable || !payable}>
-            {t(sending ? "reservations.review.sending" : submitLabel)}
-          </button>
         </form>
       )}
     </div>

@@ -1,5 +1,7 @@
 import { reportedAmount, reportedMethodNames } from "@qmenut/db/domain/ordering";
+import { QmCartLine } from "@qmenut/ui/components/qm-cart-line/react";
 import { QmOrderStatus } from "@qmenut/ui/components/qm-order-status/react";
+import { Phone, X } from "@qmenut/ui/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -7,13 +9,12 @@ import { useTranslation } from "react-i18next";
 
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
-import { saveLocal, useCart } from "~/shared/ordering/cart-state";
+import { ongoing, saveLocal, useCart } from "~/shared/ordering/cart-state";
 
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
 
 type AmountInput = { total: number; currency: string; vesRate: string | null };
 
-const ongoing = ["awaiting_payment", "received", "accepted", "ready"];
 export function OrderStatus() {
   const { token } = useParams({ from: "/{-$locale}/pedido/$token" });
   const { host, branch, key, format, effectiveLocale } = useCart();
@@ -66,17 +67,16 @@ export function OrderStatus() {
         <strong>{branch?.name}</strong>
         <div>{branch?.address}</div>
       </QmOrderStatus>
-      {order.lines.map((line) => (
-        <div key={line.position}>
-          <div className="pickup-row">
-            <strong>
-              {line.quantity} × {line.name}
-            </strong>
-            {format(line.lineTotal)}
-          </div>
-          {line.choices.map((c) => c.option).join(" · ")}
-        </div>
-      ))}
+      <div className="pickup-lines">
+        {order.lines.map((line) => (
+          <QmCartLine
+            key={line.position}
+            name={`${line.quantity} × ${line.name}`}
+            amount={format(line.lineTotal)}
+            choices={line.choices.map((c) => c.option).join(" · ")}
+          />
+        ))}
+      </div>
       <div className="pickup-row pickup-summary">
         {t("order.total")}
         <strong>{format(order.total)}</strong>
@@ -85,14 +85,23 @@ export function OrderStatus() {
         <ReportedSummary order={{ ...order, paymentMethod: order.paymentMethod }} locale={effectiveLocale} />
       )}
       {order.status === "received" && (
-        <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate({ host, token })}>
+        <button
+          type="button"
+          className="order-action"
+          disabled={cancel.isPending}
+          onClick={() => cancel.mutate({ host, token })}
+        >
+          <X className="order-icon" size={18} />
           {t("order.cancel")}
         </button>
       )}
       {cancel.isError && <p role="alert">{t("order.error")}</p>}
       {branch?.phone && (
-        <a href={`tel:${branch.phone}`}>
-          {t("order.call")} · {branch.phone}
+        <a className="order-action order-action--boxed" href={`tel:${branch.phone}`}>
+          <Phone className="order-icon" size={18} />
+          <span className="order-label">
+            {t("order.call")} · {branch.phone}
+          </span>
         </a>
       )}
     </div>
@@ -113,7 +122,8 @@ function ReportedSummary({
     <div>
       <div className="pickup-row">
         <span>
-          {reportedMethodNames[order.paymentMethod]} · {t("order.reported.reference")} {order.paymentReference}
+          {reportedMethodNames[order.paymentMethod]} · {t(`order.reported.reference.${order.paymentMethod}`)}:{" "}
+          {order.paymentReference}
         </span>
         {amount}
       </div>

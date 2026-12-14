@@ -8,6 +8,12 @@ import { QmElement } from "../../../internal/qm-element";
 
 export const QM_QUANTITY_TAG_NAME = "qm-quantity";
 const componentStyles = createComponentStyles(componentStylesText);
+// Lucide minus/plus strokes, so the stepper matches the web's icons.
+const minus = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>`;
+const plus = html`<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg>`;
 export class QmQuantity extends QmElement {
   static styles = [qmHostResetStyles, componentStyles];
   @property({ type: Number }) quantity = 1;
@@ -23,7 +29,7 @@ export class QmQuantity extends QmElement {
         ?disabled=${this.quantity <= 1}
         @click=${() => this.step(-1)}
       >
-        −</button
+        ${minus}</button
       ><output>${this.quantity}</output
       ><button
         type="button"
@@ -31,7 +37,7 @@ export class QmQuantity extends QmElement {
         ?disabled=${this.quantity >= 20}
         @click=${() => this.step(1)}
       >
-        +
+        ${plus}
       </button>`;
   }
 }
