@@ -15,12 +15,16 @@ export class QmOrderStatus extends QmElement {
   @property() time = "";
   @property({ attribute: false }) steps: string[] = [];
   render() {
+    const current = this.steps.indexOf(this.label);
     return html`<strong>#${this.number}</strong>
       <h2 aria-live="polite">${this.label}</h2>
       <b>${this.time}</b>${
         this.steps.length > 0
           ? html`<ol>
-              ${this.steps.map((step) => html`<li aria-current=${step === this.label ? "step" : "false"}>${step}</li>`)}
+              ${this.steps.map(
+                (step, i) =>
+                  html`<li aria-current=${i === current ? "step" : "false"} ?data-done=${i < current}>${step}</li>`,
+              )}
             </ol>`
           : null
       }<slot></slot>`;

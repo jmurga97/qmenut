@@ -11,10 +11,25 @@
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 }
 
+.lab-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ming-space-2);
+  white-space: nowrap;
+}
+
+.lab-nowrap {
+  white-space: nowrap;
+}
+
 .lab-identity {
   display: grid;
   gap: var(--ming-space-1);
   overflow-wrap: anywhere;
+}
+
+.lab-identity--wide {
+  min-width: 11rem;
 }
 
 .lab-identity span {

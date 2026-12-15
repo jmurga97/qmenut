@@ -394,6 +394,7 @@ export default {
     optional: "Optioneel",
     remove: "Verwijderen",
     history: "Mijn bestellingen",
+    historyEmpty: "Je hebt nog niets besteld. Voeg gerechten toe vanuit de menukaart en ze verschijnen hier.",
     order: "Bestelling",
     pickup: "Afhalen",
     asap: "Zo snel mogelijk",

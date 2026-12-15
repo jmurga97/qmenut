@@ -439,6 +439,8 @@ export default {
     optional: "Facultatif",
     remove: "Supprimer",
     history: "Mes commandes",
+    historyEmpty:
+      "Vous n'avez encore passé aucune commande. Ajoutez des plats depuis la carte et elles apparaîtront ici.",
     order: "Commande",
     pickup: "Retrait",
     asap: "Dès que possible",

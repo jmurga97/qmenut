@@ -50,7 +50,7 @@ export function DashboardPage() {
                 {i18n.t("dashboard___Ver carta ↗")}
               </Button>
             ) : null}
-            <Button nativeButton={false} render={<Link to={"/qr"} />} variant={"secondary"}>
+            <Button nativeButton={false} render={<Link to={"/menu/print"} />} variant={"secondary"}>
               {i18n.t("dashboard___Código QR")}
             </Button>
           </>

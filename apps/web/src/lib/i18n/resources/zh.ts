@@ -418,6 +418,7 @@ export default {
     optional: "可选",
     remove: "移除",
     history: "我的订单",
+    historyEmpty: "你还没有下过订单。从菜单中添加菜品，订单会显示在这里。",
     order: "订单",
     pickup: "自取",
     asap: "尽快",

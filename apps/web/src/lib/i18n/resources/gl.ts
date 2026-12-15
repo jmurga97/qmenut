@@ -424,6 +424,7 @@ export default {
     optional: "Opcional",
     remove: "Eliminar",
     history: "Os meus pedidos",
+    historyEmpty: "Aínda non fixeches ningún pedido. Engade pratos desde a carta e aparecerán aquí.",
     order: "Pedido",
     pickup: "Recollida",
     asap: "Canto antes",

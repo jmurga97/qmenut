@@ -437,6 +437,7 @@ export default {
     optional: "Opcional",
     remove: "Remover",
     history: "Os meus pedidos",
+    historyEmpty: "Ainda não fizeste nenhum pedido. Adiciona pratos a partir do menu e vão aparecer aqui.",
     order: "Pedido",
     pickup: "Recolha",
     asap: "Assim que possível",

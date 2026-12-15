@@ -73,7 +73,6 @@
     "Unable to find root element": "No se encontró el elemento raíz"
   },
   "routes": {
-    "Crea una sucursal para generar su QR y su carta.": "Crea una sucursal para generar su QR y su carta.",
     "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.": "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.",
     "Código QR": "Código QR",
     "Carta para imprimir": "Carta para imprimir",
@@ -81,9 +80,7 @@
     "Material para tu local": "Material para tu local",
     "QR para mesas": "QR para mesas",
     "Folletos y carteles": "Folletos y carteles",
-    "Carta impresa": "Carta impresa",
-    "Material para imprimir": "Material para imprimir",
-    "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir.": "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir."
+    "Carta impresa": "Carta impresa"
   },
   "shell": {
     "Resumen": "Resumen",
@@ -109,7 +106,6 @@
     "Ver carta ↗": "Ver carta ↗",
     "Cerrar sesión": "Cerrar sesión",
     "Instalar app": "Instalar app",
-    "Material para imprimir": "Material para imprimir",
     "Notificaciones": "Notificaciones",
     "Mensajería": "Mensajería",
     "Reservas": "Reservas",
@@ -753,7 +749,7 @@
     "Menú": "Menú",
     "Crear categoría": "Crear categoría",
     "Crear plato": "Crear plato",
-    "Gestiona las categorías, los platos y las promociones de esta sucursal.": "Gestiona las categorías, los platos y las promociones de esta sucursal.",
+    "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.": "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.",
     "Categorías": "Categorías",
     "Platos": "Platos",
     "Aún no hay categorías.": "Aún no hay categorías.",
@@ -815,7 +811,8 @@
     "Quitar": "Quitar",
     "Añadir variante": "Añadir variante",
     "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).": "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).",
-    "Las variantes deben tener precios distintos": "Las variantes deben tener precios distintos"
+    "Las variantes deben tener precios distintos": "Las variantes deben tener precios distintos",
+    "Imprimir": "Imprimir"
   },
   "menuPrint": {
     "Categorías de la carta": "Categorías de la carta",

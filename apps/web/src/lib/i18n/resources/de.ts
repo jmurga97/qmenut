@@ -429,6 +429,7 @@ export default {
     optional: "Optional",
     remove: "Entfernen",
     history: "Meine Bestellungen",
+    historyEmpty: "Du hast noch nichts bestellt. Füge Gerichte aus der Speisekarte hinzu, dann erscheinen sie hier.",
     order: "Bestellung",
     pickup: "Abholung",
     asap: "So bald wie möglich",

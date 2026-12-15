@@ -437,6 +437,7 @@ export default {
     optional: "Opcional",
     remove: "Eliminar",
     history: "Les meves comandes",
+    historyEmpty: "Encara no has fet cap comanda. Afegeix plats des de la carta i apareixeran aquí.",
     order: "Comanda",
     pickup: "Recollida",
     asap: "Tan aviat com sigui possible",

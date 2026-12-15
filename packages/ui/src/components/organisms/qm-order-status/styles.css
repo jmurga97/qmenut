@@ -22,14 +22,49 @@ ol {
   gap: 0.4rem;
 }
 li {
+  position: relative;
   flex: 1;
-  padding-top: 0.45rem;
-  border-top: 3px solid var(--qm-hairline);
+  overflow: hidden;
+  padding-top: calc(0.45rem + 3px);
   font-size: var(--qm-text-sm);
   color: var(--qm-muted);
 }
+li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--qm-hairline);
+}
+li[data-done]::before,
+li[aria-current="step"]:last-child::before {
+  background: var(--qm-accent);
+}
 li[aria-current="step"] {
-  border-color: var(--qm-accent);
   color: var(--qm-ink);
   font-weight: var(--qm-dish-weight);
+}
+/* The step the venue is working on: a short accent segment sweeps the track, so the wait reads as progress. */
+li[aria-current="step"]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 45%;
+  height: 3px;
+  background: var(--qm-accent);
+  animation: qm-order-pace 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes qm-order-pace {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(225%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  li[aria-current="step"]:not(:last-child)::after {
+    width: 100%;
+    animation: none;
+  }
 }

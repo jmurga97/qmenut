@@ -73,7 +73,6 @@
     "Unable to find root element": "Unable to find root element"
   },
   "routes": {
-    "Crea una sucursal para generar su QR y su carta.": "Create a branch to generate its QR code and menu.",
     "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.": "The QR code and menu need a domain. Contact QMenut to assign one.",
     "Código QR": "QR Code",
     "Carta para imprimir": "Printable menu",
@@ -81,9 +80,7 @@
     "Material para tu local": "Material for your premises",
     "QR para mesas": "Table QRs",
     "Folletos y carteles": "Flyers & posters",
-    "Carta impresa": "Printed menu",
-    "Material para imprimir": "Print materials",
-    "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir.": "Prepare QR codes and menus for your venue. Choose a format and check the preview before printing."
+    "Carta impresa": "Printed menu"
   },
   "shell": {
     "Resumen": "Summary",
@@ -109,7 +106,6 @@
     "Ver carta ↗": "View menu ↗",
     "Cerrar sesión": "Sign out",
     "Instalar app": "Install app",
-    "Material para imprimir": "Print materials",
     "Notificaciones": "Notifications",
     "Mensajería": "Messaging",
     "Reservas": "Reservations",
@@ -753,7 +749,7 @@
     "Menú": "Menu",
     "Crear categoría": "Create category",
     "Crear plato": "Create dish",
-    "Gestiona las categorías, los platos y las promociones de esta sucursal.": "Manage this branch’s categories, dishes and promotions.",
+    "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.": "Manage this branch’s dishes, categories, promotions and print materials.",
     "Categorías": "Categories",
     "Platos": "Dishes",
     "Aún no hay categorías.": "There are no categories yet.",
@@ -815,7 +811,8 @@
     "Quitar": "Remove",
     "Añadir variante": "Add variant",
     "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).": "The public menu shows the first two variants next to the name and all of them in the dish details. Use short labels (15 cm, S, XXL).",
-    "Las variantes deben tener precios distintos": "Variants must have different prices"
+    "Las variantes deben tener precios distintos": "Variants must have different prices",
+    "Imprimir": "Print"
   },
   "menuPrint": {
     "Categorías de la carta": "Menu categories",

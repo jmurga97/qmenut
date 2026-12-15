@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getStandardHeaderCopy } from "~/shared/components/public-route-layout/get-standard-header-copy";
 import { ScrollHidePageHeader } from "~/shared/components/scroll-hide-page-header";
 import { DevTemplateSelect } from "~/shared/dev/dev-template-switcher";
+import { useCart } from "~/shared/ordering/cart-state";
 
 import type { QmLangOption } from "@qmenut/ui/components/qm-lang";
 import type { RefObject } from "react";
@@ -31,7 +32,12 @@ export function StandardRouteHeader({
   tenant,
 }: StandardRouteHeaderProps) {
   const { t } = useTranslation();
-  const copy = getStandardHeaderCopy(routeId, t);
+  const { count } = useCart();
+  // With an empty cart the order page is only the guest's past orders.
+  const copy =
+    routeId === "/{-$locale}/pedido/" && !count
+      ? { subtitle: "", title: t("order.history") }
+      : getStandardHeaderCopy(routeId, t);
 
   return (
     <ScrollHidePageHeader

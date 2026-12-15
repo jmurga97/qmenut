@@ -12,7 +12,7 @@ const ADMIN_ROUTES = [
   "/loyalty/insights",
   "/theme",
   "/languages",
-  "/qr",
+  "/menu/print",
   "/branch",
   "/billing",
 ];

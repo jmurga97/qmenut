@@ -419,12 +419,78 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
   gap: 0.25rem;
   align-items: center;
 }
-.pickup-stack details summary {
-  min-height: var(--qm-touch-min);
+/* "Mis pedidos": one card per order on this device; ongoing ones carry the accent. */
+.order-cards {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pickup-stack .order-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--qm-hairline);
+  border-radius: var(--qm-row-radius);
+  background: var(--qm-card);
+  color: var(--qm-ink);
+  text-decoration: none;
+  transition: transform 120ms ease-out;
+}
+.pickup-stack .order-card[data-ongoing] {
+  border-color: var(--qm-accent);
+  background: var(--qm-tint);
+}
+.pickup-stack .order-card:active {
+  transform: scale(0.98);
+}
+.order-card-head,
+.order-card-foot {
   display: flex;
   align-items: center;
-  cursor: pointer;
+  gap: 0.65rem;
+}
+.order-card-head {
+  justify-content: space-between;
+}
+.order-card-status {
+  font-size: var(--qm-text-sm);
+  color: var(--qm-muted);
+}
+.order-card[data-ongoing] .order-card-status {
   color: var(--qm-accent-ink);
+  font-weight: 600;
+}
+.order-card-lines {
+  overflow: hidden;
+  color: var(--qm-muted);
+  font-size: var(--qm-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.order-card-foot > :first-child {
+  flex: 1;
+}
+.order-card-foot strong {
+  font-variant-numeric: tabular-nums;
+}
+.order-card-foot .order-icon {
+  color: var(--qm-accent-ink);
+}
+.order-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--qm-hairline);
+  border-radius: var(--qm-row-radius);
+  color: var(--qm-muted);
+  text-align: center;
+}
+.order-empty p {
+  max-width: 28ch;
+  margin: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -437,6 +503,7 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
   .pickup-submit,
   .pickup-submit .order-icon,
   .add-count,
+  .pickup-stack .order-card,
   .nav-cart,
   .cart-bar {
     transition: none;

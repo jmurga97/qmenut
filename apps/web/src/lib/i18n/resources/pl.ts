@@ -415,6 +415,7 @@ export default {
     optional: "Opcjonalnie",
     remove: "Usuń",
     history: "Moje zamówienia",
+    historyEmpty: "Nie masz jeszcze żadnych zamówień. Dodaj dania z menu, a pojawią się tutaj.",
     order: "Zamówienie",
     pickup: "Odbiór",
     asap: "Jak najszybciej",
