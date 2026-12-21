@@ -1,5 +1,5 @@
 import { AppShell, Select } from "@jmurga97/components";
-import { can, isInternalSupportEmail } from "@qmenut/permissions";
+import { canMember, isInternalSupportEmail } from "@qmenut/permissions";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
 
@@ -95,19 +95,14 @@ function getCurrentSection(pathname: string): Section | undefined {
 interface NavigationInput {
   isInternalSupport: boolean;
   pathname: string;
-  roleCode: Parameters<typeof can>[0];
+  member: Parameters<typeof canMember>[0];
   isLocked: (section: Section) => boolean;
 }
 
-function getNavigationItems({ isInternalSupport, pathname, roleCode, isLocked }: NavigationInput): NavListItem[] {
+function getNavigationItems({ isInternalSupport, pathname, member, isLocked }: NavigationInput): NavListItem[] {
   return SECTIONS.filter((section) => section.id !== "analytics" || FEATURES.analytics)
     .filter((section) => section.id !== "reservations" || FEATURES.reservations)
-    .filter(
-      (section) =>
-        !("permission" in section) ||
-        can(roleCode, section.permission) ||
-        (section.permission === "users.manage" && isInternalSupport),
-    )
+    .filter((section) => !("permission" in section) || canMember(member, section.permission))
     .filter((section) => !("internalOnly" in section) || isInternalSupport)
     .map((section) => ({
       current: section.path === "/" ? pathname === "/" : pathname.startsWith(section.path),
@@ -127,6 +122,7 @@ export function AdminShell() {
   const { session } = useRouteContext({ from: "/_auth" });
   const isInternalSupport = isInternalSupportEmail(session?.user.email ?? "");
   const { data: tenant } = useSuspenseQuery(getTenantQueryOptions({ trpc }));
+  const member = { roleCode: tenant.roleCode, email: session?.user.email ?? "" };
   const { data: memberships } = useSuspenseQuery(getListRestaurantsQueryOptions({ trpc }));
   const selectRestaurant = useSelectRestaurant();
   const editorBusy = useEditorBusy();
@@ -193,7 +189,7 @@ export function AdminShell() {
           items={getNavigationItems({
             isInternalSupport,
             pathname: location.pathname,
-            roleCode: tenant.roleCode,
+            member,
             isLocked,
           })}
           onIntent={(href) => void router.preloadRoute({ to: href })}
@@ -218,7 +214,7 @@ export function AdminShell() {
     >
       <div className="admin-main-slot">
         {selectedBranch ? <ImageActivityToasts branchId={selectedBranch.id} /> : null}
-        {can(tenant.roleCode, "billing.manage") ? <TrialBanner /> : null}
+        {canMember(member, "billing.manage") ? <TrialBanner /> : null}
         {currentSection && isLocked(currentSection) ? <PlanLockedState /> : <Outlet />}
       </div>
     </AppShell>

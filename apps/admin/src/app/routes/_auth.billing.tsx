@@ -1,4 +1,4 @@
-import { can } from "@qmenut/permissions";
+import { canMember } from "@qmenut/permissions";
 import { noop } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
@@ -8,7 +8,8 @@ import { BillingPage } from "~/features/billing/pages/billing-page";
 export const Route = createFileRoute("/_auth/billing")({
   component: BillingPage,
   beforeLoad: ({ context }) => {
-    if (!can(context.roleCode, "billing.manage")) redirect({ to: "/", throw: true });
+    const member = { roleCode: context.roleCode, email: context.session?.user.email ?? "" };
+    if (!canMember(member, "billing.manage")) redirect({ to: "/", throw: true });
   },
   loader: ({ context }) => {
     void context.queryClient
