@@ -11,6 +11,7 @@ const TABS = [
   { exact: true, label: i18n.t("loyalty___Operativa"), to: "/loyalty", permission: "loyalty.operate" },
   { label: i18n.t("loyalty___Programa"), to: "/loyalty/program", permission: "loyalty.manage" },
   { label: i18n.t("loyalty___Insights"), to: "/loyalty/insights", permission: "loyalty.insights" },
+  { label: i18n.t("loyalty___Club"), to: "/loyalty/club", permission: "loyalty.operate" },
 ] as const;
 export function LoyaltyLayout() {
   const branch = useSelectedBranch();

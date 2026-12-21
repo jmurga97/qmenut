@@ -4,12 +4,17 @@ import { base64UrlDecode, base64UrlEncode } from "../base64url";
 
 export const REDEMPTION_TTL_MS = 15 * 60 * 1000;
 
-const loyaltyTokenPayloadSchema = z.object({
-  v: z.literal(1),
-  t: z.literal("card"),
-  cid: z.string().min(1),
-  rid: z.string().min(1),
-});
+// One signing key for both: the `t` discriminant keeps a loyalty card from passing as a club pass and back.
+const loyaltyTokenPayloadSchema = z.discriminatedUnion("t", [
+  z.object({ v: z.literal(1), t: z.literal("card"), cid: z.string().min(1), rid: z.string().min(1) }),
+  z.object({
+    v: z.literal(1),
+    t: z.literal("pass"),
+    mid: z.string().min(1),
+    rid: z.string().min(1),
+    tv: z.number().int(),
+  }),
+]);
 
 export type LoyaltyTokenPayload = z.infer<typeof loyaltyTokenPayloadSchema>;
 

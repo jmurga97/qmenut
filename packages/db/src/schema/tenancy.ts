@@ -35,6 +35,8 @@ export const restaurants = sqliteTable(
     dataProtectionEmail: text("data_protection_email"),
     // utm_source of the self-serve sign-up (QR cards, ads…); null for tenants made by ops.
     signupSource: text("signup_source"),
+    // Paid guest memberships; only Qmenut staff switch it on, by agreement (docs/plans/club.md).
+    clubEnabled: integer("club_enabled", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull().default(epochMilliseconds),
     updatedAt: integer("updated_at").notNull().default(epochMilliseconds),
     deletedAt: integer("deleted_at"),

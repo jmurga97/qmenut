@@ -52,7 +52,7 @@ const columns: ResourceTableColumn<Row>[] = [
     id: "restaurant",
     header: "Restaurante",
     render: (row) => (
-      <div className="lab-identity">
+      <div className="lab-identity lab-identity--wide">
         <strong>{row.restaurantName}</strong>
         {row.host ? (
           <a href={`https://${row.host}`} rel="noreferrer" target="_blank">
@@ -66,7 +66,7 @@ const columns: ResourceTableColumn<Row>[] = [
     id: "owner",
     header: "Dueño",
     render: (row) => (
-      <div className="lab-identity">
+      <div className="lab-identity lab-identity--wide">
         <span>{row.ownerName ?? "—"}</span>
         <span>{row.ownerEmail ?? "—"}</span>
         {row.ownerPhone ? <a href={`https://wa.me/${row.ownerPhone.slice(1)}`}>{row.ownerPhone}</a> : null}
@@ -90,10 +90,32 @@ const columns: ResourceTableColumn<Row>[] = [
       return <Badge tone={tone}>{label}</Badge>;
     },
   },
-  { id: "ends", header: "Fin", align: "end", render: (row) => date(row.isActive && isFree(row) ? null : row.endsAt) },
-  { id: "left", header: "Quedan", align: "end", render: daysLeft },
-  { id: "source", header: "Origen", render: (row) => row.signupSource ?? "—" },
-  { id: "created", header: "Alta", align: "end", render: (row) => date(row.createdAt) },
+  { id: "ordering", header: "Pedidos", render: (row) => <OrderingAccess branchId={row.branchId} /> },
+  {
+    id: "club",
+    header: "Club",
+    render: (row) => (row.countryCode === "ESP" ? <ClubAccess restaurantId={row.restaurantId} /> : "—"),
+  },
+  {
+    id: "ends",
+    header: "Fin",
+    render: (row) => (
+      <div className="lab-identity">
+        <strong className="lab-nowrap">{date(row.isActive && isFree(row) ? null : row.endsAt)}</strong>
+        <span>{daysLeft(row)}</span>
+      </div>
+    ),
+  },
+  {
+    id: "created",
+    header: "Alta",
+    render: (row) => (
+      <div className="lab-identity">
+        <strong className="lab-nowrap">{date(row.createdAt)}</strong>
+        <span>{row.signupSource ?? "—"}</span>
+      </div>
+    ),
+  },
 ];
 
 function inDays(days: number): string {
@@ -111,15 +133,32 @@ function OrderingAccess({ branchId }: { branchId: string }) {
     }),
   );
   return (
-    <div className="ming-cluster">
-      <Switch
-        label="Pedidos"
-        checked={Boolean(access.data)}
-        disabled={!access.isSuccess || change.isPending}
-        onCheckedChange={(granted) => change.mutate({ branchId, granted })}
-      />
-      {access.data ? date(access.data) : null}
-    </div>
+    <Switch
+      aria-label="Pedidos"
+      checked={Boolean(access.data)}
+      disabled={!access.isSuccess || change.isPending}
+      onCheckedChange={(granted) => change.mutate({ branchId, granted })}
+    />
+  );
+}
+
+function ClubAccess({ restaurantId }: { restaurantId: string }) {
+  const enabled = useQuery(trpc.lab.club.enabled.queryOptions({ restaurantId }));
+  const change = useMutation(
+    trpc.lab.club.setEnabled.mutationOptions({
+      onSuccess: async () => {
+        await enabled.refetch();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
+  return (
+    <Switch
+      aria-label="Club"
+      checked={Boolean(enabled.data)}
+      disabled={!enabled.isSuccess || change.isPending}
+      onCheckedChange={(on) => change.mutate({ restaurantId, enabled: on })}
+    />
   );
 }
 
@@ -156,7 +195,6 @@ function ActivateForm({ row, founderSlotsLeft, onDone }: { row: Row; founderSlot
       }}
     >
       <h3>{`${row.restaurantName} · activar plan`}</h3>
-      {["ESP", "VEN"].includes(row.countryCode) && <OrderingAccess branchId={row.branchId} />}
       <div className="lab-form-row">
         <Field label="Plan">
           <Select
@@ -260,6 +298,14 @@ export function SubscriptionsPage() {
             value={filter}
           />
         </div>
+        {editing ? (
+          <ActivateForm
+            founderSlotsLeft={list.data?.founderSlotsLeft ?? 0}
+            key={editing.branchId}
+            onDone={() => setEditing(null)}
+            row={editing}
+          />
+        ) : null}
         <ResourceTable
           actionsLabel="Acciones"
           ariaLabel="Restaurantes y sus planes"
@@ -271,7 +317,7 @@ export function SubscriptionsPage() {
           loading={list.isPending}
           loadingLabel="Cargando restaurantes…"
           renderRowActions={(row) => (
-            <div className="ming-cluster">
+            <div className="lab-actions">
               <Button onClick={() => setEditing(row)} size="sm" variant="secondary">
                 Activar
               </Button>
@@ -281,14 +327,6 @@ export function SubscriptionsPage() {
           responsive="stacked"
           rows={rows}
         />
-        {editing ? (
-          <ActivateForm
-            founderSlotsLeft={list.data?.founderSlotsLeft ?? 0}
-            key={editing.branchId}
-            onDone={() => setEditing(null)}
-            row={editing}
-          />
-        ) : null}
       </section>
     </>
   );

@@ -24,6 +24,8 @@ import { Quantity } from "~/shared/ordering/cart";
 import { saveLocal, useCart, useLocal, useSavedOrders } from "~/shared/ordering/cart-state";
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 
+import { OrderHistory } from "./history";
+
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
 import type { QmIcon } from "@qmenut/ui/icons";
 import type { FormEvent } from "react";
@@ -160,8 +162,6 @@ export function Checkout() {
   const timeZone = branch?.timeZone ?? "Europe/Madrid";
   const time = (at: number) =>
     new Intl.DateTimeFormat(effectiveLocale, { timeZone, hour: "2-digit", minute: "2-digit" }).format(at);
-  const day = (at: number) =>
-    new Intl.DateTimeFormat(effectiveLocale, { timeZone, dateStyle: "short", timeStyle: "short" }).format(at);
   const { selected, at } = pickupChoice(state, slot);
   const local = at ? getLocalDayAndMinute({ timeZone, nowMs: at }) : null;
   const offHours = (dish: (typeof lines)[number]["dish"]) => local !== null && !availableAt(dish, local);
@@ -234,24 +234,7 @@ export function Checkout() {
   }
   return (
     <div className="pickup-stack">
-      {saved.orders.length > 0 ? (
-        <details>
-          <summary>{t("order.history")}</summary>
-          {saved.orders.map(({ token, number, pickupAt }, i) => (
-            <div key={token}>
-              <Link to="/{-$locale}/pedido/$token" params={{ locale, token }}>
-                {t("order.order")} {number ? `#${number}` : `· ${saved.orders.length - i}`}
-                {pickupAt ? ` · ${day(pickupAt)}` : null}
-              </Link>
-            </div>
-          ))}
-        </details>
-      ) : null}
-      {lines.length === 0 ? (
-        <Link to="/{-$locale}" params={{ locale }}>
-          {t("common.navigation.menu")}
-        </Link>
-      ) : (
+      {lines.length > 0 && (
         <form className="pickup-stack" onSubmit={submit}>
           <div className="pickup-lines">
             {lines.map(({ dish, line, price }, index) => (
@@ -386,6 +369,8 @@ export function Checkout() {
           </div>
         </form>
       )}
+      {/* The cart comes first while it has dishes; past orders sit under it. */}
+      <OrderHistory titled={lines.length > 0} />
     </div>
   );
 }

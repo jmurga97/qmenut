@@ -45,6 +45,7 @@ const MENU_TABS = [
   { label: i18n.t("menu___Categorías"), to: "/menu/categories" },
   { label: i18n.t("menu___Extras"), to: "/menu/extras" },
   { label: i18n.t("menu___Promociones"), to: "/menu/promotions" },
+  { label: i18n.t("menu___Imprimir"), to: "/menu/print" },
 ] as const;
 export function MenuLayout() {
   const branch = useSelectedBranch();
@@ -52,7 +53,9 @@ export function MenuLayout() {
   return (
     <div className={"ming-page admin-page"}>
       <PageHeader
-        description={i18n.t("menu___Gestiona las categorías, los platos y las promociones de esta sucursal.")}
+        description={i18n.t(
+          "menu___Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.",
+        )}
         kicker={i18n.t("menu___Carta")}
         title={i18n.t("menu___Menú")}
       />

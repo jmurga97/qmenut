@@ -224,6 +224,37 @@ A guest spending stamps on a reward. It stays pending until staff validate it at
 counter, and the stamps are deducted only then.
 _Avoid_: Claim, stamp request
 
+## Club
+
+**Club**:
+A restaurant's paid membership offer: guests pay a monthly fee to the restaurant and get an
+allowance of one item. Qmenut staff switch it on per restaurant by agreement.
+_Avoid_: Subscription (that is the restaurant's Qmenut plan), loyalty program
+
+**Club plan**:
+One offer in a restaurant's club: an item, a quantity, a window (per day or per billing
+month) and a monthly price.
+_Avoid_: Tier, package, reward
+
+**Membership**:
+A guest's paid enrolment in one club plan, identified by their email. A guest holds at most
+one active membership per restaurant; it is valid at every branch.
+_Avoid_: Subscription, loyalty card, account
+
+**Club pass**:
+The page that proves a membership, opened from a link emailed to the member and remembered on
+one device at a time.
+_Avoid_: Card, ticket, QR
+
+**Allowance**:
+How many of a club plan's item a member may still take in the current window.
+_Avoid_: Credits, balance, stamps
+
+**Club redemption**:
+A member taking one item of their allowance, confirmed with the branch's venue code and
+counted at once, without staff validation.
+_Avoid_: Redemption (that spends stamps), claim
+
 ## Reservations
 
 **Reservation**:

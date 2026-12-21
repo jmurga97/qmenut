@@ -73,7 +73,6 @@
     "Unable to find root element": "No se encontró el elemento raíz"
   },
   "routes": {
-    "Crea una sucursal para generar su QR y su carta.": "Crea una sucursal para generar su QR y su carta.",
     "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.": "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.",
     "Código QR": "Código QR",
     "Carta para imprimir": "Carta para imprimir",
@@ -81,9 +80,7 @@
     "Material para tu local": "Material para tu local",
     "QR para mesas": "QR para mesas",
     "Folletos y carteles": "Folletos y carteles",
-    "Carta impresa": "Carta impresa",
-    "Material para imprimir": "Material para imprimir",
-    "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir.": "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir."
+    "Carta impresa": "Carta impresa"
   },
   "shell": {
     "Resumen": "Resumen",
@@ -109,7 +106,6 @@
     "Ver carta ↗": "Ver carta ↗",
     "Cerrar sesión": "Cerrar sesión",
     "Instalar app": "Instalar app",
-    "Material para imprimir": "Material para imprimir",
     "Notificaciones": "Notificaciones",
     "Mensajería": "Mensajería",
     "Reservas": "Reservas",
@@ -704,7 +700,8 @@
     "Tarjetas creadas": "Tarjetas creadas",
     "Clientes que tienen tu tarjeta, desde el primer día.": "Clientes que tienen tu tarjeta, desde el primer día.",
     "Tasa de repetición (histórica)": "Tasa de repetición (histórica)",
-    "Porcentaje de clientes con dos o más visitas, desde el primer día.": "Porcentaje de clientes con dos o más visitas, desde el primer día."
+    "Porcentaje de clientes con dos o más visitas, desde el primer día.": "Porcentaje de clientes con dos o más visitas, desde el primer día.",
+    "Club": "Club"
   },
   "menu": {
     "No se pudo preparar la imagen.": "No se pudo preparar la imagen.",
@@ -752,7 +749,7 @@
     "Menú": "Menú",
     "Crear categoría": "Crear categoría",
     "Crear plato": "Crear plato",
-    "Gestiona las categorías, los platos y las promociones de esta sucursal.": "Gestiona las categorías, los platos y las promociones de esta sucursal.",
+    "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.": "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.",
     "Categorías": "Categorías",
     "Platos": "Platos",
     "Aún no hay categorías.": "Aún no hay categorías.",
@@ -814,7 +811,8 @@
     "Quitar": "Quitar",
     "Añadir variante": "Añadir variante",
     "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).": "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).",
-    "Las variantes deben tener precios distintos": "Las variantes deben tener precios distintos"
+    "Las variantes deben tener precios distintos": "Las variantes deben tener precios distintos",
+    "Imprimir": "Imprimir"
   },
   "menuPrint": {
     "Categorías de la carta": "Categorías de la carta",
@@ -1422,5 +1420,48 @@
     "El cliente canceló el pedido": "El cliente canceló el pedido",
     "No se pudo completar. Lo reintentamos en un minuto.": "No se pudo completar. Lo reintentamos en un minuto.",
     "Procesando…": "Procesando…"
+  },
+  "club": {
+    "Al día": "Al día",
+    "Al mes": "Al mes",
+    "Activa": "Activa",
+    "Pago pendiente": "Pago pendiente",
+    "Impagada": "Impagada",
+    "Terminada": "Terminada",
+    "Vende a tus clientes una cuota mensual con su café o desayuno incluido.": "Vende a tus clientes una cuota mensual con su café o desayuno incluido.",
+    "Habla con nosotros": "Habla con nosotros",
+    "Conecta Stripe para cobrar las cuotas en tu cuenta.": "Conecta Stripe para cobrar las cuotas en tu cuenta.",
+    "Ir a facturación": "Ir a facturación",
+    "Nuevo plan": "Nuevo plan",
+    "Crea el primer plan: qué incluye, cuántos y cada cuánto.": "Crea el primer plan: qué incluye, cuántos y cada cuánto.",
+    "Planes": "Planes",
+    "al día": "al día",
+    "al mes": "al mes",
+    "/mes": "/mes",
+    "{{count}} socios": "{{count}} socios",
+    "Archivado": "Archivado",
+    "Editar": "Editar",
+    "Los socios actuales lo conservan hasta que cancelen. ¿Archivar?": "Los socios actuales lo conservan hasta que cancelen. ¿Archivar?",
+    "Archivar": "Archivar",
+    "Editar plan": "Editar plan",
+    "Nombre": "Nombre",
+    "Café diario": "Café diario",
+    "Producto incluido": "Producto incluido",
+    "Café": "Café",
+    "Cantidad": "Cantidad",
+    "Cada": "Cada",
+    "Precio al mes ({{currency}})": "Precio al mes ({{currency}})",
+    "Descripción": "Descripción",
+    "Un cambio de precio solo afecta a los nuevos socios.": "Un cambio de precio solo afecta a los nuevos socios.",
+    "Guardar plan": "Guardar plan",
+    "Cancelar": "Cancelar",
+    "Aún no hay socios.": "Aún no hay socios.",
+    "Socios": "Socios",
+    "Termina el": "Termina el",
+    "Renueva el": "Renueva el",
+    "Hoy no se ha canjeado nada del club en este local.": "Hoy no se ha canjeado nada del club en este local.",
+    "Canjes de hoy": "Canjes de hoy",
+    "Deshecho": "Deshecho",
+    "Deshacer": "Deshacer"
   }
 }

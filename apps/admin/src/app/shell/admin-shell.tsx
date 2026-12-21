@@ -71,7 +71,6 @@ const SECTIONS = [
     path: "/languages",
     feature: "languages",
   },
-  { id: "qr", label: i18n.t("shell___Material para imprimir"), path: "/qr" },
   { id: "branch", label: i18n.t("shell___Sucursal"), path: "/branch" },
   {
     id: "users",

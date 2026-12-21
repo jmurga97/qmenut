@@ -1,6 +1,6 @@
 # QR and printed menu
 
-Admin-only, fully client-side: no backend endpoint, no database row. One QR per branch host, not per table. The `/qr` page (`_auth.qr.tsx`) has two tabs.
+Admin-only, fully client-side: no backend endpoint, no database row. One QR per branch host, not per table. The Menú → Imprimir tab (`/menu/print`, `_auth.menu.print.tsx`) has three tabs.
 
 ## Código QR
 

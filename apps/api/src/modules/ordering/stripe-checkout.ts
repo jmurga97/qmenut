@@ -1,19 +1,17 @@
 import { orders } from "@qmenut/db/schema/ordering";
-import { restaurantStripeAccounts as accounts } from "@qmenut/db/schema/restaurants";
 import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 
 import { announce, orderPath } from "./messages";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
-import { statusFor } from "../payments/get-payments-account";
 
 import type { OrderContext } from "./messages";
 import type { Order, PricedLine } from "@qmenut/db/repositories/ordering.repository";
 import type Stripe from "stripe";
 
 const provider = StripeProvider.getInstance();
-const locales = ["es", "en", "it", "fr", "de", "ru", "pt", "pl", "nl", "zh"] as const;
+export const locales = ["es", "en", "it", "fr", "de", "ru", "pt", "pl", "nl", "zh"] as const;
 export async function checkout(
   ctx: OrderContext,
   { order, host, token, lines }: { order: Order; host: string; token: string; lines: PricedLine[] },
@@ -61,7 +59,10 @@ export async function authorize(ctx: OrderContext, { order, intent }: { order: O
     .get();
   if (updated) await announce(ctx, { order: updated });
 }
-async function reconcile(ctx: OrderContext, { order, session }: { order: Order; session: Stripe.Checkout.Session }) {
+export async function reconcile(
+  ctx: OrderContext,
+  { order, session }: { order: Order; session: Stripe.Checkout.Session },
+) {
   const stripeAccount = order.stripeAccountId;
   if (!stripeAccount || order.stripeCheckoutSessionId !== session.id || session.metadata?.orderId !== order.id) return;
   if (session.status === "expired") {
@@ -116,40 +117,6 @@ export async function abandonCheckout(ctx: OrderContext, order: Order) {
   await sweepCheckout(ctx, order);
 }
 
-export async function connectWebhook(ctx: OrderContext & { request: Request }) {
-  const { db, request, env } = ctx;
-  const secret = env.STRIPE_CONNECT_WEBHOOK_SECRET;
-  if (!secret) return new Response(null, { status: 503 });
-  const stripe = provider.getClient(env);
-  let event: Stripe.Event;
-  try {
-    event = await stripe.webhooks.constructEventAsync(
-      await request.text(),
-      request.headers.get("stripe-signature") ?? "",
-      secret,
-      undefined,
-      provider.getWebhookCryptoProvider(),
-    );
-  } catch {
-    return new Response(null, { status: 400 });
-  }
-  const account = event.account;
-  if (!account) return new Response(null, { status: 200 });
-  const match = eq(accounts.stripeAccountId, account);
-  if (event.type === "account.application.deauthorized") await db.delete(accounts).where(match);
-  if (event.type === "account.updated" && event.data.object.id === account) {
-    await syncAccount(ctx, account);
-  }
-  if (event.type === "checkout.session.completed" || event.type === "checkout.session.expired") {
-    const session = event.data.object;
-    const id = session.metadata?.orderId;
-    const order = id ? await db.select().from(orders).where(eq(orders.id, id)).get() : null;
-    if (order && order.stripeAccountId !== account) console.error("Connect account mismatch", event.id);
-    else if (order?.status === "awaiting_payment") await reconcile(ctx, { order, session });
-  }
-  return new Response(null, { status: 200 });
-}
-
 /** Unknown network outcomes keep the claim for retry. A definitively lost hold ends the order. */
 export async function settle(ctx: OrderContext, order: Order) {
   if (order.paymentOption !== "online" || order.stripeAccountId === "local") return true;
@@ -175,15 +142,4 @@ export async function settle(ctx: OrderContext, order: Order) {
     if (intent.status !== "succeeded" || action !== "accept") throw error;
   }
   return true;
-}
-
-async function syncAccount({ db, env }: OrderContext, account: string) {
-  const stripe = provider.getClient(env);
-  const match = eq(accounts.stripeAccountId, account);
-  const current = await db.select().from(accounts).where(match).get();
-  if (current) {
-    const details = await stripe.v2.core.accounts.retrieve(account, { include: ["configuration.merchant"] });
-    const status = statusFor(details);
-    await db.update(accounts).set({ status, updatedAt: Date.now() }).where(match);
-  }
 }

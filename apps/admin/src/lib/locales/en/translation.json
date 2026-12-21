@@ -73,7 +73,6 @@
     "Unable to find root element": "Unable to find root element"
   },
   "routes": {
-    "Crea una sucursal para generar su QR y su carta.": "Create a branch to generate its QR code and menu.",
     "El QR y la carta necesitan un dominio. Contacta con QMenut para asignarlo.": "The QR code and menu need a domain. Contact QMenut to assign one.",
     "Código QR": "QR Code",
     "Carta para imprimir": "Printable menu",
@@ -81,9 +80,7 @@
     "Material para tu local": "Material for your premises",
     "QR para mesas": "Table QRs",
     "Folletos y carteles": "Flyers & posters",
-    "Carta impresa": "Printed menu",
-    "Material para imprimir": "Print materials",
-    "Prepara los QR y la carta de tu local. Elige el formato y comprueba cómo quedará antes de imprimir.": "Prepare QR codes and menus for your venue. Choose a format and check the preview before printing."
+    "Carta impresa": "Printed menu"
   },
   "shell": {
     "Resumen": "Summary",
@@ -109,7 +106,6 @@
     "Ver carta ↗": "View menu ↗",
     "Cerrar sesión": "Sign out",
     "Instalar app": "Install app",
-    "Material para imprimir": "Print materials",
     "Notificaciones": "Notifications",
     "Mensajería": "Messaging",
     "Reservas": "Reservations",
@@ -704,7 +700,8 @@
     "Tarjetas creadas": "Cards created",
     "Clientes que tienen tu tarjeta, desde el primer día.": "Customers who have your card, since day one.",
     "Tasa de repetición (histórica)": "Repeat rate (all time)",
-    "Porcentaje de clientes con dos o más visitas, desde el primer día.": "Share of customers with two or more visits, since day one."
+    "Porcentaje de clientes con dos o más visitas, desde el primer día.": "Share of customers with two or more visits, since day one.",
+    "Club": "Club"
   },
   "menu": {
     "No se pudo preparar la imagen.": "Could not prepare image.",
@@ -752,7 +749,7 @@
     "Menú": "Menu",
     "Crear categoría": "Create category",
     "Crear plato": "Create dish",
-    "Gestiona las categorías, los platos y las promociones de esta sucursal.": "Manage this branch’s categories, dishes and promotions.",
+    "Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.": "Manage this branch’s dishes, categories, promotions and print materials.",
     "Categorías": "Categories",
     "Platos": "Dishes",
     "Aún no hay categorías.": "There are no categories yet.",
@@ -814,7 +811,8 @@
     "Quitar": "Remove",
     "Añadir variante": "Add variant",
     "La carta pública muestra las dos primeras variantes junto al nombre y todas en el detalle del plato. Usa etiquetas cortas (15 cm, S, XXL).": "The public menu shows the first two variants next to the name and all of them in the dish details. Use short labels (15 cm, S, XXL).",
-    "Las variantes deben tener precios distintos": "Variants must have different prices"
+    "Las variantes deben tener precios distintos": "Variants must have different prices",
+    "Imprimir": "Print"
   },
   "menuPrint": {
     "Categorías de la carta": "Menu categories",
@@ -1422,5 +1420,48 @@
     "El cliente canceló el pedido": "The customer cancelled the order",
     "No se pudo completar. Lo reintentamos en un minuto.": "Couldn't finish. We'll retry in a minute.",
     "Procesando…": "Processing…"
+  },
+  "club": {
+    "Al día": "Per day",
+    "Al mes": "Per month",
+    "Activa": "Active",
+    "Pago pendiente": "Payment due",
+    "Impagada": "Unpaid",
+    "Terminada": "Ended",
+    "Vende a tus clientes una cuota mensual con su café o desayuno incluido.": "Sell your guests a monthly fee with their coffee or breakfast included.",
+    "Habla con nosotros": "Talk to us",
+    "Conecta Stripe para cobrar las cuotas en tu cuenta.": "Connect Stripe to collect the fees in your account.",
+    "Ir a facturación": "Go to billing",
+    "Nuevo plan": "New plan",
+    "Crea el primer plan: qué incluye, cuántos y cada cuánto.": "Create the first plan: what it includes, how many and how often.",
+    "Planes": "Plans",
+    "al día": "a day",
+    "al mes": "a month",
+    "/mes": "/month",
+    "{{count}} socios": "{{count}} members",
+    "Archivado": "Archived",
+    "Editar": "Edit",
+    "Los socios actuales lo conservan hasta que cancelen. ¿Archivar?": "Current members keep it until they cancel. Archive?",
+    "Archivar": "Archive",
+    "Editar plan": "Edit plan",
+    "Nombre": "Name",
+    "Café diario": "Daily coffee",
+    "Producto incluido": "Included item",
+    "Café": "Coffee",
+    "Cantidad": "Quantity",
+    "Cada": "Every",
+    "Precio al mes ({{currency}})": "Monthly price ({{currency}})",
+    "Descripción": "Description",
+    "Un cambio de precio solo afecta a los nuevos socios.": "A price change only applies to new members.",
+    "Guardar plan": "Save plan",
+    "Cancelar": "Cancel",
+    "Aún no hay socios.": "No members yet.",
+    "Socios": "Members",
+    "Termina el": "Ends on",
+    "Renueva el": "Renews on",
+    "Hoy no se ha canjeado nada del club en este local.": "Nothing from the club redeemed at this location today.",
+    "Canjes de hoy": "Today's redemptions",
+    "Deshecho": "Undone",
+    "Deshacer": "Undo"
   }
 }
