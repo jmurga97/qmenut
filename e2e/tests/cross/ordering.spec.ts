@@ -19,7 +19,17 @@ async function placeOrder(diner: Page, payment: "Online con tarjeta" | "Al recog
   await diner.getByLabel("Teléfono").fill("600111222");
   await diner.getByLabel("Email").fill(`${crypto.randomUUID()}.e2e@test.local`);
   await diner.getByRole("radio", { name: payment }).check();
-  await diner.getByRole("button", { name: payment === "Al recoger" ? "Enviar pedido" : "Pagar" }).click();
+  const submit = async () => {
+    const answered = diner.waitForResponse((response) => response.url().includes("ordering.place"));
+    await diner.getByRole("button", { name: payment === "Al recoger" ? "Enviar pedido" : "Pagar" }).click();
+    return (await answered).status();
+  };
+  if ((await submit()) === 429) {
+    // Every E2E diner shares one IP and the API takes 5 orders per clock minute: order again in the next one.
+    test.setTimeout(test.info().timeout + 65_000);
+    await diner.waitForTimeout(61_000 - (Date.now() % 60_000));
+    expect(await submit()).toBe(200);
+  }
   return name;
 }
 
@@ -39,7 +49,12 @@ async function answer(staff: Page, input: { name: string; action: string; next: 
     .getByRole("button", { name: input.action, exact: true })
     .click();
   const tab = staff.getByRole("button", { name: new RegExp(`^${input.next} ·`) });
-  if (await tab.isVisible()) await tab.click();
+  if (!(await tab.isVisible())) return;
+  // The answered ticket leaves its stage, the page gets shorter and the tabs can move mid-tap: tap until it takes.
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass({ timeout: 5000 });
 }
 
 test("diner pays online and staff take the order to collection @critical", async ({ diner, fineOwner }) => {
