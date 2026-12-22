@@ -15,6 +15,10 @@ export type InstallMode = "hidden" | "ios-instructions" | "prompt";
  * Los eventos sin propiedades se declaran con `Record<string, never>`.
  */
 export interface AnalyticsEventPayloads {
+  cart_item_added: { dish_id: string; source: string };
+  cart_opened: Record<string, never>;
+  checkout_started: { payment_option: string };
+  order_sent: { payment_option: string };
   contact_action_tapped: { channel: ContactActionChannel };
   contact_view: Record<string, never>;
   dish_opened: { dish_id: string; dish_name: string; source: DishOpenSource };

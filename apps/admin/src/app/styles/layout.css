@@ -31,9 +31,6 @@
     gap: var(--ming-space-6);
     margin-inline: auto;
   }
-  .ming-page--narrow {
-    max-width: var(--ming-page-narrow);
-  }
 
   /* Page header: title block on the start side, page actions on the end side. */
   .ming-page-header {

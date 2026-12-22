@@ -1,3 +1,4 @@
+import { publicOrdering } from "@qmenut/db/repositories/ordering.repository";
 import { getPublicMenu as findPublicMenu } from "@qmenut/db/repositories/public-menu.repository";
 import { isReservationsOpen } from "@qmenut/db/repositories/reservations.repository";
 import { getRestaurantLanguageInfo } from "@qmenut/db/repositories/restaurant-languages.repository";
@@ -6,6 +7,7 @@ import { hasFeature } from "@qmenut/permissions";
 import { sanitizeNullableDescription } from "./sanitize-description";
 import { getLanguageCatalogEntry } from "../admin-translations/language-catalog";
 import { getTranslationContent, languageTexts, publicTranslationMap } from "../admin-translations/translation-content";
+import { clubOffered } from "../club/club";
 import { getPublicLoyaltyFeatures } from "../loyalty/get-loyalty-program";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -27,7 +29,13 @@ interface GetPublicMenuInput {
 
 export type PublicMenuPayload = PublicMenuData & {
   language: PublicMenuLanguage;
-  publicFeatures: PublicLoyaltyFeatures & { highlights: boolean; pwa: boolean; reservations: boolean };
+  publicFeatures: PublicLoyaltyFeatures & {
+    highlights: boolean;
+    pwa: boolean;
+    reservations: boolean;
+    club: boolean;
+    ordering: Awaited<ReturnType<typeof publicOrdering>>;
+  };
   tagline: string;
 };
 
@@ -79,7 +87,7 @@ export async function getPublicMenu({
       : defaultLanguage;
   const translatedTexts =
     effective === defaultLanguage ? undefined : publicTranslationMap(languageTexts(content, effective));
-  const [data, publicFeatures, reservations] = await Promise.all([
+  const [data, publicFeatures, ordering, reservations, club] = await Promise.all([
     findPublicMenu({
       applySchedules: can("menu.schedules"),
       db,
@@ -90,7 +98,9 @@ export async function getPublicMenu({
       translatedTexts,
     }),
     can("loyalty") ? getPublicLoyaltyFeatures({ db, restaurantId: tenant.restaurantId }) : { loyalty: false },
+    publicOrdering(db, tenant.branchId),
     can("reservations") && isReservationsOpen({ db, branchId: tenant.branchId }),
+    clubOffered(db, tenant.restaurantId),
   ]);
 
   if (!data) {
@@ -121,6 +131,6 @@ export async function getPublicMenu({
       effective,
       requested,
     },
-    publicFeatures: { ...publicFeatures, highlights: can("highlights"), pwa: can("pwa"), reservations },
+    publicFeatures: { ...publicFeatures, highlights: can("highlights"), pwa: can("pwa"), reservations, ordering, club },
   };
 }

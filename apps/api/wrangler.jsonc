@@ -97,6 +97,22 @@
         "period": 60,
       },
     },
+    {
+      "name": "ORDER_LIMITER",
+      "namespace_id": "1007",
+      "simple": {
+        "limit": 5,
+        "period": 60,
+      },
+    },
+    {
+      "name": "ORDER_EMAIL_LIMITER",
+      "namespace_id": "1008",
+      "simple": {
+        "limit": 3,
+        "period": 60,
+      },
+    },
   ],
   "queues": {
     "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications-local" }],
@@ -233,6 +249,22 @@
             "period": 60,
           },
         },
+        {
+          "name": "ORDER_LIMITER",
+          "namespace_id": "2007",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_EMAIL_LIMITER",
+          "namespace_id": "2008",
+          "simple": {
+            "limit": 3,
+            "period": 60,
+          },
+        },
       ],
       "queues": {
         "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "qmenut-notifications-dev" }],
@@ -275,9 +307,9 @@
         "REFERRALS_APP_URL": "https://referidos.dev.qmenut.app",
         "CAMPAIGN_PRODUCT_ID": "qmenut-dev",
         // Cloudflare Access application for lab.dev.qmenut.app; empty keeps Lab closed.
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_LAB_AUD": "",
-        "LAB_STAFF_EMAILS": "",
+        "ACCESS_TEAM_DOMAIN": "murga-ing.cloudflareaccess.com",
+        "ACCESS_LAB_AUD": "a9cb8883a8821bd7bdeaf3e087d1dda978df778845bed1018c4126c966c93152",
+        "LAB_STAFF_EMAILS": "juanmurga97@gmail.com,murgapja@pm.me,mariagabrielaroncal@gmail.com",
         "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",
       },
     },
@@ -379,6 +411,22 @@
           "namespace_id": "1006",
           "simple": {
             "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_LIMITER",
+          "namespace_id": "1007",
+          "simple": {
+            "limit": 5,
+            "period": 60,
+          },
+        },
+        {
+          "name": "ORDER_EMAIL_LIMITER",
+          "namespace_id": "1008",
+          "simple": {
+            "limit": 3,
             "period": 60,
           },
         },

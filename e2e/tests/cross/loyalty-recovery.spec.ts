@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations } from "../../helpers/a11y";
 import { card, earnStamp, LOYALTY_URL, requestReward, requestStamps, signup } from "../../helpers/loyalty";
 import { callPublicTrpc, callPublicTrpcMutation, callTrpcQuery, getTrpcData } from "../../helpers/trpc";
 
-test("diner and staff complete a redemption through their screens @critical", async ({ diner, staff }) => {
+test("diner and staff complete a redemption through their screens", async ({ diner, staff }) => {
   const email = await signup(diner);
   await earnStamp({ diner, staff });
   await requestReward(diner);

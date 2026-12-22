@@ -50,6 +50,17 @@ function reservationPush(titles: Record<PushLanguage, string>): NotificationEven
   };
 }
 
+function orderPush([es, en]: [string, string], actionable = false): NotificationEventConfig {
+  return {
+    actionable,
+    push: "each",
+    url: "/pedidos",
+    pushText: ({ facts, branchName }) => ({
+      es: { title: es, body: [branchName, facts.summary].filter(Boolean).join(" · ") },
+      en: { title: en, body: [branchName, facts.summary].filter(Boolean).join(" · ") },
+    }),
+  };
+}
 /** Every notification type. Text in pushes carries no guest personal data. */
 export const NOTIFICATION_EVENTS = {
   "loyalty.redemption": {
@@ -73,6 +84,9 @@ export const NOTIFICATION_EVENTS = {
       en: { title: "Stamp requests", body: `${count} stamp ${count === 1 ? "request" : "requests"} · ${branchName}` },
     }),
   },
+  "order.received": orderPush(["Nuevo pedido", "New order"], true),
+  "order.cancelled": orderPush(["Pedido cancelado", "Order cancelled"]),
+  "ordering.paused": orderPush(["Pedidos en pausa · 2 sin responder", "Orders paused · 2 unanswered"]),
   "reservation.booked": reservationPush({ es: "Nueva reserva", en: "New reservation" }),
   "reservation.cancelled": reservationPush({ es: "Reserva cancelada", en: "Reservation cancelled" }),
   announcement: { actionable: false, push: "never", url: "/notifications" },

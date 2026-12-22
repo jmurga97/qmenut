@@ -144,6 +144,7 @@ function DeleteRewardConfirm({ loyalty }: { loyalty: ProgramController }) {
       }}
       open
       pending={loyalty.rewardBusy}
+      pendingLabel={i18n.t("shared___Procesando…")}
       title={i18n.t("loyalty___Eliminar premio")}
     />
   );

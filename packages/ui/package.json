@@ -312,6 +312,46 @@
     "./theme/showcase": {
       "types": "./src/theme/showcase.ts",
       "import": "./src/theme/showcase.ts"
+    },
+    "./components/qm-quantity": {
+      "types": "./src/components/atoms/qm-quantity/index.ts",
+      "import": "./src/components/atoms/qm-quantity/index.ts"
+    },
+    "./components/qm-quantity/react": {
+      "types": "./src/components/atoms/qm-quantity/react.ts",
+      "import": "./src/components/atoms/qm-quantity/react.ts"
+    },
+    "./components/qm-option-group": {
+      "types": "./src/components/molecules/qm-option-group/index.ts",
+      "import": "./src/components/molecules/qm-option-group/index.ts"
+    },
+    "./components/qm-option-group/react": {
+      "types": "./src/components/molecules/qm-option-group/react.ts",
+      "import": "./src/components/molecules/qm-option-group/react.ts"
+    },
+    "./components/qm-cart-line": {
+      "types": "./src/components/molecules/qm-cart-line/index.ts",
+      "import": "./src/components/molecules/qm-cart-line/index.ts"
+    },
+    "./components/qm-cart-line/react": {
+      "types": "./src/components/molecules/qm-cart-line/react.ts",
+      "import": "./src/components/molecules/qm-cart-line/react.ts"
+    },
+    "./components/qm-cart-bar": {
+      "types": "./src/components/organisms/qm-cart-bar/index.ts",
+      "import": "./src/components/organisms/qm-cart-bar/index.ts"
+    },
+    "./components/qm-cart-bar/react": {
+      "types": "./src/components/organisms/qm-cart-bar/react.ts",
+      "import": "./src/components/organisms/qm-cart-bar/react.ts"
+    },
+    "./components/qm-order-status": {
+      "types": "./src/components/organisms/qm-order-status/index.ts",
+      "import": "./src/components/organisms/qm-order-status/index.ts"
+    },
+    "./components/qm-order-status/react": {
+      "types": "./src/components/organisms/qm-order-status/react.ts",
+      "import": "./src/components/organisms/qm-order-status/react.ts"
     }
   },
   "scripts": {

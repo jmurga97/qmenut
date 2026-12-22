@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  color: var(--qm-ink);
+  font: var(--qm-text-md) var(--qm-body);
+  scroll-margin-block: 12px;
+}
+fieldset {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0;
+  font: var(--qm-dish-weight, 600) 1.0625rem / 1.25 var(--qm-heading, inherit);
+  text-transform: var(--qm-dish-tt, none);
+}
+legend > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Required badge: a word until satisfied, then a check. */
+i {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 0.6rem;
+  border-radius: var(--qm-order-radius, 999px);
+  background: var(--qm-tint);
+  color: var(--qm-emph-ink, var(--qm-ink));
+  font: 600 var(--qm-text-2xs, 0.75rem) / 1 var(--qm-body);
+  font-style: normal;
+  text-transform: var(--qm-eyebrow-tt, none);
+  letter-spacing: var(--qm-eyebrow-ls, 0);
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+i.done {
+  min-width: 24px;
+  padding: 0;
+  background: var(--qm-accent);
+  color: var(--qm-on-accent);
+}
+svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+small {
+  margin-block-end: 4px;
+  color: var(--qm-muted);
+  font-size: var(--qm-text-sm, 0.8125rem);
+}
+:host([invalid]) small {
+  color: var(--qm-accent-ink);
+  font-weight: 600;
+}
+:host([invalid]) i:not(.done) {
+  background: var(--qm-accent);
+  color: var(--qm-on-accent);
+}
+/* A long delta (VES) drops under the name instead of squeezing it. */
+label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  min-height: var(--qm-touch-min, 44px);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--qm-hairline);
+  border-radius: var(--qm-row-radius, 0px);
+  background: var(--qm-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    transform 100ms ease-out;
+}
+:host([invalid]) label {
+  border-color: var(--qm-accent-ink);
+}
+label:has(input:checked) {
+  border-color: var(--qm-accent);
+  /* A wash of the same accent as the border: the secondary's tint can be grey and read as disabled. */
+  background: color-mix(in oklab, var(--qm-accent) 14%, var(--qm-card));
+}
+label:has(input:checked) span {
+  font-weight: 600;
+}
+label:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+label:not(:has(input:disabled)):active {
+  transform: scale(0.98);
+}
+input {
+  flex: none;
+  accent-color: var(--qm-accent);
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+input:focus-visible {
+  outline: 2px solid var(--qm-accent-ink);
+  outline-offset: 2px;
+}
+span {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+b {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--qm-price);
+  font-weight: var(--qm-price-weight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  i,
+  label {
+    transition: none;
+  }
+}

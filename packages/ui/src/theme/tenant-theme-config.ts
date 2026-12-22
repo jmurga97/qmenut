@@ -51,6 +51,7 @@ export const qmVariantsSchema = z.partial(
     dishes: z.enum(V.dishes),
     nav: z.enum(V.nav),
     modal: z.enum(V.modal),
+    order: z.enum(V.order),
   }),
 );
 

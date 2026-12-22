@@ -1,10 +1,11 @@
 /* Authentication */
 
 .admin-login-shell {
+  --admin-login-pad: clamp(var(--ming-space-4), 6vw, calc(var(--ming-space-6) * 2));
   position: relative;
   display: grid;
   min-height: 100dvh;
-  padding: clamp(var(--ming-space-4), 6vw, calc(var(--ming-space-6) * 2));
+  padding: var(--admin-login-pad);
   background: var(--background);
   place-items: center;
 }
@@ -13,6 +14,7 @@
   display: grid;
   gap: var(--ming-space-6);
   width: min(100%, 34rem);
+  max-height: calc(100dvh - 2 * var(--admin-login-pad));
   padding: clamp(var(--ming-space-5), 5vw, calc(var(--ming-space-6) * 1.5));
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -60,9 +62,16 @@
   text-decoration: none;
 }
 
+.admin-login-panel:has(.admin-select-restaurant-list) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
 .admin-select-restaurant-list {
   display: grid;
   gap: var(--ming-space-2);
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .admin-select-restaurant-footer {

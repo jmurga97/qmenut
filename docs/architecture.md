@@ -86,6 +86,7 @@ appRouter
 ├─ auth · health
 ├─ menu · loyalty · reservations          public (diners)
 ├─ referrals                              public + participantProcedure
+├─ stands                                 public (landing: qmenut.app/s/001–050 → the destination set in Lab › Soportes)
 ├─ lab.*                                  labProcedure (Cloudflare Access + staff allowlist)
 └─ admin.*                                tenantProcedure
    analytics · tenant · menu · branches · exchangeRates · images · promotions · theme

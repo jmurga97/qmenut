@@ -13,6 +13,9 @@
       Pre-paint theme bootstrap; the storage key matches ADMIN_THEME_STORAGE_KEY.
     -->
     <script>
+      // Trusted Types blocks Function(): zod's jitless config skips its probe, which logs a blocked-script error.
+      // Set here, before any chunk builds a schema; zod reads this global (zod/v4/core/core.js).
+      globalThis.__zod_globalConfig = { jitless: true };
       (() => {
         let theme = "light";
         try {

@@ -99,6 +99,7 @@ const load = createClientOnlyFn(async (): Promise<void> => {
   posthog.init(import.meta.env.VITE_POSTHOG_KEY as string, {
     api_host: (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://eu.i.posthog.com",
     persistence: "memory",
+    property_denylist: ["$current_url", "$pathname", "$referrer", "$initial_referrer"],
     autocapture: false,
     capture_pageview: false,
     capture_pageleave: false,

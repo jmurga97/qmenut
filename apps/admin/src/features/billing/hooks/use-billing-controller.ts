@@ -1,4 +1,5 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { trpc } from "~/lib/trpc";
 
@@ -6,6 +7,8 @@ import {
   getBillingOverviewQueryOptions,
   getChangePlanMutationOptions,
   getCheckoutMutationOptions,
+  getConnectStripeMutationOptions,
+  getPaymentsAccountQueryOptions,
   getPortalMutationOptions,
   getStartTrialMutationOptions,
 } from "../api";
@@ -25,5 +28,29 @@ export function useBillingController() {
     openPortal: () => portal.mutate(),
     subscribe: (branchId: string, planCode: PlanCode) => checkout.mutate({ branchId, planCode }),
     startTrial: (branchId: string) => startTrial.mutate({ branchId }),
+  };
+}
+
+// Stripe turns card payments on a few seconds after onboarding ends, so the first read on return is often still pending.
+const RETURN_POLL_MS = 3000;
+const RETURN_POLL_LIMIT_MS = 60_000;
+
+export function usePaymentsController() {
+  const [polling, setPolling] = useState(() => new URLSearchParams(window.location.search).get("connect") === "return");
+  useEffect(() => {
+    if (!polling) return;
+    const timer = setTimeout(() => setPolling(false), RETURN_POLL_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [polling]);
+  const { data: account } = useSuspenseQuery({
+    ...getPaymentsAccountQueryOptions({ trpc }),
+    refetchInterval: (query) => polling && query.state.data?.status === "pending" && RETURN_POLL_MS,
+  });
+  const connect = useMutation(getConnectStripeMutationOptions({ trpc }));
+  return {
+    account,
+    busy: connect.isPending,
+    checking: polling && account.status === "pending",
+    connect: () => connect.mutate(),
   };
 }

@@ -12,6 +12,7 @@ import { usePublicTenant } from "~/shared/hooks/use-public-tenant";
 import { useTemplateSelection } from "~/shared/hooks/use-template-selection";
 import { useTenantContext } from "~/shared/hooks/use-tenant-context";
 import { useThemePreview } from "~/shared/hooks/use-theme-preview";
+import { CartBar, CartProvider, OrderBar } from "~/shared/ordering/cart";
 
 import type { ComponentType, ReactNode } from "react";
 
@@ -59,12 +60,16 @@ export function PublicRouteLayout({
           <a href="https://qmenut.app">Powered by qmenut.app</a>
         </footer>
       </div>
+      <OrderBar />
+      <CartBar />
     </PublicPageShell>
   );
 
   return (
     <PublicRouteLayoutContext.Provider value={layoutContextValue}>
-      <ContentProvider>{layout}</ContentProvider>
+      <CartProvider>
+        <ContentProvider>{layout}</ContentProvider>
+      </CartProvider>
     </PublicRouteLayoutContext.Provider>
   );
 }

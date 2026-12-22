@@ -34,3 +34,6 @@ DELETE FROM verifications WHERE identifier = 'owner.fine@test.local';
 
 DELETE FROM sessions WHERE user_id IN ('user_multi_e2e', 'user_journey_e2e');
 DELETE FROM restaurant_users WHERE user_id = 'user_journey_e2e';
+
+DELETE FROM order_lines WHERE order_id IN (SELECT id FROM orders WHERE contact_email LIKE '%e2e@test.local');
+DELETE FROM orders WHERE contact_email LIKE '%e2e@test.local';

@@ -29,6 +29,8 @@ export type Permission =
   | "analytics.read"
   | "exchangeRates.write"
   | "users.manage"
+  | "ordering.manage"
+  | "ordering.operate"
   | "reservations.manage";
 
 const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
@@ -46,6 +48,8 @@ const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
     "billing.manage",
     "analytics.read",
     "users.manage",
+    "ordering.manage",
+    "ordering.operate",
     "reservations.manage",
   ],
   admin: [
@@ -60,18 +64,31 @@ const ROLE_PERMISSIONS: Record<RestaurantRoleCode, readonly Permission[]> = {
     "loyalty.operate",
     "analytics.read",
     "exchangeRates.write",
+    "ordering.manage",
+    "ordering.operate",
     "reservations.manage",
   ],
-  staff: ["menu.write", "menu.toggleDishAvailability", "loyalty.operate", "exchangeRates.write", "reservations.manage"],
+  staff: [
+    "ordering.operate",
+    "menu.write",
+    "menu.toggleDishAvailability",
+    "loyalty.operate",
+    "exchangeRates.write",
+    "reservations.manage",
+  ],
 };
 
 export function can(role: RestaurantRoleCode, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
 
-/** Internal support manages a restaurant's members like its owner, without the owner's other rights. */
-export function canManageUsers(role: RestaurantRoleCode, email: string): boolean {
-  return can(role, "users.manage") || isInternalSupportEmail(email);
+const SUPPORT_PERMISSIONS = new Set<Permission>(["users.manage", "billing.manage"]);
+
+/** Internal support manages a restaurant's members and billing like its owner, without the owner's other rights. */
+export function canMember(member: { roleCode: RestaurantRoleCode; email: string }, permission: Permission): boolean {
+  return (
+    can(member.roleCode, permission) || (SUPPORT_PERMISSIONS.has(permission) && isInternalSupportEmail(member.email))
+  );
 }
 
 export const PLAN_CODES = ["basic", "business"] as const;

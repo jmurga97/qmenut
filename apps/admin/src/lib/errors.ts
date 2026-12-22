@@ -2,10 +2,14 @@ import { TRPCClientError } from "@trpc/client";
 
 import { i18n } from "~/lib/i18n";
 
-export function isForbiddenError(error: unknown): boolean {
-  if (!(error instanceof TRPCClientError)) return false;
+export function errorCode(error: unknown): unknown {
+  if (!(error instanceof TRPCClientError)) return null;
   const data: unknown = error.data;
-  return typeof data === "object" && data !== null && "code" in data && data.code === "FORBIDDEN";
+  return typeof data === "object" && data !== null && "code" in data ? data.code : null;
+}
+
+export function isForbiddenError(error: unknown): boolean {
+  return errorCode(error) === "FORBIDDEN";
 }
 
 export function getErrorMessage(error: unknown): string {

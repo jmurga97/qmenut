@@ -7,6 +7,7 @@ set -euo pipefail
 exec wrangler dev \
   --port 8787 \
   --var DEV_FIXED_OTP:true \
+  --var ORDERING_FAKE_PAYMENTS:true \
   --var NODE_ENV:test \
   --var BETTER_AUTH_SECRET:qmenut-e2e-better-auth-secret-2026-change-before-deploy \
   --var LOYALTY_TOKEN_SECRET:qmenut-e2e-loyalty-token-secret-2026-change-before-deploy \

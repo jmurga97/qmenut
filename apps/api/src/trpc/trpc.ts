@@ -15,6 +15,7 @@ export interface TenantContext {
   membershipId: string;
   restaurantId: string;
   roleCode: RestaurantRoleCode;
+  email: string;
 }
 
 const t = initTRPC.context<TrpcContext>().create();
@@ -62,6 +63,7 @@ export const tenantProcedure = protectedProcedure.use(async ({ ctx, next, path, 
     membershipId: membership.id,
     restaurantId: membership.restaurantId,
     roleCode: membership.roleCode,
+    email: ctx.session.user.email,
   };
 
   const result = await next({

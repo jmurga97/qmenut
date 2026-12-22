@@ -6,6 +6,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 rm -rf "$ROOT_DIR/e2e/.auth" "$ROOT_DIR/e2e/test-results" "$ROOT_DIR/e2e/playwright-report"
 if ! lsof -nP -iTCP:4011 -sTCP:LISTEN -t >/dev/null 2>&1; then
   rm -rf "$ROOT_DIR/apps/api/.wrangler/state/v3/cache"
+  # Entries left by the last run point at dead ports; the new web Worker can bind to them ("Network connection lost").
+  rm -rf "$ROOT_DIR/.wrangler-shared/e2e-registry"
 fi
 
 CI=true bun run --cwd "$ROOT_DIR/apps/api" db:migrate:local

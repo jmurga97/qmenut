@@ -28,8 +28,10 @@ let instanceCount = 0;
 /**
  * Mobile dish-detail sheet with fixed drag/close chrome and one scrollable content region.
  * The region contains an optional photo, the dish identity and price, rich-text description
- * (default slot), extras (`extras` slot), and repeated allergens (`allergens` slot). Template
- * signatures remain theme-token-driven, with no template-name branching in the component.
+ * (default slot), extras (`extras` slot), and repeated allergens (`allergens` slot). An `actions` slot
+ * is pinned under the scroll region. `compact` shrinks the photo and moves the description under the
+ * extras so choices show first. Template signatures remain theme-token-driven, with no template-name
+ * branching in the component.
  */
 export class QmDishModal extends QmElement {
   static styles = [qmHostResetStyles, componentStyles];
@@ -74,6 +76,10 @@ export class QmDishModal extends QmElement {
   @property({ type: String })
   tag?: string;
 
+  /** Ordering mode: choices before reading. */
+  @property({ type: Boolean, reflect: true })
+  compact = false;
+
   @property({ type: String, attribute: "allergens-label" })
   allergensLabel = "";
 
@@ -101,6 +107,9 @@ export class QmDishModal extends QmElement {
   private hasDescription = false;
 
   @state()
+  private hasActions = false;
+
+  @state()
   private rendered = false;
 
   private readonly handleAllergensSlotChange = (event: Event) => {
@@ -113,6 +122,10 @@ export class QmDishModal extends QmElement {
 
   private readonly handleDescriptionSlotChange = (event: Event) => {
     this.hasDescription = (event.target as HTMLSlotElement).assignedElements({ flatten: true }).length > 0;
+  };
+
+  private readonly handleActionsSlotChange = (event: Event) => {
+    this.hasActions = (event.target as HTMLSlotElement).assignedElements({ flatten: true }).length > 0;
   };
 
   private readonly handleBackdropClick = () => {
@@ -374,6 +387,9 @@ export class QmDishModal extends QmElement {
               ${this.renderPhoto()} ${this.renderLead()} ${this.renderDescription()} ${this.renderExtras()}
               ${this.renderAllergens()}
             </div>
+            <div part="actions" class="actions" ?hidden=${!this.hasActions}>
+              <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
+            </div>
           </div>
         </div>
       </div>
@@ -403,6 +419,7 @@ export type QmDishModalArgs = Partial<
     | "price"
     | "oldPrice"
     | "tag"
+    | "compact"
     | "allergensLabel"
   >
 >;

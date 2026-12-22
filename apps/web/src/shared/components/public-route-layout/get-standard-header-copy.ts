@@ -14,6 +14,15 @@ export function getStandardHeaderCopy(routeId: string | undefined, t: TFunction)
       return { subtitle: t("legal.legalNotice.subtitle"), title: t("legal.legalNotice.title") };
     case "/{-$locale}/privacidad":
       return { subtitle: t("legal.privacy.subtitle"), title: t("legal.privacy.title") };
+    case "/{-$locale}/pedido/":
+      return { subtitle: "", title: t("order.view") };
+    case "/{-$locale}/pedido/$token":
+    case "/{-$locale}/pedido/pago-simulado":
+      return { subtitle: "", title: t("order.order") };
+    case "/{-$locale}/club/":
+    case "/{-$locale}/club/pase":
+    case "/{-$locale}/club/condiciones":
+      return { subtitle: "", title: t("club.title") };
     case "/{-$locale}/offline":
       return { subtitle: "", title: t("offline.title") };
     // oxlint-disable-next-line unicorn/no-useless-switch-case -- keeps `undefined` visible for switch-exhaustiveness-check.

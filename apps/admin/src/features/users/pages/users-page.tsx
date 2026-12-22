@@ -238,6 +238,7 @@ export function UsersPage() {
         }}
         open={Boolean(controller.removalTarget)}
         pending={controller.removing}
+        pendingLabel={i18n.t("shared___Procesando…")}
         title={i18n.t("users___Eliminar membresía")}
       />
       <ConfirmAction
@@ -255,6 +256,7 @@ export function UsersPage() {
         }}
         open={Boolean(controller.deactivationTarget)}
         pending={controller.updatingActive}
+        pendingLabel={i18n.t("shared___Procesando…")}
         title={i18n.t("users___Desactivar membresía")}
       />
     </div>

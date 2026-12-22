@@ -5,6 +5,7 @@ import { track } from "~/lib/analytics/posthog";
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { getPhotoLayout } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
+import { DishAction } from "~/shared/ordering/cart";
 
 import type { QmFeaturedValue } from "@qmenut/ui/components/qm-featured/react";
 import type { MenuDishViewModel, SelectDishInput } from "~/shared/public-menu/menu-view-model";
@@ -55,31 +56,38 @@ export function MenuFeatured({
   return (
     <>
       {featured ? (
-        <button
-          type="button"
-          className="dish-trigger menu-featured-frame"
-          onClick={(event) => onSelectDish({ dish: featured, source: "featured", trigger: event.currentTarget })}
+        <DishAction
+          key={featured.rowKey}
+          id={featured.rowKey}
+          source="featured"
+          open={(trigger) => onSelectDish({ dish: featured, source: "featured", trigger })}
         >
-          <QmFeatured
-            layout={design.variants.featured}
-            value={{
-              desc: featured.desc,
-              name: featured.name,
-              oldPrice: featured.oldPrice,
-              photo: showDishPhotos,
-              photoUrl: source?.src,
-              photoFallbackUrl: featured.photoUrl,
-              photoFetchPriority: isLcpCandidate ? "high" : "auto",
-              photoLoading: hasHeroHeader ? "lazy" : "eager",
-              photoSrcSet: source?.srcSet,
-              photoSizes: source?.sizes,
-              price: featured.price,
-              prices: featured.prices,
-              secondaryTag: featured.featured ? featuredLabel : undefined,
-              tag: featured.badge?.compactText,
-            }}
-          />
-        </button>
+          <button
+            type="button"
+            className="dish-trigger menu-featured-frame"
+            onClick={(event) => onSelectDish({ dish: featured, source: "featured", trigger: event.currentTarget })}
+          >
+            <QmFeatured
+              layout={design.variants.featured}
+              value={{
+                desc: featured.desc,
+                name: featured.name,
+                oldPrice: featured.oldPrice,
+                photo: showDishPhotos,
+                photoUrl: source?.src,
+                photoFallbackUrl: featured.photoUrl,
+                photoFetchPriority: isLcpCandidate ? "high" : "auto",
+                photoLoading: hasHeroHeader ? "lazy" : "eager",
+                photoSrcSet: source?.srcSet,
+                photoSizes: source?.sizes,
+                price: featured.price,
+                prices: featured.prices,
+                secondaryTag: featured.featured ? featuredLabel : undefined,
+                tag: featured.badge?.compactText,
+              }}
+            />
+          </button>
+        </DishAction>
       ) : null}
       {featuredPromo ? (
         <button

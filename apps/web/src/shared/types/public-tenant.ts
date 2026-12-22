@@ -13,6 +13,7 @@ export interface PublicTenant {
     loyalty: boolean;
     pwa: boolean;
     reservations: boolean;
+    club: boolean;
   };
   secondary: string;
   template: QmTemplateName;

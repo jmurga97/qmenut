@@ -14,6 +14,7 @@ import { Route as AnnouncementsRouteImport } from './routes/announcements'
 import { Route as IntakesRouteImport } from './routes/intakes'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as PayoutsRouteImport } from './routes/payouts'
+import { Route as StandsRouteImport } from './routes/stands'
 import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as BatchesBatchIdRouteImport } from './routes/batches.$batchId'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
@@ -44,6 +45,11 @@ const LeadsRoute = LeadsRouteImport.update({
 const PayoutsRoute = PayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StandsRoute = StandsRouteImport.update({
+  id: '/stands',
+  path: '/stands',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionsRoute = SubscriptionsRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/intakes': typeof IntakesRoute
   '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
+  '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/batches/$batchId': typeof BatchesBatchIdRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/intakes': typeof IntakesRoute
   '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
+  '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/batches/$batchId': typeof BatchesBatchIdRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/intakes': typeof IntakesRoute
   '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
+  '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/batches/$batchId': typeof BatchesBatchIdRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/intakes'
     | '/leads'
     | '/payouts'
+    | '/stands'
     | '/subscriptions'
     | '/batches/$batchId'
     | '/campaigns/$campaignId'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/intakes'
     | '/leads'
     | '/payouts'
+    | '/stands'
     | '/subscriptions'
     | '/batches/$batchId'
     | '/campaigns/$campaignId'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/intakes'
     | '/leads'
     | '/payouts'
+    | '/stands'
     | '/subscriptions'
     | '/batches/$batchId'
     | '/campaigns/$campaignId'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   IntakesRoute: typeof IntakesRoute
   LeadsRoute: typeof LeadsRoute
   PayoutsRoute: typeof PayoutsRoute
+  StandsRoute: typeof StandsRoute
   SubscriptionsRoute: typeof SubscriptionsRoute
   BatchesBatchIdRoute: typeof BatchesBatchIdRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/payouts'
       fullPath: '/payouts'
       preLoaderRoute: typeof PayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stands': {
+      id: '/stands'
+      path: '/stands'
+      fullPath: '/stands'
+      preLoaderRoute: typeof StandsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subscriptions': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntakesRoute: IntakesRoute,
   LeadsRoute: LeadsRoute,
   PayoutsRoute: PayoutsRoute,
+  StandsRoute: StandsRoute,
   SubscriptionsRoute: SubscriptionsRoute,
   BatchesBatchIdRoute: BatchesBatchIdRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,

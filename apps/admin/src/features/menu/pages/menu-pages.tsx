@@ -8,6 +8,7 @@ import { FormProvider, useFieldArray, useFormContext, useWatch } from "react-hoo
 import { i18n } from "~/lib/i18n";
 import { trpc } from "~/lib/trpc";
 import { getTenantQueryOptions } from "~/shared/api";
+import { CategoryOrdering } from "~/shared/components/category-ordering";
 import { EntityListCard } from "~/shared/components/entity-list-card";
 import { FormCheckbox } from "~/shared/components/forms/adapters/form-checkbox";
 import { FormSelect } from "~/shared/components/forms/adapters/form-select";
@@ -44,6 +45,7 @@ const MENU_TABS = [
   { label: i18n.t("menu___Categorías"), to: "/menu/categories" },
   { label: i18n.t("menu___Extras"), to: "/menu/extras" },
   { label: i18n.t("menu___Promociones"), to: "/menu/promotions" },
+  { label: i18n.t("menu___Imprimir"), to: "/menu/print" },
 ] as const;
 export function MenuLayout() {
   const branch = useSelectedBranch();
@@ -51,7 +53,9 @@ export function MenuLayout() {
   return (
     <div className={"ming-page admin-page"}>
       <PageHeader
-        description={i18n.t("menu___Gestiona las categorías, los platos y las promociones de esta sucursal.")}
+        description={i18n.t(
+          "menu___Gestiona los platos, las categorías, las promociones y el material para imprimir de esta sucursal.",
+        )}
         kicker={i18n.t("menu___Carta")}
         title={i18n.t("menu___Menú")}
       />
@@ -254,6 +258,7 @@ function CategoryForm({ branchId, categoryId }: { branchId: string; categoryId?:
               />
             </PlanLock>
             <FormCheckbox<CategoryFormValues> label={i18n.t("menu___Categoría activa")} name={"isActive"} />
+            {categoryId && <CategoryOrdering branchId={branchId} categoryId={categoryId} />}
             <CategoryScheduleFields />
           </div>
         </FormShell>
@@ -465,6 +470,7 @@ function DishForm({ branchId, dish }: { branchId: string; dish: DishDetail | nul
         </FormShell>
       </FormProvider>
       <ConfirmAction
+        cancelLabel={i18n.t("shared___Volver")}
         confirmLabel={i18n.t("menu___Eliminar plato")}
         message={i18n.t("menu___«{{name}}» se eliminará de la carta. Esta acción no se puede deshacer.", {
           name: dish?.name ?? i18n.t("menu___Plato"),
@@ -475,6 +481,7 @@ function DishForm({ branchId, dish }: { branchId: string; dish: DishDetail | nul
         }}
         open={confirmingRemove}
         pending={controller.removing}
+        pendingLabel={i18n.t("shared___Procesando…")}
         title={i18n.t("menu___¿Eliminar plato?")}
       />
     </div>

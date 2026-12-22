@@ -4,6 +4,7 @@ import { QmRecommendedList } from "@qmenut/ui/components/qm-recommended-list/rea
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { getPhotoLayout } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
+import { DishAction } from "~/shared/ordering/cart";
 
 import type {
   RecommendedContentViewModel,
@@ -33,29 +34,36 @@ export function RecommendedList({ content, onSelectDish, showDishPhotos }: Recom
         });
 
         return (
-          <button
-            className="dish-trigger"
+          <DishAction
             key={dish.rowKey}
-            onClick={(event) => onSelectDish(dish, event.currentTarget)}
-            type="button"
+            id={dish.rowKey}
+            source="highlights"
+            open={(trigger) => onSelectDish(dish, trigger)}
           >
-            <QmDishRow
-              value={{
-                desc: dish.desc,
-                featured: dish.featured,
-                name: dish.name,
-                oldPrice: dish.oldPrice,
-                photo: showDishPhotos,
-                photoUrl: source?.src,
-                photoFallbackUrl: dish.photoUrl,
-                photoSrcSet: source?.srcSet,
-                photoSizes: source?.sizes,
-                price: dish.price,
-                prices: dish.prices,
-                tag: dish.badge?.compactText,
-              }}
-            />
-          </button>
+            <button
+              className="dish-trigger"
+
+              onClick={(event) => onSelectDish(dish, event.currentTarget)}
+              type="button"
+            >
+              <QmDishRow
+                value={{
+                  desc: dish.desc,
+                  featured: dish.featured,
+                  name: dish.name,
+                  oldPrice: dish.oldPrice,
+                  photo: showDishPhotos,
+                  photoUrl: source?.src,
+                  photoFallbackUrl: dish.photoUrl,
+                  photoSrcSet: source?.srcSet,
+                  photoSizes: source?.sizes,
+                  price: dish.price,
+                  prices: dish.prices,
+                  tag: dish.badge?.compactText,
+                }}
+              />
+            </button>
+          </DishAction>
         );
       })}
     </QmRecommendedList>

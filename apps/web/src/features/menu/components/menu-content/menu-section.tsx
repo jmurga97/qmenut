@@ -6,6 +6,7 @@ import { menuSectionElementId } from "~/features/menu/components/menu-section-id
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { getPhotoLayout } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
+import { DishAction } from "~/shared/ordering/cart";
 
 import type { MenuSectionViewModel, SelectDishInput } from "~/shared/public-menu/menu-view-model";
 
@@ -44,30 +45,36 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
           });
 
           return (
-            <button
+            <DishAction
               key={dish.rowKey}
-              type="button"
-              className="dish-trigger"
-              onClick={(event) => onSelectDish({ dish, source: "section", trigger: event.currentTarget })}
+              id={dish.rowKey}
+              source="section"
+              open={(trigger) => onSelectDish({ dish, source: "section", trigger })}
             >
-              <QmDishRow
-                layout={grid ? "tile" : "row"}
-                value={{
-                  desc: dish.desc,
-                  name: dish.name,
-                  oldPrice: dish.oldPrice,
-                  photo: showDishPhotos,
-                  photoUrl: source?.src,
-                  photoFallbackUrl: dish.photoUrl,
-                  photoSrcSet: source?.srcSet,
-                  photoSizes: source?.sizes,
-                  price: dish.price,
-                  prices: dish.prices,
-                  tag: dish.badge?.compactText,
-                }}
-              />
-              {dish.note}
-            </button>
+              <button
+                type="button"
+                className="dish-trigger"
+                onClick={(event) => onSelectDish({ dish, source: "section", trigger: event.currentTarget })}
+              >
+                <QmDishRow
+                  layout={grid ? "tile" : "row"}
+                  value={{
+                    desc: dish.desc,
+                    name: dish.name,
+                    oldPrice: dish.oldPrice,
+                    photo: showDishPhotos,
+                    photoUrl: source?.src,
+                    photoFallbackUrl: dish.photoUrl,
+                    photoSrcSet: source?.srcSet,
+                    photoSizes: source?.sizes,
+                    price: dish.price,
+                    prices: dish.prices,
+                    tag: dish.badge?.compactText,
+                  }}
+                />
+                {dish.note}
+              </button>
+            </DishAction>
           );
         })}
       </QmMenuList>

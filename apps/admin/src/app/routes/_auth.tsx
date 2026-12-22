@@ -4,6 +4,7 @@ import { AdminShell } from "~/app/shell/admin-shell";
 import { getListRestaurantsQueryOptions } from "~/features/auth/api";
 import { authClient } from "~/lib/auth-client";
 import { isForbiddenError } from "~/lib/errors";
+import { SESSION_KEY } from "~/lib/query-client";
 import { trpcClient } from "~/lib/trpc";
 import { getTenantQueryOptions } from "~/shared/api";
 import { useBranchStore } from "~/shared/stores/branch-store";
@@ -22,10 +23,28 @@ async function ensureTenantContext(context: AdminRouterContext) {
   }
 }
 
+/**
+ * getSession is a network round trip, and beforeLoad runs on every navigation: awaiting it each time held every
+ * page behind the pending skeleton. Serve the last session at once and recheck it in the background; a session
+ * that ended is acted on at the next navigation, and tRPC rejects it meanwhile.
+ */
+async function getSession(context: AdminRouterContext) {
+  const session = await context.queryClient.ensureQueryData({
+    queryKey: SESSION_KEY,
+    queryFn: async () => {
+      const { data } = await authClient.getSession();
+      return data;
+    },
+    revalidateIfStale: true,
+  });
+  if (!session) context.queryClient.removeQueries({ queryKey: SESSION_KEY });
+  return session;
+}
+
 export const Route = createFileRoute("/_auth")({
   component: AdminShell,
   beforeLoad: async ({ context, location, preload }) => {
-    const { data: session } = await authClient.getSession();
+    const session = await getSession(context);
     if (!session) {
       redirect({ to: "/login", throw: true });
     }

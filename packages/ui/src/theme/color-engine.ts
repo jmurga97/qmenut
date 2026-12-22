@@ -75,6 +75,9 @@ export interface QmDerivedColors {
    *  color pops while a near-neutral primary reads as tasteful ink. */
   accentInk: string;
   onPrimary: string;
+  /** Fill of primary buttons: the primary, darkened toward ink only when it would read as disabled on the page. */
+  cta: string;
+  onCta: string;
   /** Secondary text on a primary fill (inactive solid-nav labels), held at WCAG AA. */
   onPrimaryMuted: string;
   onSecondary: string;
@@ -104,11 +107,15 @@ function clampChroma(hex: string, cap: number | null): string {
 }
 
 /** Picks whichever of white or dark ink reads better on `color`. */
-function onColor(color: string): string {
+function onColor(color: Paint): string {
   return wcagContrast(WHITE, color) >= wcagContrast(DARK_INK, color) ? WHITE : DARK_INK;
 }
 
 type Paint = Parameters<typeof wcagContrast>[0];
+/** WCAG non-text contrast (3:1): a paler button fill reads as disabled. */
+const FILL = 3;
+/** OKLCH chroma below which a color reads as grey (the `soft` knob caps at 0.09). */
+const GREYISH = 0.1;
 /** WCAG AA (4.5) plus a margin for the 8-bit rounding browsers apply after mixing. */
 const AA = 4.6;
 interface PaintMix {
@@ -120,10 +127,10 @@ const blend = ({ from, percent, to }: PaintMix) => interpolate([to, from], "okla
 
 /** Moves a mix percent by `step` until the blend reaches WCAG AA on every `against` color.
  *  Returns `percent` itself when it already passes, so legible brands keep their exact tones. */
-function legiblePercent(input: PaintMix & { step: 5 | -5; against: Paint[] }): number {
-  const { from, to, step, against } = input;
+function legiblePercent(input: PaintMix & { step: 5 | -5; against: Paint[]; min?: number }): number {
+  const { from, to, step, against, min = AA } = input;
   let percent = input.percent;
-  while (percent > 0 && percent < 100 && against.some((bg) => wcagContrast(blend({ from, percent, to }), bg) < AA)) {
+  while (percent > 0 && percent < 100 && against.some((bg) => wcagContrast(blend({ from, percent, to }), bg) < min)) {
     percent += step;
   }
   return percent;
@@ -161,6 +168,13 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
   });
   const emphInk = towardInk(secondary);
   const onPrimary = onColor(primary);
+  // Only a pale *and* greyish fill reads as disabled; a vivid yellow button with dark text doesn't.
+  // ponytail: chroma cut-off is a heuristic, tune GREYISH if a brand lands on the wrong side.
+  const standsOut = (toOklch(primary)?.c ?? 0) >= GREYISH || against.every((bg) => wcagContrast(primary, bg) >= FILL);
+  const ctaPercent = standsOut
+    ? 100
+    : legiblePercent({ from: primary, percent: 95, to: inkPaint, step: -5, against, min: FILL });
+  const ctaPaint = blend({ from: primary, percent: ctaPercent, to: inkPaint });
   const onPrimaryPercent = legiblePercent({ from: onPrimary, percent: 72, to: primary, step: 5, against: [primary] });
 
   return {
@@ -179,6 +193,8 @@ export function deriveQmTheme(input: QmColorInput): QmDerivedColors {
     accent: primary,
     accentInk: towardInk(primary),
     onPrimary,
+    cta: ctaPercent === 100 ? primary : mix({ from: primary, percent: ctaPercent, to: ink }),
+    onCta: onColor(ctaPaint),
     onPrimaryMuted: mix({ from: onPrimary, percent: onPrimaryPercent, to: primary }),
     onSecondary: onColor(secondary),
   };

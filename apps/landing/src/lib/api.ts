@@ -36,3 +36,20 @@ export async function callApi<T>({ path, input, query = false }: { path: string;
   if (!response.ok || !body.result) throw new Error(body.error?.message ?? "Algo falló. Inténtalo de nuevo.");
   return body.result.data;
 }
+
+/** Where an NFC/QR stand leads, counting the opening. Null when it is unassigned or the API does not answer. */
+export async function openStand(code: number): Promise<string | null> {
+  try {
+    const response = await fetch(`${API_URL}/trpc/stands.open`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const body = (await response.json()) as { result?: { data?: string | null } };
+    return body.result?.data ?? null;
+  } catch (error) {
+    console.error("No se pudo resolver el soporte", { code, error });
+    return null;
+  }
+}

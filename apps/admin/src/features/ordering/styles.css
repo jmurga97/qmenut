@@ -1,0 +1,45 @@
+.order-board,
+.order-settings,
+.order-board section,
+.order-settings .admin-card,
+.order-ticket {
+  display: grid;
+  align-content: start;
+  gap: var(--ming-space-4);
+}
+.order-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.order-board section,
+.order-ticket {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.order-board h2,
+.order-settings h2 {
+  margin: 0;
+  font-size: var(--ming-text-base, 1rem);
+}
+.order-ticket header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.order-ticket header strong {
+  font-size: var(--ming-text-xl, 1.5rem);
+}
+.order-ticket blockquote {
+  margin: 0;
+  border-left: 2px solid var(--border);
+  padding-left: var(--ming-space-3);
+}
+.order-settings {
+  max-width: var(--ming-page-narrow, 40rem);
+}
+@media (max-width: 900px) {
+  .order-board {
+    grid-template-columns: 1fr;
+  }
+}

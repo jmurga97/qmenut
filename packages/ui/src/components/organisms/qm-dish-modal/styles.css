@@ -269,9 +269,31 @@
   gap: 10px;
 }
 
+/* Ordering: a shorter photo and the description after the choices, so they show without scrolling. */
+:host([compact]) .photo {
+  max-height: 22dvh;
+}
+
+:host([compact]) .description,
+:host([compact]) .allergens {
+  order: 1;
+}
+
+.actions {
+  flex: none;
+  padding: 12px var(--qm-modal-pad-x, 20px) calc(12px + env(safe-area-inset-bottom));
+  background: var(--qm-surface-bg, var(--qm-card, #fff));
+  border-top: var(--qm-modal-section-border, 1px solid var(--qm-hairline, #e5e0d8));
+}
+
+.content:has(~ .actions:not([hidden])) {
+  padding-bottom: 0;
+}
+
 .description[hidden],
 .extras[hidden],
-.allergens[hidden] {
+.allergens[hidden],
+.actions[hidden] {
   display: none;
 }
 
