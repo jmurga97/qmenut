@@ -25,6 +25,7 @@ import { referralsRouter } from "../modules/referrals/referrals.router";
 import { reservationsRouter } from "../modules/reservations/reservations.router";
 import { onboardingRouter } from "../modules/signup/onboarding.router";
 import { signupRouter } from "../modules/signup/signup.router";
+import { standsRouter } from "../modules/stands/stands.router";
 import { themeRouter } from "../modules/theme/theme.router";
 
 export const appRouter = router({
@@ -41,6 +42,8 @@ export const appRouter = router({
   // Self-serve demos from the landing.
   signup: signupRouter,
   onboarding: onboardingRouter,
+  // Called by the landing for qmenut.app/s/<code>.
+  stands: standsRouter,
   admin: router({
     analytics: adminAnalyticsRouter,
     tenant: adminTenantRouter,

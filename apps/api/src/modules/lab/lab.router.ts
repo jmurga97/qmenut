@@ -36,6 +36,7 @@ import { labClubRouter } from "../club/club.router";
 import { labOrderingRouter } from "../ordering/settings";
 import { MAX_CAMPAIGN_RECIPIENTS, QUALIFYING_PAYMENT_CENTS } from "../referrals/referral-domain";
 import { labIntakesRouter } from "../signup/onboarding.router";
+import { labStandsRouter } from "../stands/stands.router";
 
 const idSchema = z.string().trim().min(1).max(64);
 const searchSchema = z.string().trim().max(100);
@@ -175,6 +176,7 @@ export const labRouter = router({
   ordering: labOrderingRouter,
   club: labClubRouter,
   intakes: labIntakesRouter,
+  stands: labStandsRouter,
   me: labProcedure.query(({ ctx }) => ({ email: ctx.staffEmail, delivery: ctx.env.REFERRAL_DELIVERY })),
   overview: labProcedure.query(({ ctx }) => getOverview(ctx)),
   schedule: scheduleRouter,

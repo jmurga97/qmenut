@@ -184,6 +184,10 @@
       "types": "./src/schema/index.ts",
       "import": "./src/schema/index.ts"
     },
+    "./schema/stands": {
+      "types": "./src/schema/stands.ts",
+      "import": "./src/schema/stands.ts"
+    },
     "./schema/auth": {
       "types": "./src/schema/auth.ts",
       "import": "./src/schema/auth.ts"

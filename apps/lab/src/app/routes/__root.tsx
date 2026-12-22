@@ -10,6 +10,7 @@ const AREAS = [
   { id: "overview", label: "Resumen", href: "/" },
   { id: "intakes", label: "Altas", href: "/intakes" },
   { id: "subscriptions", label: "Restaurantes", href: "/subscriptions" },
+  { id: "stands", label: "Soportes", href: "/stands" },
   { id: "leads", label: "Contactos", href: "/leads" },
   { id: "campaigns", label: "Envíos", href: "/campaigns" },
   { id: "referrals", label: "Referidos", href: "/referrals" },

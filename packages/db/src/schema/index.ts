@@ -15,6 +15,7 @@ export * from "./promotions";
 export * from "./referrals";
 export * from "./reservations";
 export * from "./restaurants";
+export * from "./stands";
 export * from "./translations";
 
 export * from "./onboarding";
