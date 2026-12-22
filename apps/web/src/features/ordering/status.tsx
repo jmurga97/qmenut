@@ -1,7 +1,7 @@
 import { reportedAmount, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { QmCartLine } from "@qmenut/ui/components/qm-cart-line/react";
 import { QmOrderStatus } from "@qmenut/ui/components/qm-order-status/react";
-import { Phone, X } from "@qmenut/ui/icons";
+import { CreditCard, Phone, X } from "@qmenut/ui/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -9,17 +9,36 @@ import { useTranslation } from "react-i18next";
 
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
-import { ongoing, saveLocal, useCart } from "~/shared/ordering/cart-state";
+import {
+  handedOver,
+  ongoing,
+  saveLocal,
+  statusKey,
+  useCart,
+  useLocal,
+  useSavedOrders,
+} from "~/shared/ordering/cart-state";
 
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
+import type { Handed } from "~/shared/ordering/cart-state";
 
 type AmountInput = { total: number; currency: string; vesRate: string | null };
+/** What happened to a card payment: held until staff accept, captured, refunded, or never taken. */
+function money(order: { status: string; paid: boolean; refunded: boolean }) {
+  if (order.status === "received") return "held";
+  if (order.refunded) return "refunded";
+  return order.paid ? "paid" : "none";
+}
 
 export function OrderStatus() {
   const { token } = useParams({ from: "/{-$locale}/pedido/$token" });
-  const { host, branch, key, format, effectiveLocale } = useCart();
+  const { host, branch, key, locale, items, format, effectiveLocale } = useCart();
   const { t } = useTranslation();
   const trpc = useAppTrpc();
+  const navigate = useNavigate();
+  const handed = useLocal<Handed | null>(handedOver(key), null);
+  const mine = handed?.token === token ? handed : null;
+  const { forget } = useSavedOrders();
   const query = useQuery(
     trpc.ordering.get.queryOptions(
       { host, token },
@@ -31,27 +50,36 @@ export function OrderStatus() {
       },
     ),
   );
-  const cancel = useMutation(
-    trpc.ordering.cancel.mutationOptions({
-      onSettled: () => {
-        void query.refetch();
-      },
-    }),
-  );
+  const cancel = useMutation(trpc.ordering.cancel.mutationOptions());
   const order = query.data;
+  const paid = Boolean(mine && order && order.status !== "awaiting_payment");
   useEffect(() => {
-    if (order?.paymentOption !== "online" || order.status === "awaiting_payment") return;
-    try {
-      const pending = sessionStorage.getItem(key + ":checkout");
-      if (pending && localStorage.getItem(key) === pending) {
-        saveLocal(key, []);
-        sessionStorage.removeItem(key + ":checkout");
-        track("order_sent", { payment_option: "online" });
-      }
-    } catch {
-      /* The order is available even when storage is disabled. */
-    }
-  }, [key, order]);
+    if (!paid) return;
+    saveLocal(handedOver(key), null);
+    track("order_sent", { payment_option: "online" });
+  }, [key, paid]);
+  function cancelOrder(paymentOption: string) {
+    if (!window.confirm(t(`order.cancelConfirm.${paymentOption}`))) return;
+    cancel.mutate({ host, token }, { onSettled: () => void query.refetch() });
+  }
+  /** Drops the unpaid order and gives its dishes back to the cart, unless the payment went through meanwhile. */
+  function discard() {
+    cancel.mutate(
+      { host, token },
+      {
+        onSettled: () =>
+          void query.refetch().then((result) => {
+            if (result.error?.data?.code !== "NOT_FOUND") return;
+            forget(token);
+            if (mine) {
+              saveLocal(key, [...items, ...mine.items].slice(0, 30));
+              saveLocal(handedOver(key), null);
+            }
+            void navigate({ to: "/{-$locale}/pedido", params: { locale }, replace: true });
+          }),
+      },
+    );
+  }
   if (!order) return <p role="status">{query.isPending ? "…" : t("order.error")}</p>;
   const time = new Intl.DateTimeFormat(effectiveLocale, {
     timeZone: branch?.timeZone,
@@ -61,8 +89,8 @@ export function OrderStatus() {
   return (
     <div className="pickup-stack">
       <QmOrderStatus
-        number={order.number}
-        label={t(`order.${order.status}`)}
+        number={order.number ?? 0}
+        label={t(statusKey(order))}
         time={time}
         steps={ongoing.slice(1).includes(order.status) ? ongoing.slice(1).map((s) => t(`order.${s}`)) : []}
       >
@@ -83,6 +111,21 @@ export function OrderStatus() {
         {t("order.total")}
         <strong>{format(order.total)}</strong>
       </div>
+      {order.paymentOption === "online" && order.status !== "awaiting_payment" && (
+        <p role="status">{t(`order.money.${money(order)}`, { amount: format(order.total) })}</p>
+      )}
+      {order.checkoutUrl && (
+        <>
+          <a className="order-action order-action--boxed" href={order.checkoutUrl}>
+            <CreditCard className="order-icon" size={18} />
+            <span className="order-label">{t("order.resume")}</span>
+          </a>
+          <button type="button" className="order-action" disabled={cancel.isPending} onClick={discard}>
+            <X className="order-icon" size={18} />
+            {t("order.discard")}
+          </button>
+        </>
+      )}
       {order.paymentMethod && (
         <ReportedSummary order={{ ...order, paymentMethod: order.paymentMethod }} locale={effectiveLocale} />
       )}
@@ -91,7 +134,7 @@ export function OrderStatus() {
           type="button"
           className="order-action"
           disabled={cancel.isPending}
-          onClick={() => cancel.mutate({ host, token })}
+          onClick={() => cancelOrder(order.paymentOption)}
         >
           <X className="order-icon" size={18} />
           {t("order.cancel")}
@@ -138,14 +181,9 @@ export function SimulatedPayment() {
   const { host, locale } = useCart();
   const trpc = useAppTrpc();
   const navigate = useNavigate();
-  const mutation = useMutation(
-    trpc.ordering.devCompletePayment.mutationOptions({
-      onSuccess: (_, vars) =>
-        vars.success
-          ? navigate({ to: "/{-$locale}/pedido/$token", params: { locale, token }, replace: true })
-          : navigate({ to: "/{-$locale}/pedido", params: { locale }, replace: true }),
-    }),
-  );
+  // Like Stripe's success_url and cancel_url, both outcomes land on the order's status page.
+  const back = () => navigate({ to: "/{-$locale}/pedido/$token", params: { locale, token }, replace: true });
+  const mutation = useMutation(trpc.ordering.devCompletePayment.mutationOptions({ onSuccess: back }));
   if (!host.split(":")[0].endsWith(".localhost")) return null;
   return (
     <div className="pickup-stack">
@@ -155,7 +193,7 @@ export function SimulatedPayment() {
           type="button"
           key={String(success)}
           disabled={mutation.isPending}
-          onClick={() => mutation.mutate({ host, token, success })}
+          onClick={() => (success ? mutation.mutate({ host, token }) : void back())}
         >
           {success ? "Pagar" : "Fallar"}
         </button>

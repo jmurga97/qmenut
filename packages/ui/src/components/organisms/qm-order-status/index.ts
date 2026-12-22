@@ -16,7 +16,9 @@ export class QmOrderStatus extends QmElement {
   @property({ attribute: false }) steps: string[] = [];
   render() {
     const current = this.steps.indexOf(this.label);
-    return html`<strong>#${this.number}</strong>
+    // An order waiting for payment has no number yet.
+    const number = this.number ? html`<strong>#${this.number}</strong>` : null;
+    return html`${number}
       <h2 aria-live="polite">${this.label}</h2>
       <b>${this.time}</b>${
         this.steps.length > 0

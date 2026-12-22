@@ -41,7 +41,16 @@ const actions = {
   cancel: "Cancelar",
 } as const;
 type Action = keyof typeof actions;
-const t = (text: keyof (typeof en)["ordering"]) => i18n.t(`ordering___${text}`);
+const done = {
+  accept: "Pedido #{{number}} aceptado",
+  reject: "Pedido #{{number}} rechazado",
+  markReady: "Pedido #{{number}} listo",
+  markCollected: "Pedido #{{number}} entregado",
+  markNotCollected: "Pedido #{{number}} no recogido",
+  cancel: "Pedido #{{number}} cancelado",
+} as const;
+const t = (text: keyof (typeof en)["ordering"], values?: Record<string, unknown>) =>
+  i18n.t(`ordering___${text}`, values);
 export function OrdersPage() {
   const branch = useSelectedBranch();
   return branch ? <Inbox key={branch.id} branchId={branch.id} name={branch.name} /> : null;
@@ -226,9 +235,30 @@ function failure(err: Error) {
   // A Stripe failure keeps the action claimed and the minute job finishes it.
   return t("No se pudo completar. Lo reintentamos en un minuto.");
 }
+/** What the guest paid, in the currency they paid in, as the ticket shows it. */
+function paidAmount(row: Row) {
+  const method = row.paymentMethod;
+  const due = method && reportedAmount({ kind: method, total: row.total, currency: row.currency, rate: row.vesRate });
+  return due ? formatMoney(due.amount, due.currency) : formatMoney(row.total, row.currency);
+}
 function cancelMessage(row: Row) {
-  if (!row.paidAt) return "Se avisará al cliente.";
-  return row.paymentOption === "reported" ? "Devuelve el pago al cliente." : "Se reembolsará el importe.";
+  if (!row.paidAt) return t("Se avisará al cliente.");
+  if (row.paymentOption === "reported") return t("Devuelve el pago al cliente.");
+  return t("Se devolverán {{amount}} al cliente.", { amount: paidAmount(row) });
+}
+/** Accept captures and reject releases the card hold; cancel after acceptance refunds online and asks staff to return reported money. */
+function outcome(action: Action, row: Row) {
+  const values = { number: row.number, amount: paidAmount(row) };
+  if (action === "reject" && row.paymentOption === "online")
+    return t("Pedido #{{number}} rechazado · sin cargo", values);
+  if (action === "cancel" && row.paidAt)
+    return t(
+      row.paymentOption === "reported"
+        ? "Pedido #{{number}} cancelado · devuelve {{amount}}"
+        : "Pedido #{{number}} cancelado · reembolso de {{amount}}",
+      values,
+    );
+  return t(done[action], values);
 }
 function TicketActions({ row }: { row: Row }) {
   const [delay, setDelay] = useState("0");
@@ -241,6 +271,7 @@ function TicketActions({ row }: { row: Row }) {
         branchId: row.branchId,
         pickupAt: action === "accept" && delay !== "0" ? row.pickupAt + Number(delay) * 60_000 : undefined,
       }),
+    onSuccess: (_data, action) => toast.success(outcome(action, row)),
     onError: (err) => toast.error(failure(err)),
     onSettled: () => cache.invalidateQueries({ queryKey: trpc.admin.ordering.list.pathKey() }),
   });
@@ -289,12 +320,14 @@ function TicketActions({ row }: { row: Row }) {
       </Button>
       <ConfirmAction
         title={t("¿Cancelar pedido?")}
-        message={t(cancelMessage(row))}
+        message={cancelMessage(row)}
         open={confirm}
         onOpenChange={setConfirm}
         onConfirm={() => mutation.mutate("cancel")}
+        cancelLabel={t("Volver")}
         confirmLabel={t("Cancelar pedido")}
         pending={mutation.isPending}
+        pendingLabel={t("Procesando…")}
       />
     </div>
   );

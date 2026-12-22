@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { track } from "~/lib/analytics/posthog";
 
-import { CartContext, useActiveOrder, useCart, useCartState } from "./cart-state";
+import { CartContext, statusKey, useActiveOrder, useCart, useCartState } from "./cart-state";
 
 import "./ordering.css";
 import type { ReactNode } from "react";
@@ -40,16 +40,17 @@ export function OrderBar() {
     hour: "2-digit",
     minute: "2-digit",
   }).format(order.pickupAt);
-  const label = t(`order.${order.status}`);
+  const label = t(statusKey(order));
+  const number = order.number ? `#${order.number}` : "";
   return (
     <Link
       className="cart-bar order-bar"
       data-ready={order.status === "ready" || undefined}
       to="/{-$locale}/pedido/$token"
       params={{ locale, token: order.token }}
-      aria-label={`${t("order.order")} #${order.number} · ${label} · ${time}`}
+      aria-label={`${t("order.order")} ${number} · ${label} · ${time}`}
     >
-      <QmCartBar count={`#${order.number}`} label={label} amount={time}>
+      <QmCartBar count={number} label={label} amount={time}>
         <Clock slot="icon" size={18} />
       </QmCartBar>
     </Link>

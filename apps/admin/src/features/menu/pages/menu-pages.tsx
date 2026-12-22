@@ -470,6 +470,7 @@ function DishForm({ branchId, dish }: { branchId: string; dish: DishDetail | nul
         </FormShell>
       </FormProvider>
       <ConfirmAction
+        cancelLabel={i18n.t("shared___Volver")}
         confirmLabel={i18n.t("menu___Eliminar plato")}
         message={i18n.t("menu___«{{name}}» se eliminará de la carta. Esta acción no se puede deshacer.", {
           name: dish?.name ?? i18n.t("menu___Plato"),
@@ -480,6 +481,7 @@ function DishForm({ branchId, dish }: { branchId: string; dish: DishDetail | nul
         }}
         open={confirmingRemove}
         pending={controller.removing}
+        pendingLabel={i18n.t("shared___Procesando…")}
         title={i18n.t("menu___¿Eliminar plato?")}
       />
     </div>

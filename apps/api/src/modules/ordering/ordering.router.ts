@@ -34,7 +34,6 @@ const pickupInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("asap") }),
   z.object({ kind: z.literal("at"), at: z.number().int() }),
 ]);
-const paymentInput = z.object({ success: z.boolean() });
 const listInput = z.object({ filter: z.enum(["active", "done"]).optional(), day: z.iso.date().optional() });
 const contactInput = z.object({
   name: z.string().trim().min(1).max(80),
@@ -221,13 +220,17 @@ async function place(ctx: Guest, input: z.infer<typeof placeInput>) {
   if (!online) await announce(ctx, { order });
   return {
     token,
-    number: order.number,
+    number: shown(order.number),
     pickupAt: order.pickupAt,
     status: order.status,
     checkoutUrl: online ? await checkout(ctx, { order, host, token, lines }) : null,
   };
 }
 
+/** Unpaid checkouts hold a placeholder number (≤ 0) that nobody should see. */
+function shown(number: number) {
+  return number > 0 ? number : null;
+}
 export const orderingRouter = router({
   status: guest.query(({ ctx }) => status(ctx)),
   place: guest.input(placeInput).mutation(async ({ ctx, input }) => {
@@ -242,9 +245,9 @@ export const orderingRouter = router({
     if (limits.some((r) => !r.success)) throw new TRPCError({ code: "TOO_MANY_REQUESTS" });
     return place(ctx, input);
   }),
-  get: byToken.query(async ({ ctx }) => {
+  get: byToken.query(async ({ ctx, input }) => {
     const { db, info } = ctx;
-    const order = await refreshCheckout(ctx, ctx.order);
+    const { order, checkoutUrl } = await refreshCheckout(ctx, { order: ctx.order, token: input.token });
     if (!order) throw new TRPCError({ code: "NOT_FOUND" });
     const [row] = await withLines(db, [order]);
     const {
@@ -264,8 +267,9 @@ export const orderingRouter = router({
       expiresAt,
     } = row;
     return {
-      number,
+      number: shown(number),
       status,
+      checkoutUrl,
       fulfillment,
       paymentOption,
       paymentMethod,
@@ -288,15 +292,14 @@ export const orderingRouter = router({
       ? abandonCheckout(ctx, ctx.order)
       : transition(ctx, { order: ctx.order, action: "guestCancel" }),
   ),
-  devCompletePayment: byToken.input(paymentInput).mutation(async ({ ctx, input }) => {
+  devCompletePayment: byToken.mutation(async ({ ctx }) => {
     if (
       !fakePayments(ctx.env, ctx.info.branch.customDomain) ||
       ctx.order.stripeAccountId !== "local" ||
       ctx.order.status !== "awaiting_payment"
     )
       throw new TRPCError({ code: "NOT_FOUND" });
-    if (input.success) return authorize(ctx, { order: ctx.order, intent: "local" });
-    await ctx.db.delete(orders).where(and(eq(orders.id, ctx.order.id), eq(orders.status, "awaiting_payment")));
+    await authorize(ctx, { order: ctx.order, intent: "local" });
   }),
 });
 const active = ["received", "accepted", "ready"] as const;

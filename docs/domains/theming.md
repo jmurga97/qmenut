@@ -41,7 +41,7 @@ Primitives:
 
 - `mix(a, pct, b)` emits `color-mix(in oklab, …)`. The **browser** mixes, so values cascade into shadow DOM.
 - `clampChroma(hex, cap)` caps OKLCH chroma by the `color` knob so loud brand colors stay readable.
-- Small-text tokens (`muted`, `price`/`emph-ink`, `accent-ink`) move toward ink only when the brand would miss WCAG AA on the page or a card; `onColor` picks white or dark ink by contrast.
+- Small-text tokens (`muted`, `price`/`emph-ink`, `accent-ink`) move toward ink only when the brand would miss WCAG AA on the page or a card; `onColor` picks white or dark ink by contrast. `cta` (primary-button fill) is the primary unless it is greyish and under 3:1 on the page, then it is darkened toward ink until it reaches 3:1.
 - `theme-defaults.test.ts` checks AA text contrast, the 10px text floor and 44px touch targets over every preset and random knob/variant combinations.
 
 > Colors are `color-mix()` / `oklch()` strings, never hex. Don't resolve them in code that expects hex.

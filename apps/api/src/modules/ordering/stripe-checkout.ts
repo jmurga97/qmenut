@@ -1,3 +1,4 @@
+import { nextNumber } from "@qmenut/db/repositories/ordering.repository";
 import { orders } from "@qmenut/db/schema/ordering";
 import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
@@ -11,6 +12,8 @@ import type { Order, PricedLine } from "@qmenut/db/repositories/ordering.reposit
 import type Stripe from "stripe";
 
 const provider = StripeProvider.getInstance();
+/** qmenut's cut of each online pickup payment, taken from the restaurant's account on capture. */
+const PLATFORM_FEE_RATE = 0.04;
 export const locales = ["es", "en", "it", "fr", "de", "ru", "pt", "pl", "nl", "zh"] as const;
 export async function checkout(
   ctx: OrderContext,
@@ -18,7 +21,7 @@ export async function checkout(
 ) {
   const stripeAccount = order.stripeAccountId;
   if (!stripeAccount) throw new TRPCError({ code: "PRECONDITION_FAILED" });
-  if (stripeAccount === "local") return `/${order.locale}/pedido/pago-simulado?order=${token}`;
+  if (stripeAccount === "local") return simulatedPayment(order.locale, token);
   const metadata = { orderId: order.id };
   const session = await provider.getClient(ctx.env).checkout.sessions.create(
     {
@@ -27,9 +30,14 @@ export async function checkout(
       customer_email: order.contactEmail,
       locale: locales.find((l) => l === order.locale) ?? "auto",
       metadata,
-      payment_intent_data: { capture_method: "manual", metadata },
+      payment_intent_data: {
+        capture_method: "manual",
+        metadata,
+        application_fee_amount: Math.round(order.total * PLATFORM_FEE_RATE),
+      },
+      // Both land on the status page: it settles a payment, or offers to resume or discard an unpaid one.
       success_url: `https://${host}${orderPath(order.locale, token)}`,
-      cancel_url: `https://${host}/${order.locale}/pedido?order=${token}`,
+      cancel_url: `https://${host}${orderPath(order.locale, token)}`,
       expires_at: Math.ceil(Date.now() / 1000) + 1810,
       line_items: lines.map((line) => ({
         quantity: line.quantity,
@@ -46,6 +54,9 @@ export async function checkout(
   await ctx.db.update(orders).set({ stripeCheckoutSessionId: session.id }).where(eq(orders.id, order.id));
   return session.url;
 }
+function simulatedPayment(locale: string, token: string) {
+  return `/${locale}/pedido/pago-simulado?order=${token}`;
+}
 function awaiting(order: Order) {
   return and(eq(orders.id, order.id), eq(orders.status, "awaiting_payment"));
 }
@@ -53,7 +64,13 @@ export async function authorize(ctx: OrderContext, { order, intent }: { order: O
   const now = Date.now();
   const updated = await ctx.db
     .update(orders)
-    .set({ status: "received", stripePaymentIntentId: intent, updatedAt: now, expiresAt: now + 600_000 })
+    .set({
+      status: "received",
+      number: nextNumber(order),
+      stripePaymentIntentId: intent,
+      updatedAt: now,
+      expiresAt: now + 600_000,
+    })
     .where(awaiting(order))
     .returning()
     .get();
@@ -85,25 +102,32 @@ export async function reconcile(
 export async function sweepCheckout(ctx: OrderContext, order: Order) {
   if (!order.stripeCheckoutSessionId || !order.stripeAccountId || order.stripeAccountId === "local") {
     await ctx.db.delete(orders).where(awaiting(order));
-    return;
+    return null;
   }
   const session = await provider
     .getClient(ctx.env)
     .checkout.sessions.retrieve(order.stripeCheckoutSessionId, {}, { stripeAccount: order.stripeAccountId });
   await reconcile(ctx, { order, session });
+  return session;
 }
 
-/** The guest is back from Checkout: settle the payment now rather than wait for the webhook or the sweep. */
-export async function refreshCheckout(ctx: OrderContext, order: Order) {
-  if (order.status !== "awaiting_payment" || !order.stripeCheckoutSessionId || order.stripeAccountId === "local")
-    return order;
+/**
+ * The guest is back from Checkout: settle the payment now rather than wait for the webhook or the sweep.
+ * A session still open means it went unpaid; its URL lets the guest resume it.
+ */
+export async function refreshCheckout(ctx: OrderContext, { order, token }: { order: Order; token: string }) {
+  if (order.status !== "awaiting_payment") return { order, checkoutUrl: null };
+  if (order.stripeAccountId === "local") return { order, checkoutUrl: simulatedPayment(order.locale, token) };
+  if (!order.stripeCheckoutSessionId) return { order, checkoutUrl: null };
   try {
-    await sweepCheckout(ctx, order);
+    const session = await sweepCheckout(ctx, order);
+    const fresh = await ctx.db.select().from(orders).where(eq(orders.id, order.id)).get();
+    const open = fresh?.status === "awaiting_payment" && session?.status === "open";
+    return { order: fresh, checkoutUrl: open ? session.url : null };
   } catch (error) {
     Sentry.captureException(error, { tags: { module: "ordering" } });
-    return order;
+    return { order, checkoutUrl: null };
   }
-  return ctx.db.select().from(orders).where(eq(orders.id, order.id)).get();
 }
 /** The guest backed out of Checkout: close the session so it can't be paid later, then drop the order. */
 export async function abandonCheckout(ctx: OrderContext, order: Order) {
@@ -125,7 +149,7 @@ export async function settle(ctx: OrderContext, order: Order) {
   const stripe = provider.getClient(ctx.env);
   const options = { stripeAccount, idempotencyKey: `${action}:${order.id}` };
   if (order.paidAt) {
-    const refund = await stripe.refunds.create({ payment_intent: id }, options);
+    const refund = await stripe.refunds.create({ payment_intent: id, refund_application_fee: true }, options);
     if (refund.status === "failed" || refund.status === "canceled") throw new TRPCError({ code: "BAD_GATEWAY" });
     return true;
   }

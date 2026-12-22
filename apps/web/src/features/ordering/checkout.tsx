@@ -14,14 +14,14 @@ import {
   Wallet,
 } from "@qmenut/ui/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { Quantity } from "~/shared/ordering/cart";
-import { saveLocal, useCart, useLocal, useSavedOrders } from "~/shared/ordering/cart-state";
+import { handedOver, saveLocal, useCart, useLocal, useSavedOrders } from "~/shared/ordering/cart-state";
 import { ALLERGEN_META } from "~/shared/public-menu/allergens";
 
 import { OrderHistory } from "./history";
@@ -29,6 +29,7 @@ import { OrderHistory } from "./history";
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
 import type { QmIcon } from "@qmenut/ui/icons";
 import type { FormEvent } from "react";
+import type { Handed } from "~/shared/ordering/cart-state";
 import type { AllergenCode } from "~/shared/public-menu/allergens";
 
 interface History {
@@ -128,12 +129,9 @@ function ReportedPayment({ method, locale }: { method: Reported; locale: string 
     </div>
   );
 }
-function goToCheckout({ url, key, items }: { url: string; key: string; items: unknown }) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(items));
-  } catch {
-    /* Storage is optional. */
-  }
+function goToCheckout({ url, key, handed }: { url: string; key: string; handed: Handed }) {
+  saveLocal(handedOver(key), handed);
+  saveLocal(key, []);
   window.location.assign(url);
 }
 
@@ -150,13 +148,6 @@ export function Checkout() {
   const [slot, setSlot] = useState("");
   const [method, setMethod] = useState("");
   const place = useMutation(trpc.ordering.place.mutationOptions());
-  const abandoned = useSearch({ from: "/{-$locale}/pedido/" }).order;
-  const { mutate: release } = useMutation(trpc.ordering.cancel.mutationOptions());
-  useEffect(() => {
-    if (!abandoned) return;
-    release({ host, token: abandoned });
-    void navigate({ to: ".", search: {}, replace: true });
-  }, [abandoned, host, navigate, release]);
   const [message, setMessage] = useState("");
   const state = status.data;
   const timeZone = branch?.timeZone ?? "Europe/Madrid";
@@ -186,13 +177,13 @@ export function Checkout() {
       number,
       pickupAt,
       checkoutUrl,
-    }: { token: string; number: number; pickupAt: number; checkoutUrl: string | null },
+    }: { token: string; number: number | null; pickupAt: number; checkoutUrl: string | null },
     history: History | null,
   ) {
     // Every order is remembered on the device (token only) so the guest can get back to it; the checkbox is contact data.
-    saved.save({ token, number, pickupAt });
+    saved.save({ token, number: number ?? undefined, pickupAt });
     saveLocal(historyKey, history);
-    if (checkoutUrl) return goToCheckout({ url: checkoutUrl, key: key + ":checkout", items: cart.items });
+    if (checkoutUrl) return goToCheckout({ url: checkoutUrl, key, handed: { token, items: cart.items } });
     track("order_sent", { payment_option: option });
     saveLocal(key, []);
     void navigate({ to: "/{-$locale}/pedido/$token", params: { locale, token }, replace: true });

@@ -44,16 +44,25 @@ export async function publicOrdering(db: DrizzleDb, branchId: string) {
   return { enabled: true, closedCategoryIds: rows.filter((c) => c.closedForOrdering).map((c) => c.id) };
 }
 
+/** Numbers count only orders staff have seen, per branch and local day. */
+export function nextNumber({ branchId, localDay }: { branchId: string; localDay: string }) {
+  return sql<number>`(select coalesce(max(number),0)+1 from orders where branch_id=${branchId} and local_day=${localDay} and number>0)`;
+}
 export async function insertOrder(
   db: DrizzleDb,
   { order, lines }: { order: Omit<typeof orders.$inferInsert, "number">; lines: PricedLine[] },
 ) {
   const { branchId, id, localDay, contactEmail } = order;
+  // An unpaid checkout holds a unique placeholder (0, -1, …) until payment gives it the next real number.
+  const next =
+    order.status === "awaiting_payment"
+      ? sql`(select coalesce(min(number),1)-1 from orders where branch_id=${branchId} and local_day=${localDay} and number<1)`
+      : nextNumber({ branchId, localDay });
   // Both counts run inside the write transaction. A fourth open order violates NOT NULL and rolls back its lines.
   // Unpaid checkouts don't count: staff never see them, and the IP and email limiters already bound how many start.
-  const number = sql<number>`(select case when
+  const number = sql<number>`(case when
  (select count(*) from orders where branch_id=${branchId} and contact_email=${contactEmail} and status in ('received','accepted','ready')) < 3
- then coalesce(max(number),0)+1 end from orders where branch_id=${branchId} and local_day=${localDay})`;
+ then ${next} end)`;
   const [result] = await db.batch([
     db
       .insert(orders)

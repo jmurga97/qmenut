@@ -160,6 +160,9 @@ export interface QmThemeTokens {
   "--qm-accent": string;
   "--qm-accent-ink": string;
   "--qm-on-accent": string;
+  // Primary-button fill: the accent, darkened only when it would miss 3:1 against the page.
+  "--qm-cta": string;
+  "--qm-on-cta": string;
   "--qm-bg": string;
   "--qm-card": string;
   "--qm-ink": string;

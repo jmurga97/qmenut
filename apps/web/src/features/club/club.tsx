@@ -85,58 +85,64 @@ export function ClubJoin() {
     resend.mutate({ host, email: field(new FormData(event.currentTarget), "email"), locale: effectiveLocale });
   };
   const data = plans.data;
+  const signup = data?.open && (
+    <form className="pickup-stack" onSubmit={join}>
+      <p className="pickup-muted">{t("club.intro")}</p>
+      <fieldset>
+        <legend>{t("club.choose")}</legend>
+        {data.plans.map((plan, index) => (
+          <label key={plan.id}>
+            <input type="radio" name="plan" value={plan.id} required defaultChecked={index === 0} />
+            <span className="club-plan">
+              <strong>{plan.name}</strong>
+              <span className="pickup-muted">
+                {t(`club.allowance.${plan.window}`, { count: plan.quantity, item: plan.itemLabel })}
+              </span>
+              {plan.description && <span className="pickup-muted">{plan.description}</span>}
+            </span>
+            <strong>{t("club.perMonth", { price: price(plan.priceAmount, plan.currency) })}</strong>
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        {t("club.email")}
+        <input required type="email" name="email" autoComplete="email" maxLength={254} />
+      </label>
+      <label>
+        <input required type="checkbox" name="terms" />
+        <span>
+          {t("club.accept")}{" "}
+          <Link to="/{-$locale}/club/condiciones" params={{ locale }}>
+            {t("club.terms")}
+          </Link>
+        </span>
+      </label>
+      {checkout.isError && (
+        <p role="alert">{t(errorCode(checkout.error) === "ALREADY_MEMBER" ? "club.alreadyMember" : "club.error")}</p>
+      )}
+      <button type="submit" className="pickup-submit" disabled={checkout.isPending || checkout.isSuccess}>
+        {t("club.join")}
+        <ArrowRight className="order-icon" size={18} />
+      </button>
+    </form>
+  );
   return (
     <div className="pickup-stack club">
       {hasPass && (
-        <Link className="order-action order-action--boxed" to="/{-$locale}/club/pase" params={{ locale }}>
-          <span className="order-label">{t("club.myPass")}</span>
+        <Link className="pickup-submit club-cta" to="/{-$locale}/club/pase" params={{ locale }}>
+          {t("club.myPass")}
           <ArrowRight className="order-icon" size={18} />
         </Link>
       )}
       {!data && <p role="status">{plans.isPending ? "…" : t("club.error")}</p>}
       {data && !data.open && <p>{t("club.closed")}</p>}
-      {data?.open && (
-        <form className="pickup-stack" onSubmit={join}>
-          <p className="pickup-muted">{t("club.intro")}</p>
-          <fieldset>
-            <legend>{t("club.choose")}</legend>
-            {data.plans.map((plan, index) => (
-              <label key={plan.id}>
-                <input type="radio" name="plan" value={plan.id} required defaultChecked={index === 0} />
-                <span className="club-plan">
-                  <strong>{plan.name}</strong>
-                  <span className="pickup-muted">
-                    {t(`club.allowance.${plan.window}`, { count: plan.quantity, item: plan.itemLabel })}
-                  </span>
-                  {plan.description && <span className="pickup-muted">{plan.description}</span>}
-                </span>
-                <strong>{t("club.perMonth", { price: price(plan.priceAmount, plan.currency) })}</strong>
-              </label>
-            ))}
-          </fieldset>
-          <label>
-            {t("club.email")}
-            <input required type="email" name="email" autoComplete="email" maxLength={254} />
-          </label>
-          <label>
-            <input required type="checkbox" name="terms" />
-            <span>
-              {t("club.accept")}{" "}
-              <Link to="/{-$locale}/club/condiciones" params={{ locale }}>
-                {t("club.terms")}
-              </Link>
-            </span>
-          </label>
-          {checkout.isError && (
-            <p role="alert">
-              {t(errorCode(checkout.error) === "ALREADY_MEMBER" ? "club.alreadyMember" : "club.error")}
-            </p>
-          )}
-          <button type="submit" className="pickup-submit" disabled={checkout.isPending || checkout.isSuccess}>
-            {t("club.join")}
-            <ArrowRight className="order-icon" size={18} />
-          </button>
-        </form>
+      {hasPass && signup ? (
+        <details>
+          <summary>{t("club.joinAnother")}</summary>
+          {signup}
+        </details>
+      ) : (
+        signup
       )}
       <details>
         <summary>{t("club.member")}</summary>
@@ -247,19 +253,36 @@ function PassCard({ token, pass, onChange }: { token: string; pass: PassData; on
           <ArrowRight className="order-icon" size={18} />
         </a>
       )}
-      {pass.active && pass.left > 0 && (
-        <Redeem
-          token={token}
-          item={pass.itemLabel}
-          onRedeemed={(at) => {
-            setConfirmedAt(at);
-            onChange();
-          }}
-        />
-      )}
+      {pass.active &&
+        (pass.left > 0 ? (
+          <Redeem
+            token={token}
+            item={pass.itemLabel}
+            onRedeemed={(at) => {
+              setConfirmedAt(at);
+              onChange();
+            }}
+          />
+        ) : (
+          <NextAllowance pass={pass} />
+        ))}
       {pass.status === "canceled" ? <BackToClub /> : <Renewal token={token} pass={pass} onChange={onChange} />}
     </div>
   );
+}
+
+const DAY_MS = 86_400_000;
+/** Used up: say when more comes instead of a bare 0 with no button. */
+function NextAllowance({ pass }: { pass: PassData }) {
+  const { effectiveLocale } = useCart();
+  const { t } = useTranslation();
+  // A membership ending this period has no next period, nor a next day after its last one
+  // (a used-up daily pass was last redeemed today, so that stands in for now).
+  const lastDay = pass.currentPeriodEnd - (pass.lastRedeemedAt ?? 0) < DAY_MS;
+  const last = pass.cancelAtPeriodEnd && (pass.window === "month" || lastDay);
+  if (last) return <p className="club-next">{t("club.code.usedUp")}</p>;
+  const date = new Intl.DateTimeFormat(effectiveLocale, { dateStyle: "long" }).format(pass.currentPeriodEnd);
+  return <p className="club-next">{t(`club.pass.next.${pass.window}`, { item: pass.itemLabel, date })}</p>;
 }
 
 function Redeem({ token, item, onRedeemed }: { token: string; item: string; onRedeemed: (at: number) => void }) {
@@ -279,7 +302,11 @@ function Redeem({ token, item, onRedeemed }: { token: string; item: string; onRe
     }),
   );
   const error = errorCode(redeem.error);
-  const failure = error === "USED_UP" ? "club.code.usedUp" : "club.code.wrong";
+  const failures: Record<string, string> = {
+    USED_UP: "club.code.usedUp",
+    TOO_MANY_REQUESTS: "reservations.errors.throttled",
+  };
+  const failure = failures[error] ?? "club.code.wrong";
   if (!open)
     return (
       <button type="button" className="pickup-submit" onClick={() => setOpen(true)}>

@@ -96,7 +96,8 @@ label {
 }
 label:has(input:checked) {
   border-color: var(--qm-accent);
-  background: var(--qm-tint);
+  /* A wash of the same accent as the border: the secondary's tint can be grey and read as disabled. */
+  background: color-mix(in oklab, var(--qm-accent) 14%, var(--qm-card));
 }
 label:has(input:checked) span {
   font-weight: 600;

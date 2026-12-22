@@ -655,6 +655,8 @@ function colorTokens(colors: QmDerivedColors): Tokens {
     "--qm-accent": colors.accent,
     "--qm-accent-ink": colors.accentInk,
     "--qm-on-accent": colors.onPrimary,
+    "--qm-cta": colors.cta,
+    "--qm-on-cta": colors.onCta,
     "--qm-bg": colors.bg,
     "--qm-card": colors.card,
     "--qm-ink": colors.ink,

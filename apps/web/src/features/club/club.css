@@ -23,6 +23,14 @@
 .club-left strong {
   font: 700 3rem / 1 var(--qm-display, var(--qm-body));
 }
+.club-cta {
+  text-decoration: none;
+}
+.club-next {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
 .club-confirm__item {
   font: 700 var(--qm-text-xl, 1.5rem) / 1.2 var(--qm-display, var(--qm-body));
 }

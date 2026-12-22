@@ -23,8 +23,10 @@ admin shows its status. Nothing charges diners yet; pickup ordering is the first
   - Stripe, not qmenut, carries disputes and negative balances.
   - Stripe-hosted onboarding collects identity and bank details, so connecting needs no
     operator work.
-- Charges are direct charges on the restaurant's account, with no `application_fee_amount`.
-  qmenut earns only the monthly subscription.
+- Charges are direct charges on the restaurant's account. Online pickup payments carry a 4%
+  `application_fee_amount` (`PLATFORM_FEE_RATE` in `ordering/stripe-checkout.ts`), taken on
+  capture; a cancelled hold takes no fee and a refund returns it (`refund_application_fee`).
+  Club subscriptions carry no fee.
 - **No secret per restaurant.** qmenut stores only the `acct_…` id and acts on the account
   with its existing platform key (`STRIPE_SECRET_KEY`) through the `{ stripeAccount }`
   request option.

@@ -130,6 +130,18 @@ export function useCartState() {
     refresh: query.refetch,
   };
 }
+/** While an online order awaits payment its dishes wait here, out of the cart, so nothing gets ordered twice. */
+export interface Handed {
+  token: string;
+  items: Selection[];
+}
+export function handedOver(cartKey: string) {
+  return cartKey + ":checkout";
+}
+/** "Pago sin completar" while Checkout sits open; "Comprobando el pago" only while a payment settles. */
+export function statusKey(order: { status: string; checkoutUrl: string | null }) {
+  return order.checkoutUrl ? "order.unpaid" : `order.${order.status}`;
+}
 /** Statuses in which the guest still has something to wait for. */
 export const ongoing: string[] = ["awaiting_payment", "received", "accepted", "ready"];
 /** An order placed on this device: only the token and what "Mis pedidos" shows, no contact data. */
@@ -151,7 +163,13 @@ export function useSavedOrders() {
   function save(order: SavedOrder) {
     saveLocal(ordersKey, [order, ...orders.filter((o) => o.token !== order.token)].slice(0, 10));
   }
-  return { orders, save };
+  function forget(token: string) {
+    saveLocal(
+      ordersKey,
+      list.filter((o) => o.token !== token),
+    );
+  }
+  return { orders, save, forget };
 }
 /** The newest order of the last 12 h while the server still calls it ongoing; polled only while the tab is visible. */
 export function useActiveOrder() {

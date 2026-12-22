@@ -183,6 +183,8 @@ export const clubRouter = router({
     const session = await stripeOf(env).checkout.sessions.create(
       {
         mode: "subscription",
+        // A filter on what the account offers: cards (with Apple Pay and Google Pay) and Link, no BNPL or Amazon Pay.
+        allowed_payment_method_types: ["card", "link"],
         customer_email: input.email,
         locale: stripeLocale ?? "auto",
         line_items: [

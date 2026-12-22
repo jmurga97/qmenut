@@ -1,3 +1,5 @@
+import { Children } from "react";
+
 import type { ReactNode } from "react";
 
 export function EntityListCard({
@@ -22,7 +24,12 @@ export function EntityListCard({
         </div>
         {action}
       </div>
-      {count === 0 ? <p className="admin-copy">{emptyText}</p> : <ul className="admin-list">{children}</ul>}
+      {/* Children, not count: an inline "new" form must render before the first item exists. */}
+      {Children.toArray(children).length === 0 ? (
+        <p className="admin-copy">{emptyText}</p>
+      ) : (
+        <ul className="admin-list">{children}</ul>
+      )}
     </section>
   );
 }

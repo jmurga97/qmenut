@@ -71,6 +71,9 @@ test("diner pays online and staff take the order to collection @critical", async
 test("a failed online payment never reaches staff and keeps the cart @critical", async ({ diner, fineOwner }) => {
   const name = await placeOrder(diner, "Online con tarjeta");
   await diner.getByRole("button", { name: "Fallar", exact: true }).click();
+  await expect(status(diner, "Pago sin completar")).toBeVisible();
+  await expect(diner.getByRole("link", { name: "Retomar pago" })).toBeVisible();
+  await diner.getByRole("button", { name: "Descartar" }).click();
   await expect(diner.getByRole("heading", { name: "Ver pedido", exact: true })).toBeVisible();
   await expect(diner.getByText("Pan de queso", { exact: true })).toBeVisible();
   await fineOwner.goto("/pedidos/");
@@ -83,6 +86,7 @@ test("diner pays at pickup and cancels before staff answer", async ({ diner, fin
   await expect(status(diner, "Recibido")).toBeVisible();
   const order = await ticket(fineOwner, name);
   await expect(order).toContainText("Paga al recoger");
+  diner.once("dialog", (dialog) => void dialog.accept());
   await diner.getByRole("button", { name: "Cancelar pedido" }).click();
   await expect(status(diner, "Cancelado")).toBeVisible();
   await fineOwner.reload();

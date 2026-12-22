@@ -4,8 +4,8 @@
   gap: 0.75rem;
   min-height: 52px;
   padding: 0.4rem 1rem 0.4rem 0.4rem;
-  background: var(--qm-accent);
-  color: var(--qm-on-accent);
+  background: var(--qm-cta);
+  color: var(--qm-on-cta);
   border-radius: var(--qm-cart-radius, var(--qm-surface-radius));
   box-shadow: var(--qm-order-shadow, none);
   font: 600 var(--qm-text-md) var(--qm-body);

@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
-import { ongoing, useCart, useSavedOrders } from "~/shared/ordering/cart-state";
+import { ongoing, statusKey, useCart, useSavedOrders } from "~/shared/ordering/cart-state";
 
 import type { SavedOrder } from "~/shared/ordering/cart-state";
 
@@ -47,7 +47,7 @@ function OrderCard({ saved }: { saved: SavedOrder }) {
           <strong>
             {t("order.order")} {number ? `#${number}` : null}
           </strong>
-          {order && <span className="order-card-status">{t(`order.${order.status}`)}</span>}
+          {order && <span className="order-card-status">{t(statusKey(order))}</span>}
         </span>
         {order && (
           <span className="order-card-lines">{order.lines.map((l) => `${l.quantity} × ${l.name}`).join(" · ")}</span>
@@ -66,6 +66,8 @@ function OrderCard({ saved }: { saved: SavedOrder }) {
 export function OrderHistory({ titled }: { titled: boolean }) {
   const { t } = useTranslation();
   const { orders } = useSavedOrders();
+  // Under a cart being filled in, an empty history is just noise.
+  if (titled && orders.length === 0) return null;
   return (
     <section className="pickup-stack" aria-label={titled ? undefined : t("order.history")}>
       {titled && <h2>{t("order.history")}</h2>}

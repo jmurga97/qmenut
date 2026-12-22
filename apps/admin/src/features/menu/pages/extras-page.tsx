@@ -251,6 +251,7 @@ function ExtrasCatalog() {
         </div>
       </section>
       <ConfirmAction
+        cancelLabel={i18n.t("shared___Volver")}
         confirmLabel={i18n.t("menu___Archivar extra")}
         message={i18n.t("menu___«{{name}}» dejará de aparecer como opción para nuevos platos.", {
           name: archiveTarget?.name ?? i18n.t("menu___Este extra"),
@@ -263,6 +264,7 @@ function ExtrasCatalog() {
         }}
         open={archiveTarget !== null}
         pending={remove.isPending}
+        pendingLabel={i18n.t("shared___Procesando…")}
         title={i18n.t("menu___¿Archivar extra?")}
       />
     </>

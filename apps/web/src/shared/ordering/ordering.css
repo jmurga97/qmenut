@@ -95,8 +95,8 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
   flex: 1;
   border: 0;
   border-radius: var(--qm-cart-radius, var(--qm-surface-radius));
-  background: var(--qm-accent);
-  color: var(--qm-on-accent);
+  background: var(--qm-cta);
+  color: var(--qm-on-cta);
   font: 600 var(--qm-text-md) var(--qm-body);
   text-transform: var(--qm-eyebrow-tt);
   letter-spacing: var(--qm-eyebrow-ls);
@@ -166,8 +166,8 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
     var(--qm-order-shadow, none);
 }
 .order-bar[data-ready] > qm-cart-bar {
-  background: var(--qm-accent);
-  color: var(--qm-on-accent);
+  background: var(--qm-cta);
+  color: var(--qm-on-cta);
 }
 .order-bar + .cart-bar {
   margin-top: 0;
@@ -335,7 +335,8 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
 }
 .pickup-stack label:has(> input[type="radio"]:checked) {
   border-color: var(--qm-accent);
-  background: var(--qm-tint);
+  /* A wash of the same accent as the border: the secondary's tint can be grey and read as disabled. */
+  background: color-mix(in oklab, var(--qm-accent) 14%, var(--qm-card));
 }
 .pickup-stack label:has(> input[type="radio"]) .order-icon {
   margin-inline-start: auto;
@@ -440,7 +441,7 @@ qm-menu-list[layout="grid"] .dish-action > .dish-trigger {
 }
 .pickup-stack .order-card[data-ongoing] {
   border-color: var(--qm-accent);
-  background: var(--qm-tint);
+  background: color-mix(in oklab, var(--qm-accent) 14%, var(--qm-card));
 }
 .pickup-stack .order-card:active {
   transform: scale(0.98);

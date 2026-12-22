@@ -271,9 +271,7 @@
     "Cancelada": "Cancelled",
     "Básico": "Basic",
     "Facturación": "Billing",
-    "Suscripción": "Subscription",
     "Sin suscripción": "No subscription",
-    "Cancelación programada.": "Scheduled cancellation.",
     "Gestionar {{branch}} en Stripe": "Manage {{branch}} in Stripe",
     "Gestionar en Stripe": "Manage in Stripe",
     "{{plan}} para {{branch}}": "{{plan}} for {{branch}}",
@@ -288,15 +286,11 @@
     "Te quedan {{count}} días de prueba.": "{{count}} trial days left.",
     "Tu plan vence en {{count}} días.": "Your plan ends in {{count}} days.",
     "Hola, quiero activar el plan de {{restaurant}} en QMenut.": "Hi, I want to activate the plan for {{restaurant}} on QMenut.",
-    "Precio founder: Business a {{price}} al mes el primer año. Quedan {{count}} de 100 plazas.": "Founder price: Business at {{price}} a month for the first year. {{count}} of 100 places left.",
     "En Venezuela activamos tu plan por WhatsApp: Zelle, Binance o Pago Móvil.": "In Venezuela we activate your plan over WhatsApp: Zelle, Binance or Pago Móvil.",
     "Hasta el {{date}}": "Until {{date}}",
     "Cobros online": "Online payments",
     "Sin conectar": "Not connected",
-    "Configuración pendiente": "Setup pending",
-    "Conectado": "Connected",
-    "Stripe ha desactivado los cobros": "Stripe has disabled payments",
-    "Los pagos online llegan directamente a tu cuenta de Stripe. QMenut no cobra comisión.": "Online payments go straight to your own Stripe account. QMenut takes no commission.",
+    "Los pagos online llegan directamente a tu cuenta de Stripe.": "Online payments go straight to your own Stripe account.",
     "Abrir Stripe ↗": "Open Stripe ↗",
     "Continuar en Stripe": "Continue in Stripe",
     "Conectar Stripe": "Connect Stripe",
@@ -308,7 +302,25 @@
     "Fotos de tus platos, promociones, tus colores y tipografías, tu propio dominio, idiomas y fidelización.": "Dish photos, promotions, your colors and fonts, your own domain, languages and loyalty.",
     "Pruébalo 14 días gratis, sin tarjeta.": "Try it free for 14 days, no card needed.",
     "Probar Business gratis": "Try Business for free",
-    "Ahora no": "Not now"
+    "Ahora no": "Not now",
+    "Business a {{price}} al mes el primer año. Quedan {{count}} de 100 plazas.": "Business at {{price}} a month for the first year. {{count}} of 100 places left.",
+    "Cancelación programada": "Cancellation scheduled",
+    "Comprobando con Stripe": "Checking with Stripe",
+    "Conecta tu cuenta para cobrar con tarjeta los pedidos y el Club.": "Connect your account to take card payments for orders and the Club.",
+    "Conectada": "Connected",
+    "Cuenta de Stripe": "Stripe account",
+    "Desactivada": "Disabled",
+    "El plan de cada sucursal y los cobros online del restaurante.": "Each branch's plan and the restaurant's online payments.",
+    "Los cobros con tarjeta están activos.": "Card payments are on.",
+    "Pendiente": "Pending",
+    "Plan": "Plan",
+    "Plan y cobros": "Plan and payments",
+    "Plan {{plan}}": "{{plan}} plan",
+    "Precio founder": "Founder price",
+    "Se renueva el {{date}}": "Renews on {{date}}",
+    "Stripe activa la cuenta en unos segundos. Esta página se actualiza sola.": "Stripe turns the account on in a few seconds. This page updates by itself.",
+    "Stripe aún necesita algunos datos para activar los cobros.": "Stripe still needs a few details to turn payments on.",
+    "Stripe ha desactivado los cobros. Revisa los avisos en tu panel de Stripe.": "Stripe has turned payments off. Check the notices in your Stripe dashboard."
   },
   "branch": {
     "useBranchForm debe usarse dentro de BranchFormProvider": "useBranchForm must be used inside BranchFormProvider",
@@ -511,7 +523,9 @@
     "Disponible en Business": "Available on Business",
     "Disponible en el plan Business.": "Available on the Business plan.",
     "Esta sección está incluida en el plan Business. Tus datos se conservan.": "This section is part of the Business plan. Your data is kept.",
-    "Ver planes": "See plans"
+    "Ver planes": "See plans",
+    "Volver": "Back",
+    "Procesando…": "Working…"
   },
   "exchangeRates": {
     "Sin referencia disponible": "No reference available",
@@ -628,7 +642,6 @@
     "Crea una sucursal para mostrar el código de fidelización.": "Create a branch to display the loyalty code.",
     "Operativa · {{branch}}": "Operational · {{branch}}",
     "Fidelización": "Loyalty",
-    "Cambia automáticamente. No hace falta tocar nada.": "Changes automatically. You don't need to touch anything.",
     "Código de esta sucursal": "Code of this branch",
     "Plato gratis": "Free dish",
     "Descuento porcentual": "Percentage discount",
@@ -701,7 +714,8 @@
     "Clientes que tienen tu tarjeta, desde el primer día.": "Customers who have your card, since day one.",
     "Tasa de repetición (histórica)": "Repeat rate (all time)",
     "Porcentaje de clientes con dos o más visitas, desde el primer día.": "Share of customers with two or more visits, since day one.",
-    "Club": "Club"
+    "Club": "Club",
+    "Cambia solo. Tus clientes lo introducen para sumar sellos y los socios del Club para canjear.": "It changes on its own. Guests enter it to collect stamps, and Club members to redeem."
   },
   "menu": {
     "No se pudo preparar la imagen.": "Could not prepare image.",
@@ -1413,13 +1427,23 @@
     "Retrasar": "Delay pickup",
     "Sin retraso": "No delay",
     "¿Cancelar pedido?": "Cancel order?",
-    "Se reembolsará el importe.": "The full amount will be refunded.",
     "Se avisará al cliente.": "The customer will be notified.",
     "Cancelar pedido": "Cancel order",
     "Nuevo pedido": "New order",
     "El cliente canceló el pedido": "The customer cancelled the order",
     "No se pudo completar. Lo reintentamos en un minuto.": "Couldn't finish. We'll retry in a minute.",
-    "Procesando…": "Processing…"
+    "Procesando…": "Processing…",
+    "Volver": "Back",
+    "Se devolverán {{amount}} al cliente.": "{{amount}} will be refunded to the customer.",
+    "Pedido #{{number}} aceptado": "Order #{{number}} accepted",
+    "Pedido #{{number}} rechazado": "Order #{{number}} rejected",
+    "Pedido #{{number}} rechazado · sin cargo": "Order #{{number}} rejected · no charge",
+    "Pedido #{{number}} listo": "Order #{{number}} ready",
+    "Pedido #{{number}} entregado": "Order #{{number}} collected",
+    "Pedido #{{number}} no recogido": "Order #{{number}} not collected",
+    "Pedido #{{number}} cancelado": "Order #{{number}} cancelled",
+    "Pedido #{{number}} cancelado · reembolso de {{amount}}": "Order #{{number}} cancelled · {{amount}} refunded",
+    "Pedido #{{number}} cancelado · devuelve {{amount}}": "Order #{{number}} cancelled · return {{amount}} to the customer"
   },
   "club": {
     "Al día": "Per day",
@@ -1441,7 +1465,6 @@
     "{{count}} socios": "{{count}} members",
     "Archivado": "Archived",
     "Editar": "Edit",
-    "Los socios actuales lo conservan hasta que cancelen. ¿Archivar?": "Current members keep it until they cancel. Archive?",
     "Archivar": "Archive",
     "Editar plan": "Edit plan",
     "Nombre": "Name",
@@ -1462,6 +1485,9 @@
     "Hoy no se ha canjeado nada del club en este local.": "Nothing from the club redeemed at this location today.",
     "Canjes de hoy": "Today's redemptions",
     "Deshecho": "Undone",
-    "Deshacer": "Undo"
+    "Deshacer": "Undo",
+    "Los socios actuales lo conservan hasta que cancelen.": "Current members keep it until they cancel.",
+    "El Club dejará de aparecer en tu carta; los socios actuales siguen.": "The Club will disappear from your menu; current members keep their membership.",
+    "¿Archivar «{{name}}»?": "Archive “{{name}}”?"
   }
 }

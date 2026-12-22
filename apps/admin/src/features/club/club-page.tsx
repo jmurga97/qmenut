@@ -1,4 +1,4 @@
-import { Badge, Button, Field, Input, Select } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, Field, Input, Select } from "@jmurga97/components";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -43,8 +43,8 @@ export function ClubPage() {
   const branch = useSelectedBranch();
   return (
     <div className="ming-stack">
-      {manage ? <Manage /> : null}
       {branch ? <Today branchId={branch.id} key={branch.id} /> : null}
+      {manage ? <Manage /> : null}
     </div>
   );
 }
@@ -52,6 +52,7 @@ export function ClubPage() {
 function Manage() {
   const { data } = useSuspenseQuery(trpc.admin.club.overview.queryOptions());
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
+  const active = data.plans.filter((plan) => !plan.archivedAt).length;
   return (
     <>
       {!data.enabled && (
@@ -88,7 +89,12 @@ function Manage() {
             editing !== "new" && editing?.id === plan.id ? (
               <PlanForm currency={data.currency} key={plan.id} plan={plan} onDone={() => setEditing(null)} />
             ) : (
-              <PlanRow key={plan.id} plan={plan} onEdit={editing === null ? () => setEditing(plan) : undefined} />
+              <PlanRow
+                key={plan.id}
+                last={active === 1}
+                plan={plan}
+                onEdit={editing === null ? () => setEditing(plan) : undefined}
+              />
             ),
           )}
         </EntityListCard>
@@ -98,11 +104,15 @@ function Manage() {
   );
 }
 
-function PlanRow({ plan, onEdit }: { plan: Plan; onEdit?: () => void }) {
+function PlanRow({ plan, last, onEdit }: { plan: Plan; last: boolean; onEdit?: () => void }) {
   const queryClient = useQueryClient();
+  const [confirm, setConfirm] = useState(false);
   const archive = useMutation(
     trpc.admin.club.archivePlan.mutationOptions({
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: trpc.admin.club.pathKey() }),
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({ queryKey: trpc.admin.club.pathKey() });
+        setConfirm(false);
+      },
       onError: (error) => toast.error(error.message),
     }),
   );
@@ -123,17 +133,26 @@ function PlanRow({ plan, onEdit }: { plan: Plan; onEdit?: () => void }) {
           <Button disabled={!onEdit} onClick={onEdit} size="sm" variant="secondary">
             {i18n.t("club___Editar")}
           </Button>
-          <Button
-            disabled={archive.isPending}
-            onClick={() => {
-              if (window.confirm(i18n.t("club___Los socios actuales lo conservan hasta que cancelen. ¿Archivar?")))
-                archive.mutate({ id: plan.id });
-            }}
-            size="sm"
-            variant="ghost"
-          >
+          <Button disabled={archive.isPending} onClick={() => setConfirm(true)} size="sm" variant="ghost">
             {i18n.t("club___Archivar")}
           </Button>
+          <ConfirmAction
+            cancelLabel={i18n.t("shared___Volver")}
+            confirmLabel={i18n.t("club___Archivar")}
+            message={
+              last
+                ? i18n.t("club___El Club dejará de aparecer en tu carta; los socios actuales siguen.")
+                : i18n.t("club___Los socios actuales lo conservan hasta que cancelen.")
+            }
+            onConfirm={() => archive.mutate({ id: plan.id })}
+            onOpenChange={(open) => {
+              if (!archive.isPending) setConfirm(open);
+            }}
+            open={confirm}
+            pending={archive.isPending}
+            pendingLabel={i18n.t("shared___Procesando…")}
+            title={i18n.t("club___¿Archivar «{{name}}»?", { name: plan.name })}
+          />
         </div>
       )}
     </li>

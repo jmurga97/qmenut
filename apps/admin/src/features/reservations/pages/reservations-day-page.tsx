@@ -224,6 +224,7 @@ function ConfirmDialog({ day }: { day: ReservationDayState }) {
       }}
       open
       pending={day.actionBusy}
+      pendingLabel={i18n.t("shared___Procesando…")}
       title={i18n.t("reservations___¿Cancelar esta reserva?")}
     />
   );
