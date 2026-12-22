@@ -13,10 +13,13 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
   );
-  const results = await new AxeBuilder({ page }).analyze();
-  const violations = results.violations.filter(
-    (violation) => violation.impact === "serious" || violation.impact === "critical",
-  );
+  // Fades inside shadow roots and iframes escape that wait, or start after it: a real violation is still there on a rescan.
+  await expect(async () => {
+    const results = await new AxeBuilder({ page }).analyze();
+    const violations = results.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical",
+    );
 
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+  }).toPass({ intervals: [500], timeout: 5000 });
 }
