@@ -99,7 +99,9 @@ test("an expired session cannot save a draft", async ({ page, browser }) => {
       headers: { Origin: "http://localhost:5174" },
     });
     await editor.getByRole("button", { name: "Guardar", exact: true }).click();
-    await expect(editor.locator("[data-sonner-toast][data-type=error]")).toBeVisible();
+    // The panel starts over at login instead of leaving a dead form on screen.
+    await expect(editor).toHaveURL(/localhost:5174\/login/);
+    await expect(editor.getByRole("textbox", { name: "Correo electrónico" })).toBeVisible();
     expect((await listDishes(page)).some((dish) => dish.name === name)).toBe(false);
   } finally {
     await context.close();
