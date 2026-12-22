@@ -27,9 +27,11 @@ test("navigates categories, dish details, highlights and languages @critical", a
   await expect(page).toHaveURL(/\/en\/destacados/);
   await expect(page.locator("qm-recommended-list")).toBeVisible();
   await page.getByRole("tab", { name: "Menu", exact: true }).click();
-  // The menu restores its scroll, so the header can be offscreen again (see above).
-  await page.locator(".home-scroll").evaluate((element) => element.scrollTo({ top: 0 }));
-  await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("en");
+  // The menu restores its scroll, sometimes after this one, and hides the header again (see above): scroll until it stays.
+  await expect(async () => {
+    await page.locator(".home-scroll").evaluate((element) => element.scrollTo({ top: 0 }));
+    await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("en", { timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await expectNoSeriousA11yViolations(page);
 });
 
