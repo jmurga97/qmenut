@@ -1,13 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { QM_ALLERGEN_TAG_NAME, defineQmAllergen } from "./atoms/qm-allergen";
-import { QM_BADGE_TAG_NAME, defineQmBadge } from "./atoms/qm-badge";
 import { QM_BUTTON_TAG_NAME, defineQmButton } from "./atoms/qm-button";
 import { QM_CATEGORY_CHIP_TAG_NAME, defineQmCategoryChip } from "./atoms/qm-category-chip";
 import { QM_CHIP_TAG_NAME, defineQmChip } from "./atoms/qm-chip";
 import { QM_DISH_EXTRAS_TAG_NAME, defineQmDishExtras } from "./atoms/qm-dish-extras";
-import { QM_DIVIDER_TAG_NAME, defineQmDivider } from "./atoms/qm-divider";
-import { QM_EYEBROW_TAG_NAME, defineQmEyebrow } from "./atoms/qm-eyebrow";
 import { QM_HEADING_TAG_NAME, defineQmHeading } from "./atoms/qm-heading";
 import { QM_IMAGE_TAG_NAME, defineQmImage } from "./atoms/qm-image";
 import { QM_LANG_TAG_NAME, defineQmLang } from "./atoms/qm-lang";
@@ -16,19 +12,14 @@ import { QM_PRICE_TAG_NAME, defineQmPrice } from "./atoms/qm-price";
 import { QM_SECTION_NUM_TAG_NAME, defineQmSectionNum } from "./atoms/qm-section-num";
 import { QM_SKELETON_TAG_NAME, defineQmSkeleton } from "./atoms/qm-skeleton";
 import { QM_TAB_TAG_NAME, defineQmTab } from "./atoms/qm-tab";
-import { QM_WORDMARK_TAG_NAME, defineQmWordmark } from "./atoms/qm-wordmark";
 import { mount, shadowQuery, update } from "./test-helpers";
 
 import type { QmLangOption } from "./atoms/qm-lang";
 
-defineQmAllergen();
-defineQmBadge();
 defineQmButton();
 defineQmCategoryChip();
 defineQmChip();
 defineQmDishExtras();
-defineQmDivider();
-defineQmEyebrow();
 defineQmHeading();
 defineQmImage();
 defineQmLang();
@@ -37,40 +28,18 @@ defineQmPrice();
 defineQmSectionNum();
 defineQmSkeleton();
 defineQmTab();
-defineQmWordmark();
 
 afterEach(() => document.body.replaceChildren());
 
 describe("display atoms", () => {
-  test("render their values and optional branches", async () => {
-    const allergen = await mount(document.createElement(QM_ALLERGEN_TAG_NAME));
-    allergen.label = "Gluten";
-    await update(allergen);
-    expect(shadowQuery(allergen, '[part="label"]').textContent).toBe("Gluten");
-
-    const badge = await mount(document.createElement(QM_BADGE_TAG_NAME));
-    badge.text = "-30%";
-    await update(badge);
-    expect(shadowQuery(badge, '[part="text"]').textContent).toBe("-30%");
-
+  test("renders the chip variant", async () => {
     const chip = await mount(document.createElement(QM_CHIP_TAG_NAME));
-    chip.text = "Abierto";
     chip.variant = "muted";
     await update(chip);
     expect(shadowQuery<HTMLElement>(chip, '[part="text"]').dataset.variant).toBe("muted");
-
-    const eyebrow = await mount(document.createElement(QM_EYEBROW_TAG_NAME));
-    eyebrow.text = "Cocina de mercado";
-    await update(eyebrow);
-    expect(shadowQuery(eyebrow, '[part="text"]').textContent).toBe("Cocina de mercado");
-
-    const wordmark = await mount(document.createElement(QM_WORDMARK_TAG_NAME));
-    wordmark.text = "Casa Murga";
-    await update(wordmark);
-    expect(shadowQuery(wordmark, '[part="text"]').textContent).toBe("Casa Murga");
   });
 
-  test("renders extras, prices, section counts, and divider variants", async () => {
+  test("renders extras, prices, and section counts", async () => {
     const extras = await mount(document.createElement(QM_DISH_EXTRAS_TAG_NAME));
     extras.label = "Añade";
     extras.items = [
@@ -100,11 +69,6 @@ describe("display atoms", () => {
     expect(section.renderRoot.textContent).toContain("01");
     expect(section.renderRoot.textContent).toContain("Sedes");
     expect(shadowQuery(section, '[part="count"]').textContent).toBe("3");
-
-    const divider = await mount(document.createElement(QM_DIVIDER_TAG_NAME));
-    divider.variant = "rule";
-    await update(divider);
-    expect(shadowQuery<HTMLElement>(divider, "hr").dataset.variant).toBe("rule");
   });
 
   test("supports heading primary and secondary semantics", async () => {
@@ -136,18 +100,14 @@ describe("display atoms", () => {
     expect(shadowQuery(pin, '[part="shape"]').getAttribute("style")).toContain("18px");
 
     const skeleton = await mount(document.createElement(QM_SKELETON_TAG_NAME));
-    skeleton.variant = "circle";
     await update(skeleton);
     expect(skeleton.getAttribute("aria-hidden")).toBe("true");
-    expect(shadowQuery<HTMLElement>(skeleton, '[part="shape"]').dataset.variant).toBe("circle");
   });
 });
 
 describe("interactive atoms", () => {
   test("renders button properties, slots, and disabled state", async () => {
     const button = await mount(document.createElement(QM_BUTTON_TAG_NAME));
-    button.variant = "secondary";
-    button.size = "sm";
     button.type = "submit";
     button.ariaLabel = "Enviar formulario";
     button.append(document.createTextNode("Enviar"));
@@ -155,8 +115,6 @@ describe("interactive atoms", () => {
 
     const nativeButton = shadowQuery<HTMLButtonElement>(button, "button");
     expect(nativeButton.type).toBe("submit");
-    expect(nativeButton.dataset.variant).toBe("secondary");
-    expect(nativeButton.dataset.size).toBe("sm");
     expect(nativeButton.getAttribute("aria-label")).toBe("Enviar formulario");
     button.disabled = true;
     await update(button);

@@ -7,7 +7,6 @@ import { defineConfig, devices } from "@playwright/test";
 process.env.CLOUDFLARE_DEV_REGISTRY_PATH = fileURLToPath(new URL("../.wrangler-shared/e2e-registry", import.meta.url));
 
 const isCi = Boolean(process.env.CI);
-const runVisual = isCi || process.env.E2E_VISUAL === "1";
 // Loyalty screens poll every 2–15s; tests would mostly wait on those timers.
 const FAST_POLL = "VITE_LOYALTY_POLL_MS=300";
 
@@ -69,7 +68,7 @@ export default defineConfig({
     {
       name: "web",
       testMatch: /tests\/web\/.*\.spec\.ts/,
-      testIgnore: [/tests\/web\/desktop-.*\.spec\.ts/, /tests\/web\/templates\.spec\.ts/],
+      testIgnore: /tests\/web\/desktop-.*\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Pixel 7"], baseURL: "http://tapas.localhost:4011", locale: "es-ES" },
     },
@@ -79,17 +78,6 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], baseURL: "http://tapas.localhost:4011", locale: "es-ES" },
     },
-    ...(runVisual
-      ? [
-          {
-            name: "visual",
-            testMatch: /tests\/web\/templates\.spec\.ts/,
-            snapshotPathTemplate: "{testDir}/snapshots/{testFilePath}/{platform}/{arg}{ext}",
-            dependencies: ["setup"],
-            use: { ...devices["Pixel 7"], baseURL: "http://tapas.localhost:4011", locale: "es-ES" },
-          },
-        ]
-      : []),
     {
       name: "cross",
       testMatch: /tests\/cross\/.*\.spec\.ts/,

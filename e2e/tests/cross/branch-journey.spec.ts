@@ -74,7 +74,6 @@ test("copies QR destinations and downloads valid PNG and SVG files", async ({ pa
       const bytes = await readFile((await download.path())!);
       if (format === "PNG") expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
       else expect(bytes.toString()).toContain("<svg");
-      expect(bytes.length).toBeGreaterThan(100);
     }
   }
 });

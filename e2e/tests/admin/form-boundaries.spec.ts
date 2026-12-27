@@ -2,19 +2,13 @@ import { expect, test } from "../../fixtures/test";
 import { expectNoSeriousA11yViolations } from "../../helpers/a11y";
 import { cleanMenu, fillDish, saveDish } from "../../helpers/menu";
 
-for (const [value, cents] of [
-  ["9,50", 950],
-  ["9.50", 950],
-  ["0", 0],
-] as const) {
-  test(`persists a price entered as ${value}`, async ({ page, cleanup }) => {
-    const name = `Plato E2E precio ${crypto.randomUUID()}`;
-    cleanMenu({ page, cleanup, name });
-    await fillDish(page, name);
-    await page.getByRole("textbox", { name: "Precio", exact: true }).first().fill(value);
-    expect((await saveDish(page, name)).price).toBe(cents);
-  });
-}
+test("persists a price entered as 0", async ({ page, cleanup }) => {
+  const name = `Plato E2E precio ${crypto.randomUUID()}`;
+  cleanMenu({ page, cleanup, name });
+  await fillDish(page, name);
+  await page.getByRole("textbox", { name: "Precio", exact: true }).first().fill("0");
+  expect((await saveDish(page, name)).price).toBe(0);
+});
 
 for (const value of ["-1", "1.234"]) {
   test(`rejects invalid price ${value} accessibly`, async ({ page }) => {

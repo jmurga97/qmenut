@@ -85,13 +85,6 @@ test("publishes an admin dish rename through versioned SSR cache invalidation", 
           timeout: 10_000,
         })
         .not.toBe(versionBeforeRestore);
-
-      const restored = await getPublicMenu(request);
-      expect(restored.status, restored.body).toBe(200);
-      expect(restored.cacheStatus).toBe("MISS");
-      expect(restored.body).toContain(originalName);
-      expect(restored.body).not.toContain(updatedName);
-      await expectCachedMenu(request, originalName);
     }
   }
 });

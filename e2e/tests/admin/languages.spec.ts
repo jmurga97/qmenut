@@ -29,11 +29,6 @@ test("adds and removes languages, protecting Spanish and scoping retranslation",
     expect(body).not.toContain("[EN-GB]");
     await page.goto("/languages");
     await expect(page.getByRole("button", { name: "Acciones para Français" })).toBeVisible();
-    await page.screenshot({
-      path: test.info().outputPath("languages-desktop.png"),
-      fullPage: true,
-      animations: "disabled",
-    });
     await page.getByRole("button", { name: "Acciones para Français" }).click();
     await expect(page.getByRole("menuitem", { name: "Retraducir contenido" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Eliminar" })).toBeVisible();
@@ -46,11 +41,6 @@ test("adds and removes languages, protecting Spanish and scoping retranslation",
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await expect(page.getByRole("button", { name: "Acciones para Français" })).toBeVisible();
-    await page.screenshot({
-      path: test.info().outputPath("languages-mobile.png"),
-      fullPage: true,
-      animations: "disabled",
-    });
   } finally {
     const removed = await callTrpcMutation(page, "admin.languages.remove", { languageCode: "fr" });
     expect(removed, removed.body).toMatchObject({ ok: true, status: 200 });
