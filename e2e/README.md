@@ -35,8 +35,7 @@ bunx --no-install playwright test --list
 
 Playwright arranca siempre su propia API (8787) y admin (5174), así que hay que parar
 `bun run dev` antes (`bun run dev:kill`); el Worker público se reutiliza si ya corre. El reset limpia D1/KV en el mismo almacenamiento local e invalida la caché
-pública sin detener los Workers. Las capturas visuales siguen siendo
-optativas con `E2E_VISUAL=1` o `CI`; sus baselines dependen del sistema operativo.
+pública sin detener los Workers.
 
 ## Matriz de recorridos añadidos
 
@@ -44,29 +43,39 @@ Los archivos están bajo `tests/`. `@critical` selecciona exactamente cinco hist
 que se ejecutan además en `critical-webkit` y `critical-firefox`. El resto conserva
 los proyectos Chromium actuales, incluido el perfil móvil de la carta pública.
 
-| Recorrido                                                          | Rol y estados                                                                         | Prueba                                         |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Carta, categorías, detalle, extras, alérgenos, idioma y destacados | Cliente; navegación, vuelta y foco                                                    | `web/navigation-journey.spec.ts` · `@critical` |
-| Categoría y plato con relaciones publicados                        | Administrador y cliente; guardar, reabrir, persistir                                  | `cross/menu-recovery.spec.ts` · `@critical`    |
-| Cancelar edición                                                   | Administrador y cliente; borrador descartado                                          | `cross/menu-recovery.spec.ts`                  |
-| Ocultar/reactivar un plato destacado                               | Staff y cliente; carta y destacados tras navegar                                      | `cross/menu-recovery.spec.ts`                  |
-| Guardado interrumpido antes de escribir                            | Administrador y cliente; error, datos conservados, reintento                          | `cross/menu-recovery.spec.ts` · `@critical`    |
-| Relaciones fallidas, respuesta perdida, pulsación repetida         | Administrador; recuperación sin duplicados                                            | `cross/menu-recovery.spec.ts`                  |
-| Canje completo por dos pantallas                                   | Cliente y staff; validación, saldo y polling sin recargar                             | `cross/loyalty-recovery.spec.ts` · `@critical` |
-| Rechazo y recuperación de tarjeta pendiente                        | Cliente y staff; rechazo, reload, contexto reabierto                                  | `cross/loyalty-recovery.spec.ts`               |
-| Segundo sello, saldo insuficiente y saldo exacto                   | Cliente; límites y ausencia de movimientos indebidos                                  | `cross/loyalty-recovery.spec.ts`               |
-| Solicitud doble, validación doble, cancelar frente a validar       | Dos pestañas o empleados; estado terminal y saldo coherentes                          | `cross/loyalty-recovery.spec.ts`               |
-| Sello sin conexión                                                 | Cliente; fallo visible y reintento explícito al reconectar                            | `cross/loyalty-recovery.spec.ts`               |
-| Tarjeta al visitar otro restaurante                                | Cliente; almacenamiento y token aislados                                              | `cross/loyalty-recovery.spec.ts`               |
-| Carta almacenada y ruta nunca visitada                             | Cliente offline; lectura o recuperación con destino e idioma                          | `web/offline.spec.ts`                          |
-| Cambio de sucursal y publicación                                   | Administrador y cliente; destino correcto y vuelta                                    | `cross/branch-journey.spec.ts`                 |
-| QR de carta y fidelización                                         | Administrador y cliente; copiar, navegar, PNG y SVG válidos                           | `cross/branch-journey.spec.ts`                 |
-| Cambio de restaurante                                              | Cuenta con dos restaurantes; caché y sucursal reiniciadas                             | `admin/access-journey.spec.ts`                 |
-| Alta y revocación de empleado                                      | Owner y empleado; UI y sesión abierta sin autorización                                | `admin/access-journey.spec.ts`                 |
-| Sesión caducada y plato eliminado                                  | Administrador; escritura rechazada y enlace profundo                                  | `admin/access-journey.spec.ts`                 |
-| Login y logout con Atrás                                           | Usuario anónimo/autenticado; teclado y sesión cerrada                                 | `admin/session-journey.spec.ts` · `@critical`  |
-| Precios y nombres                                                  | Administrador; coma, punto, cero, negativos, decimales, espacios, texto largo y emoji | `admin/form-boundaries.spec.ts`                |
-| Contenido vacío y traducción incompleta/desactivada                | Cliente; estados vacíos, navegación y fallback                                        | `cross/content-boundaries.spec.ts`             |
+| Recorrido                                                          | Rol y estados                                                            | Prueba                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| Carta, categorías, detalle, extras, alérgenos, idioma y destacados | Cliente; navegación, vuelta y foco                                       | `web/navigation-journey.spec.ts` · `@critical` |
+| Categoría y plato con relaciones publicados                        | Administrador y cliente; guardar, reabrir, persistir                     | `cross/menu-recovery.spec.ts` · `@critical`    |
+| Cancelar edición                                                   | Administrador y cliente; borrador descartado                             | `cross/menu-recovery.spec.ts`                  |
+| Ocultar/reactivar un plato destacado                               | Staff y cliente; carta y destacados tras navegar                         | `cross/menu-recovery.spec.ts`                  |
+| Guardado interrumpido antes de escribir                            | Administrador y cliente; error, datos conservados, reintento             | `cross/menu-recovery.spec.ts` · `@critical`    |
+| Relaciones fallidas, respuesta perdida, pulsación repetida         | Administrador; recuperación sin duplicados                               | `cross/menu-recovery.spec.ts`                  |
+| Canje completo por dos pantallas                                   | Cliente y staff; validación, saldo y polling sin recargar                | `cross/loyalty-recovery.spec.ts` · `@critical` |
+| Rechazo y recuperación de tarjeta pendiente                        | Cliente y staff; rechazo, reload, contexto reabierto                     | `cross/loyalty-recovery.spec.ts`               |
+| Segundo sello, saldo insuficiente y saldo exacto                   | Cliente; límites y ausencia de movimientos indebidos                     | `cross/loyalty-recovery.spec.ts`               |
+| Solicitud doble, validación doble, cancelar frente a validar       | Dos pestañas o empleados; estado terminal y saldo coherentes             | `cross/loyalty-recovery.spec.ts`               |
+| Sello sin conexión                                                 | Cliente; fallo visible y reintento explícito al reconectar               | `cross/loyalty-recovery.spec.ts`               |
+| Tarjeta al visitar otro restaurante                                | Cliente; almacenamiento y token aislados                                 | `cross/loyalty-recovery.spec.ts`               |
+| Carta almacenada y ruta nunca visitada                             | Cliente offline; lectura o recuperación con destino e idioma             | `web/offline.spec.ts`                          |
+| Cambio de sucursal y publicación                                   | Administrador y cliente; destino correcto y vuelta                       | `cross/branch-journey.spec.ts`                 |
+| QR de carta y fidelización                                         | Administrador y cliente; copiar, navegar, PNG y SVG válidos              | `cross/branch-journey.spec.ts`                 |
+| Cambio de restaurante                                              | Cuenta con dos restaurantes; caché y sucursal reiniciadas                | `admin/access-journey.spec.ts`                 |
+| Alta y revocación de empleado                                      | Owner y empleado; UI y sesión abierta sin autorización                   | `admin/access-journey.spec.ts`                 |
+| Sesión caducada y plato eliminado                                  | Administrador; escritura rechazada y enlace profundo                     | `admin/access-journey.spec.ts`                 |
+| Login y logout con Atrás                                           | Usuario anónimo/autenticado; teclado y sesión cerrada                    | `admin/session-journey.spec.ts` · `@critical`  |
+| Precios y nombres                                                  | Administrador; cero, negativos, decimales, espacios, texto largo y emoji | `admin/form-boundaries.spec.ts`                |
+| Contenido vacío y traducción incompleta/desactivada                | Cliente; estados vacíos, navegación y fallback                           | `cross/content-boundaries.spec.ts`             |
+
+## Tests que ya han cazado fallos reales
+
+No recortar sin sustituto: cada uno detectó un error de producto en diciembre de 2026.
+
+- `admin/a11y.spec.ts`: contraste de la navegación y control de galería sin etiqueta.
+- `admin/images.spec.ts` › "renders logo and gallery controls on the branch page": título de la galería perdido.
+- `cross/ordering.spec.ts` › "diner pays online and staff take the order to collection": estado del pedido atascado.
+- `cross/loyalty-recovery.spec.ts` › "two tabs request only one pending reward": dos canjes pendientes a la vez.
+- `packages/ui/src/theme/theme-defaults.test.ts`: contraste AA en los colores derivados.
 
 ## Aislamiento y sincronización
 

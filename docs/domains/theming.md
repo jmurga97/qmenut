@@ -56,7 +56,7 @@ Primitives:
 
 ## Dev template switcher
 
-`?template=<preset>` (dev only) overrides the tenant's preset; the keyboard shortcut cycles through `PRESETS`. The five original presets have seeds at `apps/api/seed/tenant-theme/*.localhost.json`, and `e2e/tests/web/templates.spec.ts` snapshots them.
+`?template=<preset>` (dev only) overrides the tenant's preset; the keyboard shortcut cycles through `PRESETS`. The five original presets have seeds at `apps/api/seed/tenant-theme/*.localhost.json`.
 
 ## Key files
 

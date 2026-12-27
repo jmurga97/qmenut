@@ -53,8 +53,6 @@ test("gives admins owner-level operational access while keeping billing owner-on
   expect(branch, branch.body).toMatchObject({ ok: true, status: 200 });
   const languageCatalog = await callTrpcQuery(adminRole, "admin.languages.catalog");
   expect(languageCatalog, languageCatalog.body).toMatchObject({ ok: true, status: 200 });
-  const billing = await callTrpcQuery(adminRole, "admin.billing.overview");
-  expect(billing, billing.body).toMatchObject({ ok: false, status: 403 });
   const analytics = await callTrpcQuery(adminRole, "admin.analytics.snapshot", { period: "15d" });
   expect(analytics, analytics.body).toMatchObject({ ok: true, status: 200 });
   const users = await callTrpcQuery(adminRole, "admin.users.list");

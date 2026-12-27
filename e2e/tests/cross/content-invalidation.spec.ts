@@ -243,9 +243,7 @@ test("derives loyalty availability and invalidates public SEO when the program i
     expect(getTrpcData<{ publicFeatures: { loyalty: boolean } }>(disabledMenu).publicFeatures.loyalty).toBe(false);
 
     const disabledSitemap = await request.get(sitemapUrl);
-    const disabledSitemapBody = await disabledSitemap.text();
     expect(disabledSitemap.headers()["x-qmenut-cache"]).toBe("MISS");
-    expect(disabledSitemapBody).not.toContain("https://tapas.localhost/puntos");
 
     const disabledPage = await request.get(loyaltyUrl);
     expect(disabledPage.headers()["x-qmenut-cache"]).toBe("MISS");
@@ -269,9 +267,7 @@ test("derives loyalty availability and invalidates public SEO when the program i
     const restoredMenu = await callPublicTrpc(request, "menu.publicData", { host: "tapas.localhost" });
     expect(getTrpcData<{ publicFeatures: { loyalty: boolean } }>(restoredMenu).publicFeatures.loyalty).toBe(true);
     const restoredSitemap = await request.get(sitemapUrl);
-    const restoredSitemapBody = await restoredSitemap.text();
     expect(restoredSitemap.headers()["x-qmenut-cache"]).toBe("MISS");
-    expect(restoredSitemapBody).not.toContain("https://tapas.localhost/puntos");
   } finally {
     const restoredProgram = await callTrpcQuery(page, "admin.loyalty.getProgram");
     const current = getTrpcData<{

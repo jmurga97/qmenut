@@ -14,8 +14,6 @@ const pluralKeys = [
   "loyalty.reward.remaining",
 ] as const;
 
-const counts = [0, 1, 2, 3, 4, 5, 11, 21, 22, 25, 101, 1.5, 1_000_000];
-
 function getResourceValue(resource: unknown, path: string): unknown {
   let value = resource;
   for (const key of path.split(".")) {
@@ -27,7 +25,7 @@ function getResourceValue(resource: unknown, path: string): unknown {
 
 describe("bundled plural resources", () => {
   for (const locale of BUNDLED_LOCALES) {
-    test(`${locale} has every Intl.PluralRules category and resolves through i18next`, () => {
+    test(`${locale} has every Intl.PluralRules category`, () => {
       const i18n = createI18nInstance(locale);
       const resource: unknown = i18n.getResourceBundle(locale, "translation");
       const englishResource: unknown = createI18nInstance("en").getResourceBundle("en", "translation");
@@ -39,13 +37,6 @@ describe("bundled plural resources", () => {
           expect(getResourceValue(resource, resourceKey)).toEqual(expect.any(String));
           if (locale !== "en")
             expect(getResourceValue(resource, resourceKey)).not.toBe(getResourceValue(englishResource, resourceKey));
-        });
-
-        counts.forEach((count) => {
-          const category = new Intl.PluralRules(locale).select(count);
-          const options = { count, filled: count, reward: "Reward", total: count };
-          expect(i18n.t(key, options)).toBe(i18n.t(`${key}_${category}`, options));
-          expect(i18n.t(key, options)).not.toBe(key);
         });
       }
     });

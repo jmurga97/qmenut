@@ -106,6 +106,10 @@ test("two tabs request only one pending reward", async ({ diner, staff }) => {
   await expect.poll(async () => (await card(diner)).card.stampsBalance).toBe(1);
   const second = await diner.context().newPage();
   await second.goto(LOYALTY_URL);
+  // Both tabs must offer the reward first: a tab that loads after the other's request opens on the pending screen.
+  for (const tab of [diner, second]) {
+    await expect(tab.getByRole("button", { name: "Canjear", exact: true }).first()).toBeVisible();
+  }
   await Promise.all([requestReward(diner), requestReward(second)]);
   expect((await card(second)).pendingRedemption?.id).toBe((await card(diner)).pendingRedemption?.id);
   const pending = getTrpcData<Array<{ email: string }>>(await callTrpcQuery(staff, "admin.loyalty.pendingRedemptions"));

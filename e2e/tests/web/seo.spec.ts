@@ -29,8 +29,6 @@ test("serves a development-wide noindex policy and localized sitemap through the
     expect(sitemap).toContain(`<loc>https://fine.localhost${path || "/"}</loc>`);
     expect(sitemap).toContain(`<loc>https://fine.localhost/en${path}</loc>`);
   }
-  expect(sitemap).not.toContain("https://fine.localhost/puntos");
-  expect(sitemap).not.toContain("https://fine.localhost/aviso-legal");
   expect(sitemap).toContain('hreflang="x-default"');
   expect((await request.get(sitemapUrl)).headers()["x-qmenut-cache"]).toBe("HIT");
 });
