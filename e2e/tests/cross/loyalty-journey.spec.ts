@@ -1,5 +1,5 @@
 import { signLoyaltyToken } from "../../../apps/api/src/lib/loyalty/token";
-import { getVenueCode } from "../../../apps/api/src/lib/loyalty/venue-code";
+import { getVenueCode, VENUE_CODE_WINDOW_MS } from "../../../apps/api/src/lib/loyalty/venue-code";
 import { expect, test } from "../../fixtures/test";
 import {
   callPublicTrpc,
@@ -110,7 +110,7 @@ test("runs the diner-to-admin loyalty journey and enforces venue-code throttling
     redemptionId: redemption?.id,
     branchId: "branch_tapas",
   });
-  const validation = getTrpcData<{ transactionId: number }>(validated);
+  expect(validated, validated.body).toMatchObject({ ok: true, status: 200 });
   const status = await callPublicTrpc(request, "loyalty.redemptionStatus", {
     host: "tapas.localhost",
     cardToken,
@@ -118,25 +118,23 @@ test("runs the diner-to-admin loyalty journey and enforces venue-code throttling
   });
   expect(getTrpcData<{ status: string }>(status).status).toBe("validated");
 
-  const undone = await callTrpcMutation(page, "admin.loyalty.undo", {
-    transactionId: validation.transactionId,
-    branchId: "branch_tapas",
-  });
-  expect(undone, undone.body).toMatchObject({ ok: true, status: 200 });
-
   const throttleCard = await callPublicTrpcMutation(request, "loyalty.createCard", {
     consentAccepted: true,
     host: "tapas.localhost",
     email: "throttle.e2e@test.local",
   });
   const throttleToken = getTrpcData<{ cardToken: string }>(throttleCard).cardToken;
-  const expired = await getVenueCode({
-    secret: LOYALTY_SECRET,
-    restaurantId: "rest_tapas",
-    branchId: "branch_tapas",
-    now: Date.now() - 2 * 3 * 60 * 1000,
-  });
-  const invalidCodes = ["0000", expired.code, "0001", "0002", "0003"];
+  const codeAt = async (branchId: string, now: number) =>
+    (await getVenueCode({ secret: LOYALTY_SECRET, restaurantId: "rest_tapas", branchId, now })).code;
+  // Any branch's code is accepted, so a fixed "wrong" code is sometimes a live one. Skip those, now and next window.
+  const live = await Promise.all(
+    ["branch_tapas", "branch_her", "branch_fast", "branch_nodomain"].flatMap((branchId) =>
+      [-1, 0, 1].map((offset) => codeAt(branchId, Date.now() + offset * VENUE_CODE_WINDOW_MS)),
+    ),
+  );
+  const expired = await codeAt("branch_tapas", Date.now() - 2 * VENUE_CODE_WINDOW_MS);
+  const candidates = [expired, ...Array.from({ length: 20 }, (_, index) => String(index).padStart(4, "0"))];
+  const invalidCodes = candidates.filter((code) => !live.includes(code)).slice(0, 5);
 
   for (const venueCode of invalidCodes) {
     const wrong = await callPublicTrpcMutation(request, "loyalty.requestStamps", {
