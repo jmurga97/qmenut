@@ -1,10 +1,6 @@
 import { getCardState } from "@qmenut/db/repositories/customers.repository";
 import { getLoyaltyProgram, getReward } from "@qmenut/db/repositories/loyalty-admin.repository";
-import {
-  createRedemption,
-  expireStaleRedemptions,
-  findPendingRedemption,
-} from "@qmenut/db/repositories/loyalty-ledger.repository";
+import { createRedemption, expireStaleRedemptions } from "@qmenut/db/repositories/loyalty-ledger.repository";
 import { TRPCError } from "@trpc/server";
 
 import { resolveCard } from "./resolve-card";
@@ -58,12 +54,6 @@ export async function requestRedemption({
 
   await expireStaleRedemptions({ db, restaurantId: tenant.restaurantId, olderThanMs: REDEMPTION_TTL_MS });
 
-  const existing = await findPendingRedemption({ db, restaurantId: tenant.restaurantId, customerId });
-
-  if (existing) {
-    throw new TRPCError({ code: "CONFLICT", message: "Ya hay un canje pendiente" });
-  }
-
   const createdAt = Date.now();
   const redemptionId = await createRedemption({
     db,
@@ -73,6 +63,10 @@ export async function requestRedemption({
     rewardId,
     cost: reward.cost,
   });
+
+  if (!redemptionId) {
+    throw new TRPCError({ code: "CONFLICT", message: "Ya hay un canje pendiente" });
+  }
 
   await emitNotification({
     db,
