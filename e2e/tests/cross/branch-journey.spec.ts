@@ -57,9 +57,10 @@ test("copies QR destinations and downloads valid PNG and SVG files", async ({ pa
   for (const target of ["Carta", "Fidelización"]) {
     await selectMingOption(page, "Destino del QR", target);
     await page.getByRole("button", { name: "Copiar URL" }).click();
-    await expect(page.getByText("URL copiada.", { exact: true })).toBeVisible();
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe(`https://her.localhost/${target === "Carta" ? "" : "puntos"}?utm_source=qr`);
+    // The first target's toast can still be up, so the clipboard tells when this copy landed.
+    await expect(page.getByText("URL copiada.", { exact: true }).first()).toBeVisible();
+    const copied = `https://her.localhost/${target === "Carta" ? "" : "puntos"}?utm_source=qr`;
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(copied);
     const local = new URL(copied);
     local.protocol = "http:";
     local.port = "4011";

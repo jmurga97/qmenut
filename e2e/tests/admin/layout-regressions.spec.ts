@@ -61,7 +61,7 @@ test("does not emit runtime or server errors while visiting admin routes", async
 
   for (const route of ADMIN_ROUTES) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
-    await page.locator(".admin-page").waitFor();
+    await page.locator(".admin-page:not([aria-busy])").waitFor();
   }
 
   expect(errors).toEqual([]);
