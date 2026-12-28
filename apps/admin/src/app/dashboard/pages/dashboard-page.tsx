@@ -37,7 +37,7 @@ export function DashboardPage() {
   const canToggleAvailability = useCan("menu.toggleDishAvailability");
   const canExchangeRates = useCan("exchangeRates.write") && tenant.restaurant.sourceCurrency === "USD";
   return (
-    <div className={"ming-page admin-page admin-dashboard"}>
+    <div className={"ming-page admin-page"}>
       <PageHeader
         actions={
           <>

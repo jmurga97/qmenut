@@ -15,7 +15,7 @@ export function RouteErrorState({ error }: ErrorComponentProps) {
   useEffect(() => queryErrorReset.reset(), [queryErrorReset]);
   return (
     <div className={"admin-state-shell admin-state-error"}>
-      <div className="admin-state-eyebrow">{i18n.t("shared___Error")}</div>
+      <div className="ming-eyebrow">{i18n.t("shared___Error")}</div>
       <h1>{i18n.t("shared___No hemos podido cargar esta vista.")}</h1>
       <p>{getErrorMessage(error)}</p>
       <div className="admin-topbar-actions">

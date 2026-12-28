@@ -149,6 +149,7 @@ export function ImageGalleryControl({
                 aria-label={i18n.t("images___Reordenar {{name}}. Arrastra, o usa las flechas para moverla.", { name })}
                 className={"admin-photo-list__handle"}
                 disabled={disabled || !canReorder}
+                iconOnly
                 draggable={!disabled && canReorder}
                 onDragStart={(event) => {
                   if (locked()) {
@@ -212,7 +213,9 @@ export function ImageGalleryControl({
               </div>
               <div className={"admin-photo-list__actions"}>
                 <Button
-                  variant={"secondary"}
+                  iconOnly
+                  size={"sm"}
+                  variant={"ghost"}
                   aria-label={i18n.t("images___Usar {{name}} como portada", { name })}
                   disabled={disabled || !canReorder || index === 0}
                   onClick={() => move(draft.id, 0)}
@@ -222,7 +225,9 @@ export function ImageGalleryControl({
                   <StarIcon />
                 </Button>
                 <Button
-                  variant={"secondary"}
+                  iconOnly
+                  size={"sm"}
+                  variant={"ghost"}
                   aria-label={i18n.t("images___Reemplazar {{name}}", { name })}
                   disabled={disabled || (coverOnly && index !== 0)}
                   onClick={() => {
@@ -235,9 +240,10 @@ export function ImageGalleryControl({
                   <ImageIcon />
                 </Button>
                 <Button
-                  variant={"secondary"}
+                  iconOnly
+                  size={"sm"}
+                  variant={"ghost"}
                   aria-label={i18n.t("images___Quitar {{name}}", { name })}
-                  className={"admin-photo-list__remove"}
                   disabled={disabled}
                   onClick={() => remove(draft.id, index)}
                   title={i18n.t("images___Quitar")}
@@ -263,7 +269,7 @@ export function ImageGalleryControl({
       <input
         accept={"image/jpeg,image/png,image/webp"}
         aria-label={i18n.t("images___Reemplazar")}
-        className="admin-visually-hidden"
+        className="sr-only"
         disabled={disabled}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
@@ -274,7 +280,7 @@ export function ImageGalleryControl({
         tabIndex={-1}
         type={"file"}
       />
-      <span aria-live={"polite"} className="admin-visually-hidden">
+      <span aria-live={"polite"} className="sr-only">
         {announcement}
       </span>
     </section>

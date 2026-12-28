@@ -90,7 +90,7 @@ export function ImageFilePicker({
         aria-describedby={descriptionId}
         aria-invalid={Boolean(message)}
         aria-label={label}
-        className="admin-visually-hidden"
+        className="sr-only"
         disabled={disabled}
         multiple={multiple}
         onChange={(event) => {

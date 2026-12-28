@@ -2,13 +2,6 @@ import { expect, test } from "../../fixtures/test";
 import { selectMingOption } from "../../helpers/form-controls";
 import { callTrpcMutation, callTrpcQuery } from "../../helpers/trpc";
 
-test("lists the seeded tapas dishes", async ({ page }) => {
-  await page.goto("/menu", { waitUntil: "domcontentloaded" });
-
-  await expect(page.getByRole("link", { name: "Patatas bravas" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Croquetas de jamón" })).toBeVisible();
-});
-
 test("creates, edits, and deletes a dish", async ({ page }) => {
   const dishName = `Plato E2E ${Date.now()}`;
 

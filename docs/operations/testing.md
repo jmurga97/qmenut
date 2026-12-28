@@ -46,16 +46,15 @@ already in use still fails fast: stop that server.
 
 ## Projects
 
-| Project            | Device          | Scope                                        |
-| ------------------ | --------------- | -------------------------------------------- |
-| `setup`            | Desktop Chrome  | OTP sign-in → `.auth/admin.json`             |
-| `admin`            | Desktop Chrome  | `tests/admin`                                |
-| `web`              | Pixel 7         | `tests/web` (mobile)                         |
-| `web-desktop`      | Desktop Chrome  | `desktop-*.spec.ts`                          |
-| `cross`            | Desktop Chrome  | `tests/cross` (admin → public journeys)      |
-| `critical-webkit`  | iPhone 13       | `@critical` only                             |
-| `critical-firefox` | Desktop Firefox | `@critical` only                             |
-| `visual`           | Pixel 7         | Template snapshots; only with `E2E_VISUAL=1` |
+| Project            | Device          | Scope                                   |
+| ------------------ | --------------- | --------------------------------------- |
+| `setup`            | Desktop Chrome  | OTP sign-in → `.auth/admin.json`        |
+| `admin`            | Desktop Chrome  | `tests/admin`                           |
+| `web`              | Pixel 7         | `tests/web` (mobile)                    |
+| `web-desktop`      | Desktop Chrome  | `desktop-*.spec.ts`                     |
+| `cross`            | Desktop Chrome  | `tests/cross` (admin → public journeys) |
+| `critical-webkit`  | iPhone 13       | `@critical` only                        |
+| `critical-firefox` | Desktop Firefox | `@critical` only                        |
 
 ## Identities
 
@@ -67,14 +66,6 @@ Every provisioned account uses OTP `000000` while `DEV_FIXED_OTP=true` (local, E
 | `admin.e2e@test.local`  | Tapas admin |
 | `staff.e2e@test.local`  | Tapas staff |
 | `owner.fine@test.local` | Fine owner  |
-
-## Visual snapshots
-
-Baselines are per OS (`snapshots/{test}/{platform}/`). Supported baseline: macOS, generated locally. For Linux, run the whole `visual` project in a pinned container; never rename macOS images.
-
-```bash
-E2E_VISUAL=1 bun run test:e2e -- --project=visual
-```
 
 ## Not covered
 

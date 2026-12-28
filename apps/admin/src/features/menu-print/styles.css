@@ -1,46 +1,18 @@
-.admin-print-tabs {
-  display: flex;
-  gap: 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.admin-print-tabs button {
-  padding: 0.75rem 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--muted-foreground);
-  font-size: var(--admin-text-body-sm);
-  cursor: pointer;
-}
-
-.admin-print-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--foreground);
-  color: var(--foreground);
-}
-
-.admin-print-tabs button:focus-visible,
 .menu-print-controls input:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
 .menu-print-editor {
   display: grid;
   grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
   align-items: start;
-  gap: 2rem;
+  gap: var(--admin-gutter);
 }
 
 .menu-print-controls {
   display: grid;
-  gap: 1.25rem;
-  padding: 1.5rem;
-}
-
-.menu-print-controls h2 {
-  margin: 0.3rem 0 0.5rem;
-  font-size: var(--admin-text-heading);
+  gap: var(--ming-space-5);
 }
 
 .menu-print-controls p {
@@ -56,7 +28,7 @@
 }
 
 .menu-print-controls legend {
-  margin-bottom: 0.65rem;
+  margin-bottom: var(--ming-space-2);
   font-size: var(--admin-text-body-sm);
   font-weight: 600;
 }
@@ -71,9 +43,9 @@
 .menu-print-formats label {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem;
-  margin-bottom: 0.5rem;
+  gap: var(--ming-space-3);
+  padding: var(--ming-space-3);
+  margin-bottom: var(--ming-space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   cursor: pointer;
@@ -91,7 +63,7 @@
 }
 
 .menu-print-formats small {
-  margin-top: 0.2rem;
+  margin-top: var(--ming-space-1);
   font-size: var(--admin-text-caption);
   color: var(--muted-foreground);
 }
@@ -99,8 +71,8 @@
 .menu-print-categories label {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.6rem 0;
+  gap: var(--ming-space-3);
+  padding: var(--ming-space-2) 0;
   cursor: pointer;
   font-size: var(--admin-text-body-sm);
 }
@@ -116,7 +88,7 @@
 }
 
 .menu-print-controls .menu-print-status {
-  padding: 0.75rem;
+  padding: var(--ming-space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -145,12 +117,12 @@
 
 .menu-print-preview {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--admin-gutter);
   min-width: 0;
 }
 
 .menu-print-side__label {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--ming-space-3);
   color: var(--muted-foreground);
   font-size: var(--admin-text-caption);
 }

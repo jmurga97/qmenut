@@ -21,10 +21,6 @@
   background: var(--card);
 }
 
-.admin-login-header {
-  padding-block-end: 1.5rem;
-}
-
 .admin-login-form {
   display: grid;
   gap: var(--ming-space-4);
@@ -45,14 +41,14 @@
   background: none;
   color: var(--foreground);
   font: inherit;
-  font-weight: 550;
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .admin-login-resend button:focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -79,7 +75,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ming-space-4);
-  padding-block-start: 1rem;
+  padding-block-start: var(--ming-space-4);
   border-block-start: 1px solid var(--border);
 }
 
@@ -97,8 +93,8 @@
   font: inherit;
   text-align: start;
   transition:
-    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-color var(--ming-duration-fast) var(--ming-ease),
+    background-color var(--ming-duration-fast) var(--ming-ease);
 }
 
 .admin-select-restaurant-option:hover:not(:disabled) {
@@ -106,7 +102,7 @@
 }
 
 .admin-select-restaurant-option:focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -117,7 +113,7 @@
 
 .admin-select-restaurant-name {
   overflow: hidden;
-  font-weight: 550;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -154,8 +150,8 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   transition:
-    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-color var(--ming-duration-fast) var(--ming-ease),
+    background-color var(--ming-duration-fast) var(--ming-ease);
 }
 .admin-otp-field__slot::placeholder {
   color: var(--muted-foreground);
@@ -165,7 +161,7 @@
   border-color: color-mix(in srgb, var(--input) 55%, var(--foreground));
 }
 .admin-otp-field__slot:focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 .admin-otp-field__slot:disabled,

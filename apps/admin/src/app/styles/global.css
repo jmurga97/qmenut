@@ -44,17 +44,21 @@ body {
   overscroll-behavior: contain;
 }
 .admin-trial-banner {
-  margin: var(--ming-space-4) clamp(var(--ming-space-4), 2.5vw, var(--ming-space-6)) 0;
+  margin-block-end: var(--admin-gutter);
 }
 .admin-page {
+  --ming-button-icon-size: 2rem;
   min-height: 100%;
+}
+@media (pointer: coarse) {
+  .admin-page {
+    --ming-button-icon-size: 2.75rem;
+  }
 }
 
 .admin-page-header {
   max-inline-size: var(--ming-page-wide);
 }
-.admin-page-header h2,
-.admin-page-header h3,
 .admin-state-shell h1 {
   margin: 0;
   color: var(--foreground);
@@ -87,22 +91,6 @@ body {
   color: var(--muted-foreground);
   line-height: 1.55;
 }
-.admin-kicker,
-.admin-state-eyebrow,
-.admin-sidebar-kicker {
-  color: var(--muted-foreground);
-  font-size: var(--admin-text-label);
-  font-weight: 500;
-  letter-spacing: 0.055em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.admin-page-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: var(--ming-space-4);
-}
 .admin-card,
 .admin-empty-state,
 .admin-state-shell {
@@ -110,7 +98,7 @@ body {
   display: grid;
   min-inline-size: 0;
   gap: var(--ming-space-4);
-  padding: clamp(var(--ming-space-4), 2.5vw, var(--ming-space-6));
+  padding: var(--admin-gutter);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -120,20 +108,23 @@ body {
   min-height: calc(100dvh - 4rem);
   padding: calc(var(--ming-space-6) * 3) clamp(var(--ming-space-5), 8vw, calc(var(--ming-space-6) * 3));
 }
+/* Any text link in a page is underlined, with or without the class. :where() lets rows and tabs opt out. */
+:where(.admin-main-slot a:not([class])),
 .admin-link {
   color: var(--foreground);
+  text-decoration-line: underline;
   text-decoration-color: color-mix(in srgb, var(--ming-service) 45%, transparent);
   text-underline-offset: 0.22em;
   transition:
-    color 140ms cubic-bezier(0.16, 1, 0.3, 1),
-    text-decoration-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    color var(--ming-duration-fast) var(--ming-ease),
+    text-decoration-color var(--ming-duration-fast) var(--ming-ease);
 }
 .admin-link:hover {
   color: var(--foreground);
   text-decoration-color: var(--ming-link);
 }
-.admin-page-header .admin-kicker .admin-link {
-  text-decoration-line: underline;
+.ming-eyebrow + h2 {
+  margin-block-start: var(--ming-space-1);
 }
 .admin-toolbar {
   display: flex;
@@ -148,63 +139,49 @@ body {
   gap: var(--ming-space-3);
   align-items: center;
 }
-.admin-inline-button {
-  inline-size: fit-content;
+/* One tab strip for routes (links) and panels (buttons). It scrolls sideways instead of widening the page. */
+.admin-tabs {
+  display: flex;
+  gap: var(--ming-space-5);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+  scrollbar-width: thin;
 }
-.admin-section-tabs {
+.admin-tabs > * {
+  display: flex;
+  flex: none;
+  gap: var(--ming-space-2);
+  align-items: baseline;
+  padding-block: var(--ming-space-3);
+  border-block-end: 2px solid transparent;
+  color: var(--muted-foreground);
+  font-size: var(--admin-text-body-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.admin-tabs > :hover {
+  color: var(--foreground);
+}
+.admin-tabs > :is([aria-current="page"], [aria-selected="true"]) {
+  border-color: var(--foreground);
+  color: var(--foreground);
+  scroll-initial-target: nearest;
+}
+.admin-tabs > :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+nav.admin-tabs {
   position: sticky;
   z-index: 5;
   top: 0;
-  display: flex;
-  gap: 0;
-  padding: 0 var(--ming-space-4);
-  overflow: clip;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-}
-
-.admin-section-tab {
-  position: relative;
-  min-width: 0;
-  flex: 1 1 0;
-  padding: var(--ming-space-3) var(--ming-space-4);
-  border: 0;
-  color: var(--muted-foreground);
-  font-size: var(--admin-text-body-sm);
-  font-weight: 550;
-  text-decoration: none;
-  text-align: center;
-}
-
-.admin-section-tab:hover {
-  color: var(--foreground);
-}
-
-.admin-section-tab[aria-current="page"] {
-  color: var(--foreground);
-}
-
-.admin-section-tab[aria-current="page"]::after {
-  position: absolute;
-  inset: auto 1rem -1px;
-  height: 0.1875rem;
-  background: var(--ming-service);
-  content: "";
-}
-
-@media (min-width: 960px) {
-  .admin-section-tabs {
-    padding-inline: var(--ming-space-6);
-  }
-
-  .admin-section-tab {
-    flex: 0 0 auto;
-    text-align: start;
-  }
 }
 /* Landscape phones: the few rows of height go to the editor, not to the tabs. */
 @media (max-height: 30rem) {
-  .admin-section-tabs {
+  nav.admin-tabs {
     position: static;
   }
 }
@@ -213,14 +190,14 @@ body {
 .admin-master-detail {
   display: grid;
   align-items: start;
-  gap: var(--ming-space-5);
+  gap: var(--admin-gutter);
 }
 .admin-master-list,
 .admin-detail-pane,
 .admin-detail {
   display: grid;
   min-inline-size: 0;
-  gap: var(--ming-space-5);
+  gap: var(--admin-gutter);
 }
 /* One column at a time on narrow screens: the list until an item opens, then only its editor. */
 @container (max-width: 51.99rem) {
@@ -236,8 +213,8 @@ body {
   }
   .admin-master-list {
     position: sticky;
-    top: 0;
-    max-block-size: calc(100dvh - 8rem);
+    top: calc(3rem + var(--admin-gutter));
+    max-block-size: calc(100dvh - 8.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
@@ -261,13 +238,22 @@ body {
   border-block-end: 1px solid var(--border);
   text-align: start;
   vertical-align: middle;
+  white-space: nowrap;
 }
 .admin-table th {
   color: var(--muted-foreground);
+  font-family: var(--font-mono);
   font-size: var(--admin-text-label);
   font-weight: 500;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+/* Outer cells line up with the card title. */
+.admin-table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.admin-table :is(th, td):last-child {
+  padding-inline-end: 0;
 }
 .admin-table tbody tr:last-child td {
   border-block-end: 0;
@@ -275,14 +261,8 @@ body {
 .admin-table-primary {
   font-weight: 500;
 }
-.admin-table td:first-child {
+.admin-table--stacked td:first-child {
   inline-size: 48%;
-}
-.admin-table td:nth-child(2) {
-  white-space: nowrap;
-}
-.admin-table-create-row {
-  background: var(--card);
 }
 .admin-table-actions {
   display: flex;
@@ -290,15 +270,6 @@ body {
   gap: var(--ming-space-2);
   justify-content: flex-end;
 }
-.admin-sr-only {
-  position: absolute;
-  overflow: hidden;
-  inline-size: 1px;
-  block-size: 1px;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 .admin-editor-shell {
   display: grid;
   gap: var(--ming-space-5);
@@ -307,7 +278,7 @@ body {
 .admin-branch-page .admin-editor-shell,
 .admin-theme-page .admin-editor-shell {
   width: 100%;
-  padding: clamp(var(--ming-space-4), 3vw, var(--ming-space-6));
+  padding: var(--admin-gutter);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -339,6 +310,9 @@ body {
   padding-block-start: 0;
   border-block-start: 0;
 }
+.admin-editor-section:last-child {
+  padding-block-end: 0;
+}
 .admin-form-grid--two {
   display: grid;
   gap: var(--ming-space-4);
@@ -366,13 +340,22 @@ body {
   border-radius: var(--ming-radius-control);
   background: var(--card);
 }
+/* Rows run edge to edge in their card: text lines up with the title, the hover fill and dot use the gutter. */
 .admin-list {
   display: grid;
-  margin: 0;
+  margin: 0 calc(var(--admin-gutter) * -1);
   padding: 0;
   list-style: none;
 }
-/* Rows bleed into the card gutter so the hover fill and the dot have room. */
+.admin-list:last-child {
+  margin-block-end: calc(var(--admin-gutter) * -1);
+}
+.admin-list > li {
+  padding-inline: var(--admin-gutter);
+}
+.admin-list > li:last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
 .admin-list-item {
   position: relative;
   display: flex;
@@ -380,10 +363,9 @@ body {
   gap: var(--ming-space-4);
   align-items: center;
   justify-content: space-between;
-  margin-inline: calc(var(--ming-space-4) * -1);
-  padding: var(--ming-space-3) var(--ming-space-4);
+  padding-block: var(--ming-space-3);
   border-block-start: 1px solid var(--border);
-  transition: background-color 150ms ease;
+  transition: background-color var(--ming-duration-fast) var(--ming-ease);
 }
 .admin-list-actions {
   display: flex;
@@ -391,13 +373,16 @@ body {
   gap: var(--ming-space-1);
   align-items: center;
 }
-/* Ming has no icon-only button size; square the sm buttons so the row fits the narrow list column. */
-.admin-list-actions > button {
-  width: 2rem;
-  padding-inline: 0;
-}
 .admin-list-group {
-  padding-block-start: var(--ming-space-4);
+  padding-block: var(--ming-space-4) var(--ming-space-2);
+}
+/* An action hugs its label; only a grid would stretch it across the card. */
+:is(.admin-card, .admin-editor-section, .admin-schedule-day, .reservations-closures form) > button {
+  justify-self: start;
+}
+/* The name takes the free space, so status and actions always sit together on the end side. */
+.admin-list-item > :is(.admin-list-label, .admin-list-text) {
+  margin-inline-end: auto;
 }
 .admin-list-text {
   display: grid;
@@ -444,7 +429,7 @@ body {
 .admin-list-item:has(.admin-list-label[aria-current="page"])::before {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: calc((var(--ming-space-4) - var(--ming-dot)) / 2);
+  inset-inline-start: calc((var(--admin-gutter) - var(--ming-dot)) / 2);
   inline-size: var(--ming-dot);
   block-size: var(--ming-dot);
   border-radius: var(--ming-radius-pill);
@@ -457,43 +442,11 @@ body {
   font-size: var(--admin-text-body-sm);
 }
 
-.admin-field {
-  display: grid;
-  gap: var(--ming-space-2);
-}
-.admin-field > span {
-  color: var(--foreground);
-  font-size: var(--admin-text-body-sm);
-  font-weight: 500;
-}
-.admin-field input {
-  min-height: 2.625rem;
-  border: 1px solid var(--input);
-  border-radius: var(--ming-radius-control);
-  background: var(--card);
-  color: var(--foreground);
-  padding: var(--ming-space-2) var(--ming-space-3);
-  outline: none;
-}
-.admin-field input:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 .admin-form-checkbox {
   display: flex;
   min-width: 0;
   align-items: center;
 }
-.admin-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Loading placeholders pulse in opacity only: no shimmer gradient, no layout movement. */
 .admin-skeleton {
   display: block;
@@ -504,6 +457,16 @@ body {
   border-radius: var(--ming-radius-control);
   background: var(--accent);
   animation: admin-skeleton-pulse 1.6s ease-in-out infinite;
+}
+/* OverviewPanel gives its title the dialog size and sets notes in the 28px figure face; bring both to the page roles. */
+.admin-overview h2 {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.admin-overview dd small {
+  display: block;
+  font: 400 var(--admin-text-caption) / 1.4 var(--font-sans);
+  letter-spacing: normal;
 }
 /* OverviewPanel's own loading state keeps the real labels; its placeholder values pulse like skeletons. */
 .admin-overview-skeleton dd {
@@ -523,7 +486,7 @@ body {
 /* Previous data stays on screen while a new period or filter loads in the background. */
 .admin-refreshing {
   opacity: 0.55;
-  transition: opacity 150ms ease-out;
+  transition: opacity var(--ming-duration-fast) var(--ming-ease);
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-card,
@@ -545,7 +508,7 @@ body {
 }
 .admin-sidebar-identity {
   display: grid;
-  gap: var(--ming-space-3);
+  gap: var(--ming-space-2);
   min-width: 0;
 }
 .admin-sidebar-title {
@@ -560,6 +523,9 @@ body {
   gap: var(--ming-space-2);
   min-width: 0;
 }
+.admin-branch-select > .ming-eyebrow {
+  margin-block-start: var(--ming-space-2);
+}
 .admin-sidebar-domain {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -568,9 +534,11 @@ body {
   font-family: var(--font-mono);
   font-size: var(--admin-text-label);
 }
+/* Footer text shares the identity block's left edge; button fills use the inset. */
 .admin-sidebar-footer {
   display: grid;
   gap: var(--ming-space-2);
+  padding-inline: var(--ming-space-2);
 }
 .admin-sidebar-footer a {
   color: var(--foreground);
@@ -578,8 +546,9 @@ body {
   text-underline-offset: var(--ming-space-1);
 }
 .admin-sidebar-footer button {
-  width: 100%;
   justify-content: flex-start;
+  margin-inline: calc(var(--ming-space-2) * -1);
+  padding-inline: var(--ming-space-2);
 }
 .admin-topbar {
   display: flex;
@@ -615,9 +584,8 @@ body {
   position: sticky;
   z-index: 2;
   inset-block-end: 0;
-  margin: 0 calc(clamp(var(--ming-space-4), 3vw, var(--ming-space-6)) * -1)
-    calc(clamp(var(--ming-space-4), 3vw, var(--ming-space-6)) * -1);
-  padding: var(--ming-space-3) clamp(var(--ming-space-4), 3vw, var(--ming-space-6));
+  margin: 0 calc(var(--admin-gutter) * -1) calc(var(--admin-gutter) * -1);
+  padding: var(--ming-space-3) var(--admin-gutter);
   border-block-start: 1px solid var(--border);
   background: var(--card);
 }
@@ -644,17 +612,17 @@ body {
   }
 
   /* Tables become stacked rows: name on top, the rest on one line underneath. */
-  .admin-table {
+  .admin-table--stacked {
     min-inline-size: 0;
   }
-  .admin-table thead {
+  .admin-table--stacked thead {
     position: absolute;
     overflow: hidden;
     inline-size: 1px;
     block-size: 1px;
     clip-path: inset(50%);
   }
-  .admin-table tr {
+  .admin-table--stacked tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: var(--ming-space-2) var(--ming-space-3);
@@ -662,17 +630,17 @@ body {
     padding-block: var(--ming-space-3);
     border-block-end: 1px solid var(--border);
   }
-  .admin-table tbody tr:last-child {
+  .admin-table--stacked tbody tr:last-child {
     border-block-end: 0;
   }
-  .admin-table th,
-  .admin-table td,
-  .admin-table td:first-child {
+  .admin-table--stacked th,
+  .admin-table--stacked td,
+  .admin-table--stacked td:first-child {
     inline-size: auto;
     padding: 0;
     border: 0;
   }
-  .admin-table td:first-child {
+  .admin-table--stacked td:first-child {
     grid-column: 1 / -1;
   }
 
@@ -718,40 +686,6 @@ body {
 .admin-translation-toolbar > :first-child {
   flex: 1 1 16rem;
   max-inline-size: var(--ming-toolbar-search);
-}
-.admin-translation-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ming-space-1);
-}
-.admin-translation-tabs {
-  display: flex;
-  gap: var(--ming-space-5);
-  overflow-x: auto;
-  border-block-end: 1px solid var(--border);
-  scrollbar-width: thin;
-}
-.admin-translation-tabs > button {
-  display: flex;
-  flex: 0 0 auto;
-  gap: var(--ming-space-2);
-  align-items: baseline;
-  padding-block: var(--ming-space-3);
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: transparent;
-  color: var(--muted-foreground);
-  font-size: var(--admin-text-body-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.admin-translation-tabs > button[aria-selected="true"] {
-  border-block-end-color: var(--foreground);
-  color: var(--foreground);
-}
-.admin-translation-tabs > button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
 }
 .admin-translation-tab-count {
   font-variant-numeric: tabular-nums;
@@ -834,7 +768,7 @@ body {
   position: sticky;
   z-index: 3;
   inset-block-end: 0;
-  padding: var(--ming-space-3) var(--ming-space-4);
+  padding: var(--ming-space-3) var(--admin-gutter);
   border: 1px solid var(--border);
   background: var(--card);
 }

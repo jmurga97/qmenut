@@ -1,7 +1,8 @@
-import { Button, SearchField } from "@jmurga97/components";
+import { SearchField } from "@jmurga97/components";
 import { useState } from "react";
 
 import { i18n } from "~/lib/i18n";
+import { SegmentedToggle } from "~/shared/components/controls/segmented-toggle";
 import { FormActions } from "~/shared/components/forms/form-actions";
 import { useCan } from "~/shared/hooks/use-can";
 import { useEditorGuard } from "~/shared/hooks/use-editor-guard";
@@ -94,10 +95,10 @@ export function TranslationEditor({ branchId, languageCode }: { branchId: string
 
 function TranslationToolbar({ filter }: { filter: ReturnType<typeof useTranslationFilter> }) {
   const options = [
-    { id: "all", label: i18n.t("shared___Todos ({{count}})", { count: filter.counts.all }) },
-    { id: "pending", label: i18n.t("shared___Pendientes ({{count}})", { count: filter.counts.pending }) },
-    { id: "modified", label: i18n.t("shared___Modificados ({{count}})", { count: filter.counts.modified }) },
-    { id: "locked", label: i18n.t("shared___No se traducen ({{count}})", { count: filter.counts.locked }) },
+    { value: "all", label: i18n.t("shared___Todos ({{count}})", { count: filter.counts.all }) },
+    { value: "pending", label: i18n.t("shared___Pendientes ({{count}})", { count: filter.counts.pending }) },
+    { value: "modified", label: i18n.t("shared___Modificados ({{count}})", { count: filter.counts.modified }) },
+    { value: "locked", label: i18n.t("shared___No se traducen ({{count}})", { count: filter.counts.locked }) },
   ] as const;
   return (
     <div className="admin-translation-toolbar">
@@ -108,19 +109,12 @@ function TranslationToolbar({ filter }: { filter: ReturnType<typeof useTranslati
         placeholder={i18n.t("shared___Buscar texto")}
         value={filter.search}
       />
-      <div className="admin-translation-filters" role="group" aria-label={i18n.t("shared___Filtrar textos")}>
-        {options.map((option) => (
-          <Button
-            aria-pressed={filter.filter === option.id}
-            key={option.id}
-            onClick={() => filter.setFilter(option.id)}
-            size="sm"
-            variant={filter.filter === option.id ? "secondary" : "ghost"}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </div>
+      <SegmentedToggle
+        ariaLabel={i18n.t("shared___Filtrar textos")}
+        onChange={filter.setFilter}
+        options={options}
+        value={filter.filter}
+      />
     </div>
   );
 }
@@ -143,7 +137,7 @@ function TranslationTabs({
     document.querySelector<HTMLElement>(`[id="translation-tab-${next.id}"]`)?.focus();
   };
   return (
-    <div aria-label={i18n.t("shared___Secciones")} className="admin-translation-tabs" role="tablist">
+    <div aria-label={i18n.t("shared___Secciones")} className="admin-tabs" role="tablist">
       {sections.map((section, index) => (
         <button
           aria-selected={section.id === active}

@@ -121,6 +121,7 @@ interface CreateRedemptionInput extends RestaurantInput {
   cost: number;
 }
 
+/** Race-safe: null when the card already has a pending redemption. */
 export async function createRedemption({
   db,
   restaurantId,
@@ -128,25 +129,24 @@ export async function createRedemption({
   customerId,
   rewardId,
   cost,
-}: CreateRedemptionInput): Promise<string> {
+}: CreateRedemptionInput): Promise<string | null> {
   const id = crypto.randomUUID();
   const now = Date.now();
 
-  await db.insert(loyaltyRedemptions).values({
-    id,
-    customerId,
-    restaurantId,
-    branchId,
-    rewardId,
-    cost,
-    status: "pending",
-    validatedBy: null,
-    validatedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const insert = await db.run(sql`
+    INSERT INTO loyalty_redemptions
+      (id, customer_id, restaurant_id, branch_id, reward_id, cost, status, created_at, updated_at)
+    SELECT ${id}, ${customerId}, ${restaurantId}, ${branchId}, ${rewardId}, ${cost}, 'pending', ${now}, ${now}
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM loyalty_redemptions
+      WHERE customer_id = ${customerId}
+        AND restaurant_id = ${restaurantId}
+        AND status = 'pending'
+    )
+  `);
 
-  return id;
+  return insert.meta.changes === 1 ? id : null;
 }
 
 interface CancelRedemptionInput extends RestaurantInput {

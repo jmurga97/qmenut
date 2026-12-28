@@ -137,7 +137,6 @@ describe("navigation organisms", () => {
     ];
     hero.currencyValue = "EUR";
     hero.currencyLabel = "Moneda";
-    hero.compact = true;
     const photo = document.createElement("img");
     photo.slot = "photo";
     const logo = document.createElement("span");
@@ -146,7 +145,6 @@ describe("navigation organisms", () => {
     hero.append(photo, logo);
     await update(hero);
 
-    expect(hero.hasAttribute("compact")).toBe(true);
     expect(shadowQuery(hero, '[part="hero-label"]').textContent).toBe("Hoy");
     expect(shadowQuery<QmWordmark>(hero, '[part="name"]').text).toBe("Casa Murga");
     expect(shadowQuery(hero, '[part="tagline"]').textContent).toBe("Cocina de mercado");

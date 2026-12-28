@@ -188,9 +188,9 @@ function PlanForm({ plan, currency, onDone }: { plan?: Plan; currency: string; o
     });
   };
   return (
-    <li className="admin-card loyalty-reward-editor">
+    <li className="loyalty-reward-editor">
       <form className="ming-stack" onSubmit={submit}>
-        <div className="admin-kicker">{plan ? i18n.t("club___Editar plan") : i18n.t("club___Nuevo plan")}</div>
+        <div className="ming-eyebrow">{plan ? i18n.t("club___Editar plan") : i18n.t("club___Nuevo plan")}</div>
         <div className="admin-form-grid--two">
           <Field label={i18n.t("club___Nombre")}>
             <Input

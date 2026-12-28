@@ -194,6 +194,7 @@ function CategoryList({ branchId }: { branchId: string }) {
                 <Button
                   aria-label={i18n.t("menu___Subir {{name}}", { name: category.name })}
                   disabled={index === 0}
+                  iconOnly
                   onClick={() => moveCategory(index, -1)}
                   size={"sm"}
                   variant={"ghost"}
@@ -203,6 +204,7 @@ function CategoryList({ branchId }: { branchId: string }) {
                 <Button
                   aria-label={i18n.t("menu___Bajar {{name}}", { name: category.name })}
                   disabled={index === categories.length - 1}
+                  iconOnly
                   onClick={() => moveCategory(index, 1)}
                   size={"sm"}
                   variant={"ghost"}

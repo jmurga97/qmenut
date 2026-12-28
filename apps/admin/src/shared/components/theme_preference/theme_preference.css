@@ -4,7 +4,7 @@
   gap: var(--ming-space-4);
   align-items: center;
   justify-content: space-between;
-  padding: var(--ming-space-4);
+  padding: var(--admin-gutter);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -13,14 +13,8 @@
   display: grid;
   gap: var(--ming-space-1);
 }
-.admin-theme-preference-copy h2,
 .admin-theme-preference-copy p {
   margin: 0;
-}
-.admin-theme-preference-copy h2 {
-  color: var(--foreground);
-  font-size: var(--admin-text-body);
-  font-weight: 600;
 }
 .admin-theme-preference-copy p {
   color: var(--muted-foreground);
@@ -32,6 +26,5 @@
   }
   .admin-theme-preference .admin-segmented {
     width: 100%;
-    justify-content: space-around;
   }
 }

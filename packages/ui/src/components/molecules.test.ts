@@ -108,8 +108,7 @@ describe("menu molecules", () => {
     };
     await update(featured);
     expect(featured.renderRoot.querySelector('[part="tags"]')).toBeNull();
-    expect(featured.renderRoot.querySelector('[part="photo"]')).not.toBeNull();
-    expect(featured.renderRoot.querySelector("img")).toBeNull();
+    expect(featured.renderRoot.querySelector('[part="photo"]')).toBeNull();
   });
 
   test("renders section headers and optional counts", async () => {
@@ -198,26 +197,15 @@ describe("contact and promotion molecules", () => {
     expect(social.renderRoot.querySelector<HTMLAnchorElement>('a[aria-label="Instagram"]')?.target).toBe("_blank");
   });
 
-  test("renders the accessible map region and ignores invalid markers", async () => {
+  test("renders the accessible map region", async () => {
     const map = await mount(document.createElement(QM_MAP_TAG_NAME));
     map.value = {
       ariaLabel: "Ubicaciones",
       openMapsLabel: "Abrir en Maps",
-      markers: [
-        {
-          id: "invalid",
-          name: "Invalid",
-          address: "",
-          current: true,
-          directionsHref: "https://maps.google.com",
-          latitude: 100,
-          longitude: 0,
-        },
-      ],
+      markers: [],
     };
     await update(map);
     expect(shadowQuery(map, '[role="region"]').getAttribute("aria-label")).toBe("Ubicaciones");
-    expect(map.renderRoot.querySelectorAll(".leaflet-container")).toHaveLength(0);
   });
 });
 

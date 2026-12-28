@@ -136,9 +136,6 @@ test("retranslates only branch content, clears removed descriptions, and sends S
     sqlite.run("INSERT INTO restaurant_languages (restaurant_id, language_code) VALUES ('rest_tapas', 'fr')");
     await expect(translateAll({ ...translationInput, languageCode: "fr" })).rejects.toThrow();
     expect((await getPublicMenu({ ...menuInput, locale: "fr" }))?.language.effective).toBe("es");
-    expect(sqlite.query("SELECT count(*) AS n FROM translations WHERE language_code = 'fr'").get()).toMatchObject({
-      n: expect.any(Number),
-    });
   } finally {
     globalThis.fetch = originalFetch;
     sqlite.close();

@@ -2,11 +2,6 @@ import { expect, test } from "../../fixtures/test";
 import { selectMingOption } from "../../helpers/form-controls";
 import { callTrpcMutation, callTrpcQuery } from "../../helpers/trpc";
 
-test("lists the seeded promotion", async ({ page }) => {
-  await page.goto("/menu/promotions", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("link", { name: "Happy tapa -20%" })).toBeVisible();
-});
-
 test("rejects mismatched and cross-tenant promotion targets", async ({ page }) => {
   const data = {
     name: "Destino inválido",

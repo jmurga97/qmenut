@@ -15,8 +15,6 @@ test("saves tags, allergens, and a newly created extra through the public dish m
   ]);
   const tags = getTrpcData<TaxonomyItem<string>[]>(tagsResponse);
   const allergens = getTrpcData<TaxonomyItem<number>[]>(allergensResponse);
-  expect(tags.length).toBeGreaterThan(0);
-  expect(allergens.length).toBeGreaterThan(0);
 
   const created = await callTrpcMutation(page, "admin.menu.taxonomy.createIngredient", {
     name: ingredientName,

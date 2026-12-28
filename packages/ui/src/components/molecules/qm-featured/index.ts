@@ -56,28 +56,29 @@ export class QmFeatured extends LitElement {
   };
 
   private renderPhoto() {
-    if (!this.value?.photoUrl) return html``;
+    if (!this.value?.photo || !this.value.photoUrl) return nothing;
     return html`
-      <img
-        src=${this.value.photoUrl}
-        @error=${this.handlePhotoError}
-        srcset=${this.value.photoSrcSet ?? nothing}
-        sizes=${this.value.photoSizes ?? nothing}
-        alt=""
-        loading=${this.value.photoLoading ?? "eager"}
-        fetchpriority=${this.value.photoFetchPriority ?? "auto"}
-        decoding="async"
-      />
+      <span part="photo" class="photo">
+        <img
+          src=${this.value.photoUrl}
+          @error=${this.handlePhotoError}
+          srcset=${this.value.photoSrcSet ?? nothing}
+          sizes=${this.value.photoSizes ?? nothing}
+          alt=""
+          loading=${this.value.photoLoading ?? "eager"}
+          fetchpriority=${this.value.photoFetchPriority ?? "auto"}
+          decoding="async"
+        />
+      </span>
     `;
   }
 
   render() {
-    const photoImage = this.renderPhoto();
     const tags = this.renderTags();
 
     return html`
       <div part="card" class=${this.layout === "stack" ? "card card--stack" : "card"}>
-        ${this.value?.photo ? html` <span part="photo" class="photo">${photoImage}</span> ` : nothing}
+        ${this.renderPhoto()}
         <div class="body">
           ${tags}
           <div part="name" class="name">${this.value?.name ?? ""}</div>

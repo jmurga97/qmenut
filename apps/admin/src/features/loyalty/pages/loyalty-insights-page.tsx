@@ -44,6 +44,7 @@ function LoyaltyInsightsContent() {
   return (
     <>
       <OverviewPanel
+        className="admin-overview"
         title={i18n.t("loyalty___Indicadores de fidelización")}
         stats={[
           {
@@ -111,24 +112,22 @@ function LoyaltyInsightsContent() {
             placeholder={i18n.t("loyalty___cliente@ejemplo.com")}
             value={search.search}
           />
-          <div className={"loyalty-inactive-filter"}>
-            <Checkbox
-              checked={search.inactive}
-              label={i18n.t("loyalty___Sin visita en los últimos 30 días")}
-              onCheckedChange={(checked) => loyalty.setInactive(checked)}
-            />
-          </div>
+          <Checkbox
+            checked={search.inactive}
+            label={i18n.t("loyalty___Sin visita en los últimos 30 días")}
+            onCheckedChange={(checked) => loyalty.setInactive(checked)}
+          />
         </div>
         {customers.rows.length === 0 ? (
           <p className={"loyalty-empty-list"}>{i18n.t("loyalty___No hay clientes que coincidan con estos filtros.")}</p>
         ) : (
-          <div className={"loyalty-table-scroll"}>
-            <table className={"loyalty-customer-table"}>
+          <div className={"admin-table-scroll"}>
+            <table className={"admin-table"}>
               <thead>
                 <tr>
                   {COLUMNS.map((column) => (
                     <th key={column.key} scope={"col"}>
-                      <button onClick={() => loyalty.sortBy(column.key)} type={"button"}>
+                      <button className={"loyalty-sort"} onClick={() => loyalty.sortBy(column.key)} type={"button"}>
                         {column.label}
                         {search.sortBy === column.key ? <SortDirectionIcon direction={search.sortDir} /> : null}
                       </button>

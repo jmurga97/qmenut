@@ -81,12 +81,7 @@ export function GoogleReviewsSettings({ address, branchId, branchName, enabled, 
             <Button disabled={busy} onClick={() => startTransition(() => setSearchVisible(true))} variant={"secondary"}>
               {i18n.t("branch___Cambiar")}
             </Button>
-            <Button
-              className={"admin-google-reviews__disconnect"}
-              disabled={busy}
-              onClick={() => void disconnect()}
-              variant={"secondary"}
-            >
+            <Button disabled={busy} onClick={() => void disconnect()} variant={"destructive"}>
               {i18n.t("branch___Desconectar")}
             </Button>
           </div>

@@ -78,7 +78,7 @@ export function ExchangeRatesCard() {
       >
         <div className="admin-toolbar">
           <div>
-            <div className="admin-kicker">{i18n.t("exchangeRates___Precios derivados")}</div>
+            <div className="ming-eyebrow">{i18n.t("exchangeRates___Precios derivados")}</div>
             <h2 id="admin-dashboard-exchange-rates-title">{i18n.t("exchangeRates___Tasa VES")}</h2>
           </div>
           <span className="admin-exchange-rates-unit">{i18n.t("exchangeRates___VES por 1 USD")}</span>

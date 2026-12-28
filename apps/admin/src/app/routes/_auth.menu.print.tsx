@@ -42,7 +42,7 @@ function PrintWorkspace({ branchId, host }: { branchId: string; host: string }) 
   }
   return (
     <>
-      <div className="admin-translation-tabs" role="tablist" aria-label={i18n.t("routes___Material para tu local")}>
+      <div className="admin-tabs" role="tablist" aria-label={i18n.t("routes___Material para tu local")}>
         {PRINT_TABS.map((item, index) => (
           <button
             id={`print-tab-${item.id}`}

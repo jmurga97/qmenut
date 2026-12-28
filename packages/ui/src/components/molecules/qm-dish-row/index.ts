@@ -55,29 +55,30 @@ export class QmDishRow extends LitElement {
   };
 
   private renderPhoto() {
-    if (!this.value?.photoUrl) return html``;
+    if (!this.value?.photo || !this.value.photoUrl) return nothing;
     return html`
-      <img
-        src=${this.value.photoUrl}
-        @error=${this.handlePhotoError}
-        srcset=${this.value.photoSrcSet ?? nothing}
-        sizes=${this.value.photoSizes ?? nothing}
-        alt=""
-        loading=${this.value.photoLoading ?? "lazy"}
-        fetchpriority=${this.value.photoFetchPriority ?? "auto"}
-        decoding="async"
-      />
+      <span part="photo" class="photo">
+        <img
+          src=${this.value.photoUrl}
+          @error=${this.handlePhotoError}
+          srcset=${this.value.photoSrcSet ?? nothing}
+          sizes=${this.value.photoSizes ?? nothing}
+          alt=""
+          loading=${this.value.photoLoading ?? "lazy"}
+          fetchpriority=${this.value.photoFetchPriority ?? "auto"}
+          decoding="async"
+        />
+      </span>
     `;
   }
 
   render() {
-    const photoImage = this.renderPhoto();
     const tagClass = this.value?.featured ? "tag tag--featured" : "tag";
     const prices = this.value?.prices?.length ? this.value.prices : undefined;
 
     return html`
       <div part="row" class=${`row${prices ? " row--prices" : ""}${this.layout === "tile" ? " row--tile" : ""}`}>
-        ${this.value?.photo ? html` <span part="photo" class="photo">${photoImage}</span> ` : nothing}
+        ${this.renderPhoto()}
         <div class="body">
           <div class="name-line">
             <span part="name" class="name">${this.value?.name ?? ""}</span>

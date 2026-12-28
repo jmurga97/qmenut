@@ -1,25 +1,12 @@
 /* Loyalty */
-.admin-loyalty-page h2 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: var(--admin-text-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .loyalty-code-panel {
   position: relative;
   display: grid;
-  gap: var(--ming-space-6);
-  padding: clamp(var(--ming-space-4), 4vw, var(--ming-space-6));
-  overflow: hidden;
+  gap: var(--ming-space-4);
+  padding: var(--admin-gutter);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
-}
-
-.loyalty-code-panel::after {
-  display: none;
 }
 
 .loyalty-code-copy {
@@ -35,13 +22,8 @@
 .loyalty-code-live {
   z-index: 1;
   display: flex;
-  gap: clamp(var(--ming-space-4), 5vw, calc(var(--ming-space-6) * 1.5));
-  align-items: center;
-  justify-content: space-between;
-}
-
-.loyalty-code-panel--compact {
-  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ming-space-4);
+  align-items: baseline;
 }
 
 .loyalty-code-panel--compact .loyalty-code-live {
@@ -64,26 +46,10 @@
 }
 
 .loyalty-countdown {
-  position: relative;
-  display: grid;
-  width: clamp(4.5rem, 14vw, 6rem);
-  flex: 0 0 auto;
-  aspect-ratio: 1;
-  place-items: center;
-}
-
-.loyalty-countdown span {
   color: var(--muted-foreground);
   font-family: var(--font-mono);
   font-size: var(--admin-text-caption);
   font-variant-numeric: tabular-nums;
-}
-
-.loyalty-redemptions h2,
-.loyalty-program-settings h2,
-.loyalty-chart-card h2,
-.loyalty-customers h2 {
-  margin-top: var(--ming-space-1);
 }
 
 .loyalty-redemption-list {
@@ -170,28 +136,18 @@
   text-align: center;
 }
 
-.loyalty-pagination button,
-.loyalty-customer-table button {
-  border: 0;
-  background: transparent;
-  color: var(--foreground);
-  cursor: pointer;
-  font: inherit;
-}
-
-.loyalty-customer-table th button {
+.loyalty-sort {
   display: inline-flex;
   align-items: center;
   gap: var(--ming-space-1);
+  color: var(--foreground);
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
 }
 
 .loyalty-sort-icon {
   --ming-icon-size: var(--ming-icon-sm);
-}
-
-.loyalty-pagination button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
 }
 
 .loyalty-program-layout,
@@ -199,20 +155,19 @@
 .loyalty-preview-column,
 .loyalty-insights-grid {
   display: grid;
-  gap: var(--ming-space-5);
+  gap: var(--admin-gutter);
   align-content: start;
 }
 
-.loyalty-program-settings button {
-  width: fit-content;
-}
-
 .loyalty-reward-editor {
-  border-color: var(--input);
+  display: grid;
+  gap: var(--ming-space-4);
+  padding-block: var(--ming-space-4);
+  border-block-start: 1px solid var(--border);
 }
 
 .loyalty-card-preview {
-  padding: var(--ming-space-4);
+  padding: var(--admin-gutter);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--qm-bg, #f5f1e8);
@@ -224,7 +179,7 @@
   margin-inline: auto;
 }
 
-.loyalty-preview-column > .admin-kicker {
+.loyalty-preview-column > .ming-eyebrow {
   color: var(--qm-ink, var(--foreground));
 }
 
@@ -237,46 +192,8 @@
 
 .loyalty-customer-filters {
   display: grid;
+  align-items: center;
   gap: var(--ming-space-4);
-}
-
-.loyalty-inactive-filter {
-  align-self: end;
-  min-height: 2.75rem;
-}
-
-.loyalty-table-scroll {
-  overflow-x: auto;
-}
-
-.loyalty-customer-table {
-  width: 100%;
-  border-collapse: collapse;
-  white-space: nowrap;
-}
-
-.loyalty-customer-table th,
-.loyalty-customer-table td {
-  padding: var(--ming-space-3);
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-.loyalty-customer-table th {
-  color: var(--muted-foreground);
-  font-size: var(--admin-text-caption);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.loyalty-customer-table td {
-  color: var(--foreground);
-  font-size: var(--admin-text-body-sm);
-}
-
-.loyalty-customer-table td:first-child {
-  color: var(--foreground);
 }
 
 .loyalty-pagination {
@@ -293,19 +210,7 @@
   gap: var(--ming-space-2);
 }
 
-.loyalty-pagination button {
-  padding: var(--ming-space-2) var(--ming-space-3);
-  border: 1px solid var(--input);
-  border-radius: var(--ming-radius-control);
-}
-
 @media (min-width: 700px) {
-  /* The compact panel sits in narrow side columns and keeps one column. */
-  .loyalty-code-panel:not(.loyalty-code-panel--compact) {
-    grid-template-columns: minmax(12rem, 0.55fr) minmax(0, 1.45fr);
-    align-items: center;
-  }
-
   .loyalty-redemption-row,
   .loyalty-reward-admin-row {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -412,7 +317,7 @@
 }
 
 .dish-select__group {
-  padding: var(--ming-space-2) 0.625rem var(--ming-space-1);
+  padding: var(--ming-space-2) var(--ming-space-2) var(--ming-space-1);
   color: var(--muted-foreground);
   font-size: 0.75rem;
   font-weight: 500;
@@ -430,7 +335,7 @@
   gap: var(--ming-space-3);
   align-items: center;
   min-height: 2.25rem;
-  padding: 0.5rem 0.625rem;
+  padding: var(--ming-space-2);
   border-radius: var(--ming-radius-control);
   outline: none;
   cursor: default;

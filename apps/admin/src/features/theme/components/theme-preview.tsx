@@ -74,7 +74,7 @@ export function ThemePreview({ draft, host }: ThemePreviewProps) {
     <aside className="admin-theme-preview" aria-label={i18n.t("theme___Vista previa de la carta")}>
       <div className={"admin-theme-preview__header"}>
         <div>
-          <div className="admin-kicker">{i18n.t("theme___Vista previa")}</div>
+          <div className="ming-eyebrow">{i18n.t("theme___Vista previa")}</div>
           <p>{i18n.t("theme___La carta real, antes de publicar.")}</p>
         </div>
         <Badge role={"status"} tone={PREVIEW_STATUS_TONES[status]}>

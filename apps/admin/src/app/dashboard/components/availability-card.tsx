@@ -29,37 +29,34 @@ function AvailabilityList({ branchId }: { branchId: string }) {
   );
   const sortedDishes = useMemo(() => dishes.toSorted((a, b) => Number(a.isActive) - Number(b.isActive)), [dishes]);
   return (
-    <div className="admin-dashboard-scroll">
-      <EntityListCard
-        action={
-          <Link className="admin-link" to={"/menu"}>
-            {i18n.t("dashboard___Gestionar menú →")}
-          </Link>
-        }
-        count={dishes.length}
-        emptyText={i18n.t("dashboard___Añade platos a la carta para controlar su disponibilidad desde aquí.")}
-        title={i18n.t("dashboard___Disponibilidad de la carta")}
-      >
-        {sortedDishes.map((dish) => (
-          <li className="admin-list-item" key={dish.id}>
-            <div className="admin-list-text">
-              <Link className={"admin-link admin-list-label"} params={{ dishId: dish.id }} to={"/menu/dishes/$dishId"}>
-                {dish.name}
-              </Link>
-              <span className="admin-list-meta">
-                {nameByCategory.get(dish.categoryId) ?? ""} ·{" "}
-                {formatMoney(dish.price, tenant.restaurant.sourceCurrency)}
-              </span>
-            </div>
-            <Switch
-              aria-label={i18n.t("dashboard___Disponibilidad de {{name}}", { name: dish.name })}
-              checked={dish.isActive}
-              label={dish.isActive ? i18n.t("dashboard___Disponible") : i18n.t("dashboard___Oculto")}
-              onCheckedChange={(checked) => availability.mutate({ branchId, dishId: dish.id, isActive: checked })}
-            />
-          </li>
-        ))}
-      </EntityListCard>
-    </div>
+    <EntityListCard
+      action={
+        <Link className="admin-link" to={"/menu"}>
+          {i18n.t("dashboard___Gestionar menú →")}
+        </Link>
+      }
+      count={dishes.length}
+      emptyText={i18n.t("dashboard___Añade platos a la carta para controlar su disponibilidad desde aquí.")}
+      title={i18n.t("dashboard___Disponibilidad de la carta")}
+    >
+      {sortedDishes.map((dish) => (
+        <li className="admin-list-item" key={dish.id}>
+          <div className="admin-list-text">
+            <Link className={"admin-link admin-list-label"} params={{ dishId: dish.id }} to={"/menu/dishes/$dishId"}>
+              {dish.name}
+            </Link>
+            <span className="admin-list-meta">
+              {nameByCategory.get(dish.categoryId) ?? ""} · {formatMoney(dish.price, tenant.restaurant.sourceCurrency)}
+            </span>
+          </div>
+          <Switch
+            aria-label={i18n.t("dashboard___Disponibilidad de {{name}}", { name: dish.name })}
+            checked={dish.isActive}
+            label={dish.isActive ? i18n.t("dashboard___Disponible") : i18n.t("dashboard___Oculto")}
+            onCheckedChange={(checked) => availability.mutate({ branchId, dishId: dish.id, isActive: checked })}
+          />
+        </li>
+      ))}
+    </EntityListCard>
   );
 }

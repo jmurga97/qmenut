@@ -39,11 +39,11 @@ export function VenueCodeCard({ branchId, className, compact = false, descriptio
       {venueCodeQuery.data ? (
         <div className={"loyalty-code-live"}>
           <strong aria-atomic={"true"} aria-live={"polite"} className={"loyalty-code-digits"}>
-            <span className="admin-visually-hidden">{i18n.t("loyalty___Código actual:")} </span>
+            <span className="sr-only">{i18n.t("loyalty___Código actual:")} </span>
             {venueCodeQuery.data.code}
           </strong>
           <div aria-hidden={"true"} className={"loyalty-countdown"}>
-            <span>{formatCountdown(remainingMs)}</span>
+            {formatCountdown(remainingMs)}
           </div>
         </div>
       ) : null}

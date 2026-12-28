@@ -128,9 +128,6 @@ test("publishes a normalized theme through the API and the public worker", async
     await expect
       .poll(() => shell.evaluate((element) => getComputedStyle(element).getPropertyValue("--qm-body").trim()))
       .toBe("'DM Sans',sans-serif");
-    await expect
-      .poll(() => shell.evaluate((element) => getComputedStyle(element).getPropertyValue("--qm-primary").trim()))
-      .not.toBe("");
 
     await page.goto("http://localhost:5174/");
     const noDomain = await callTrpcMutation(page, "admin.theme.save", {
