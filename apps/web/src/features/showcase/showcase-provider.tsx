@@ -19,8 +19,14 @@ export function ShowcaseProvider({ children }: { children: ReactNode }) {
     if (window.parent === window) return;
     const localPreview = import.meta.env.DEV || window.location.hostname.endsWith(".dev.qmenut.app");
     const origins = localPreview
-      ? ["https://qmenut.app", "https://landing.dev.qmenut.app", "http://localhost:4321", "http://127.0.0.1:4321"]
-      : ["https://qmenut.app"];
+      ? [
+          "https://qmenut.app",
+          "https://www.qmenut.app",
+          "https://landing.dev.qmenut.app",
+          "http://localhost:4321",
+          "http://127.0.0.1:4321",
+        ]
+      : ["https://qmenut.app", "https://www.qmenut.app"];
     let active = true;
 
     function receive(event: MessageEvent<unknown>) {

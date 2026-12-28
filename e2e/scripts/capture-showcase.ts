@@ -23,7 +23,7 @@ try {
     route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body style='margin:0'></body></html>" }),
   );
   if (localWeb) {
-    await page.route("https://*.dev.qmenut.app/**", async (route) => {
+    await page.route("https://*.qmenut.app/**", async (route) => {
       const url = new URL(route.request().url());
       const response = await route.fetch({
         url: `${localWeb}${url.pathname}${url.search}`,

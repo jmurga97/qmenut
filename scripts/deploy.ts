@@ -265,17 +265,7 @@ try {
     );
   }
 
-  // La vitrina de la landing de producción usa los tenants de desarrollo.
-  // One environment-agnostic web bundle deploys to both Workers via per-environment Wrangler configs.
   if (apps.has("web")) {
-    if (environment === "production") {
-      await step("Deploy development web previews", () =>
-        run(
-          ["bun", "run", "wrangler", "deploy", "--config", "dist/server/wrangler.development.json"],
-          appDirectory("web"),
-        ),
-      );
-    }
     await step("Deploy web", () =>
       run(
         ["bun", "run", "wrangler", "deploy", "--config", `dist/server/wrangler.${environment}.json`],
