@@ -28,7 +28,7 @@ export function ThemeChoice({ disabled, label, name, options }: ChoiceProps) {
   return (
     <fieldset className="admin-theme-choice" disabled={disabled}>
       <legend>{label}</legend>
-      <div className="admin-theme-choice__options">
+      <div className="admin-segmented">
         {options.map((option) => (
           <label key={option.id}>
             <input

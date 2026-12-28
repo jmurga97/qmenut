@@ -3,6 +3,7 @@ import { buttonVariants } from "@jmurga97/components/button";
 import { QmLoyaltyCard } from "@qmenut/ui/components/qm-loyalty-card/react";
 import { buildQmThemeVars } from "@qmenut/ui/theme/apply-theme";
 import { resolveTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
+import { EllipsisIcon } from "lucide-react";
 import { Suspense } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 
@@ -100,7 +101,7 @@ function LoyaltyProgramContent({ branchId }: { branchId: string }) {
           </EntityListCard>
         </div>
         <aside className={"loyalty-preview-column loyalty-card-preview"} style={themeVars}>
-          <div className="admin-kicker">
+          <div className="ming-eyebrow">
             {i18n.t("loyalty___Vista del cliente ·")} {loyalty.selectedBranch?.name}
           </div>
           <QmLoyaltyCard
@@ -165,7 +166,7 @@ function RewardRow({ index, loyalty }: { index: number; loyalty: ProgramControll
         <DropdownMenu
           align={"end"}
           ariaLabel={i18n.t("loyalty___Acciones para {{name}}", { name: reward.name })}
-          className={buttonVariants({ size: "sm", variant: "secondary" })}
+          className={buttonVariants({ iconOnly: true, size: "sm", variant: "ghost" })}
           disabled={loyalty.rewardBusy}
           items={[
             {
@@ -188,14 +189,14 @@ function RewardRow({ index, loyalty }: { index: number; loyalty: ProgramControll
               tone: "destructive",
             },
           ]}
-          trigger={i18n.t("loyalty___Acciones")}
+          trigger={<EllipsisIcon />}
         />
       </li>
     );
   const field = (name: keyof typeof reward) => `rewards.${index}.${name}` as const;
   return (
-    <li className={"admin-card loyalty-reward-editor"}>
-      <div className="admin-kicker">
+    <li className={"loyalty-reward-editor"}>
+      <div className="ming-eyebrow">
         {reward.rewardId ? i18n.t("loyalty___Editar premio") : i18n.t("loyalty___Nuevo premio")}
       </div>
       <div className="admin-editor-fields">

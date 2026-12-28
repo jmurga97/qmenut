@@ -268,7 +268,7 @@ export function AnalyticsPage() {
 
       <div className={"admin-toolbar analytics-period-toolbar"}>
         <div className={"analytics-period-copy"}>
-          <span className="admin-kicker">{i18n.t("analytics___Comparación")}</span>
+          <span className="ming-eyebrow">{i18n.t("analytics___Comparación")}</span>
           <strong>
             {snapshot.comparisonPeriod
               ? i18n.t("analytics___Frente al periodo anterior")

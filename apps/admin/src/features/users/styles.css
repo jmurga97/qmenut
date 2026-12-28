@@ -12,31 +12,13 @@
   flex: 1 1 26rem;
 }
 
-.admin-users-table-card {
-  display: grid;
-  gap: var(--ming-space-4);
-  min-width: 0;
-  padding: clamp(var(--ming-space-4), 2vw, var(--ming-space-5));
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-}
-
-.admin-users-table-card h3 {
-  margin: var(--ming-space-1) 0 0;
-  color: var(--foreground);
-  font-size: var(--admin-text-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .admin-users-count {
   color: var(--muted-foreground);
   font-size: var(--admin-text-body-sm);
   font-variant-numeric: tabular-nums;
 }
 
-.admin-users-table-card .admin-empty-state {
+.ming-section .admin-empty-state {
   border: 0;
 }
 

@@ -189,10 +189,10 @@ export function UsersPage() {
         />
         <CreateUserDialog controller={controller} />
       </div>
-      <section aria-labelledby="admin-users-list-title" className="admin-users-table-card">
+      <section aria-labelledby="admin-users-list-title" className="ming-section">
         <div className="admin-toolbar">
           <div>
-            <div className="admin-kicker">{i18n.t("users___Accesos del restaurante")}</div>
+            <div className="ming-eyebrow">{i18n.t("users___Accesos del restaurante")}</div>
             <h2 className={"ming-section__title"} id="admin-users-list-title">
               {i18n.t("users___Equipo")}
             </h2>

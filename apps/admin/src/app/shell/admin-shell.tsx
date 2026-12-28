@@ -24,7 +24,6 @@ import {
   useShellMobile,
   useSidebarOpen,
 } from "~/shared/stores/shell-store";
-import "~/shared/images/styles.css";
 
 import { AdminSidebar } from "./admin-sidebar";
 

@@ -10,16 +10,12 @@
 .order-board {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
+  gap: var(--admin-gutter);
 }
 .order-board section,
 .order-ticket {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.order-board h2,
-.order-settings h2 {
-  margin: 0;
-  font-size: var(--ming-text-base, 1rem);
 }
 .order-ticket header {
   display: flex;

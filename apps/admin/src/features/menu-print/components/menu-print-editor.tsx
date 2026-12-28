@@ -72,7 +72,7 @@ export function MenuPrintEditor({ data, theme, host }: { data: MenuData; theme: 
     <div className={"menu-print-editor"}>
       <section className={"admin-card menu-print-controls"} aria-labelledby={"menu-print-title"}>
         <div>
-          <div className="admin-kicker">{i18n.t("menuPrint___Del menú a la mesa")}</div>
+          <div className="ming-eyebrow">{i18n.t("menuPrint___Del menú a la mesa")}</div>
           <h2 id={"menu-print-title"}>{i18n.t("menuPrint___Carta para imprimir")}</h2>
           <p>
             {i18n.t(

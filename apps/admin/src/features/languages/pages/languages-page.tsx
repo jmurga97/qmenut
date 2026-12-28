@@ -1,5 +1,6 @@
-import { ConfirmAction, DropdownMenu } from "@jmurga97/components";
+import { Badge, ConfirmAction, DropdownMenu } from "@jmurga97/components";
 import { buttonVariants } from "@jmurga97/components/button";
+import { EllipsisIcon } from "lucide-react";
 import { Suspense, useState } from "react";
 import { FormProvider } from "react-hook-form";
 
@@ -44,22 +45,21 @@ export function LanguagesPage() {
           {controller.languages.map((language) => {
             const entry = controller.catalog.find(({ code }) => code === language.languageCode);
             const busy = controller.pendingCode === language.languageCode;
-            const status = language.ready
-              ? i18n.t("languages___Publicado")
-              : i18n.t("languages___{{count}} textos pendientes · Sin publicar", { count: language.missing });
+            let status = i18n.t("languages___{{count}} textos pendientes · Sin publicar", { count: language.missing });
+            if (language.ready) status = i18n.t("languages___Publicado");
+            if (language.isDefault) status = i18n.t("languages___Por defecto");
+            if (busy) status = i18n.t("languages___Procesando…");
             return (
               <li className="admin-list-item" key={language.languageCode}>
                 <span className="admin-list-label">{entry?.label ?? language.languageCode.toUpperCase()}</span>
-                <span className="admin-list-meta">
-                  {language.isDefault ? i18n.t("languages___Por defecto") : status}
-                </span>
+                <Badge tone={language.ready || language.isDefault ? "success" : "warning"}>{status}</Badge>
                 {language.isDefault || !canWrite ? null : (
                   <DropdownMenu
                     align={"end"}
                     ariaLabel={i18n.t("languages___Acciones para {{language}}", {
                       language: entry?.label ?? language.languageCode,
                     })}
-                    className={buttonVariants({ size: "sm", variant: "secondary" })}
+                    className={buttonVariants({ iconOnly: true, size: "sm", variant: "ghost" })}
                     disabled={busy}
                     items={[
                       {
@@ -91,7 +91,7 @@ export function LanguagesPage() {
                         tone: "destructive",
                       },
                     ]}
-                    trigger={busy ? i18n.t("languages___Procesando…") : i18n.t("languages___Acciones")}
+                    trigger={<EllipsisIcon />}
                   />
                 )}
               </li>
@@ -100,7 +100,7 @@ export function LanguagesPage() {
         </EntityListCard>
         {canWrite && controller.options.length > 0 ? (
           <section className={"admin-card admin-language-add"}>
-            <div className="admin-kicker">{i18n.t("languages___Añadir idioma")}</div>
+            <div className="ming-eyebrow">{i18n.t("languages___Añadir idioma")}</div>
             <FormProvider {...controller.form}>
               <div className="admin-form-grid">
                 <FormSelect<AddLanguageFormValues>

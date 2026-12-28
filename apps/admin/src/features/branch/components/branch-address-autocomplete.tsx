@@ -1,3 +1,4 @@
+import { Field, Input } from "@jmurga97/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
@@ -103,7 +104,6 @@ function AddressResults({
 }
 
 export function BranchAddressAutocomplete({ branchId, onResolveChange }: BranchAddressAutocompleteProps) {
-  const inputId = useId();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const resolveSeqRef = useRef(0);
@@ -225,25 +225,21 @@ export function BranchAddressAutocomplete({ branchId, onResolveChange }: BranchA
 
   return (
     <div className="admin-address-autocomplete" onBlur={handleBlur} ref={rootRef}>
-      <label className="admin-field" htmlFor={inputId}>
-        <span>{i18n.t("branch___Dirección")}</span>
-        <input
+      <Field error={error} invalid={Boolean(error)} label={i18n.t("branch___Dirección")}>
+        <Input
           aria-activedescendant={activeIndex < 0 ? undefined : `${listboxId}-${activeIndex}`}
           aria-autocomplete={"list"}
           aria-controls={listboxId}
           aria-expanded={showResults}
-          aria-invalid={Boolean(error)}
           autoComplete={"off"}
-          id={inputId}
-          onChange={(event) => handleInput(event.currentTarget.value)}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
+          onValueChange={handleInput}
           ref={field.ref}
           role={"combobox"}
           value={field.value}
         />
-        {error ? <small role={"alert"}>{error}</small> : null}
-      </label>
+      </Field>
 
       {showResults ? (
         <AddressResults

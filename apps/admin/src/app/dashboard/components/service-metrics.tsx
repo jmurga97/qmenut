@@ -17,7 +17,7 @@ const LABELS = {
 export function ServiceMetricsSkeleton() {
   return (
     <OverviewPanel
-      className="admin-overview-skeleton"
+      className="admin-overview admin-overview-skeleton"
       loading
       stats={Object.entries(LABELS).map(([id, label]) => ({ id, label, value: "" }))}
       title={TITLE}
@@ -31,6 +31,7 @@ export function ServiceMetrics() {
   const loyalty = snapshot.current.loyalty;
   return (
     <OverviewPanel
+      className="admin-overview"
       title={TITLE}
       stats={[
         {

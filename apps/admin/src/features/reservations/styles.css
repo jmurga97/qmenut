@@ -1,12 +1,4 @@
 /* Reservations */
-.admin-reservations-page h2 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: var(--admin-text-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .admin-reservations-page h2::first-letter {
   text-transform: uppercase;
 }
@@ -15,7 +7,7 @@
 .reservations-settings,
 .reservations-closures {
   display: grid;
-  gap: var(--ming-space-5);
+  gap: var(--admin-gutter);
 }
 
 .reservations-day-toolbar {
@@ -135,21 +127,21 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--ming-space-4);
+  align-items: end;
 }
 
 .reservations-weekdays {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: var(--ming-space-3);
+  gap: var(--ming-space-5);
 }
 
 .reservations-weekday {
   display: grid;
   align-content: start;
   gap: var(--ming-space-3);
-  padding: var(--ming-space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding-block-start: var(--ming-space-3);
+  border-block-start: 1px solid var(--border);
 }
 
 .reservations-weekday h3 {

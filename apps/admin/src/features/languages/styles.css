@@ -2,7 +2,7 @@
 
 .admin-languages-workspace {
   display: grid;
-  gap: var(--ming-space-4);
+  gap: var(--admin-gutter);
   align-items: start;
 }
 
@@ -17,6 +17,6 @@
 
   .admin-language-add {
     position: sticky;
-    top: 1.5rem;
+    top: var(--admin-gutter);
   }
 }

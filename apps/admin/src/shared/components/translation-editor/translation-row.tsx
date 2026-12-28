@@ -90,6 +90,7 @@ export function TranslationRow({
             aria-label={lockLabel}
             aria-pressed={item.locked}
             disabled={readOnly}
+            iconOnly
             onClick={onToggleLock}
             size="sm"
             title={lockLabel}

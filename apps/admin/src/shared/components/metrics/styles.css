@@ -28,19 +28,19 @@
   position: relative;
   display: grid;
   min-height: 6.5rem;
-  align-content: space-between;
+  align-content: start;
   gap: var(--ming-space-3);
-  padding: var(--ming-space-4);
+  padding: var(--ming-space-4) var(--admin-gutter);
 }
 
 .admin-metric--primary {
   min-height: 8.5rem;
-  padding: var(--ming-space-5);
+  padding: var(--admin-gutter);
 }
 
 .admin-metric--primary::before {
   position: absolute;
-  inset: 1.25rem auto 1.25rem 0;
+  inset: var(--admin-gutter) auto var(--admin-gutter) 0;
   width: 0.1875rem;
   background: var(--ming-service);
   content: "";

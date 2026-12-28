@@ -1,5 +1,4 @@
 /* Image inputs and the compact branch photo list. */
-/* .admin-visually-hidden comes from the app-wide definition in src/app/styles/global.css */
 
 /* Shared image fields and responsive branch gallery. */
 .admin-image-control,
@@ -91,25 +90,6 @@
   flex-wrap: wrap;
   gap: var(--ming-space-2);
 }
-.admin-image-picker button,
-.admin-photo-list button {
-  background: var(--card);
-  color: var(--foreground);
-}
-.admin-image-picker button:hover:not(:disabled),
-.admin-photo-list button:hover:not(:disabled) {
-  background: var(--secondary);
-}
-.admin-image-control :focus-visible,
-.admin-image-gallery :focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
-}
-.admin-image-picker button:disabled,
-.admin-photo-list button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 .admin-image-gallery {
   width: 100%;
   gap: var(--ming-space-3);
@@ -140,7 +120,7 @@
   align-items: center;
   gap: var(--ming-space-3);
   min-width: 0;
-  padding: var(--ming-space-2) var(--ming-space-1);
+  padding-block: var(--ming-space-2);
   border-block-start: 1px solid var(--border);
 }
 .admin-photo-list > li:hover {
@@ -161,17 +141,10 @@
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-.admin-photo-list .admin-photo-list__handle {
-  width: 1.5rem;
-  min-width: 1.5rem;
-  min-height: 1.875rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted-foreground);
+.admin-photo-list__handle:not(:disabled) {
   cursor: grab;
 }
-.admin-photo-list__handle:active {
+.admin-photo-list__handle:not(:disabled):active {
   cursor: grabbing;
 }
 .admin-photo-list__thumb {
@@ -216,49 +189,13 @@
   gap: var(--ming-space-1);
   margin-inline-start: auto;
 }
-.admin-photo-list__actions button {
-  width: 1.875rem;
-  min-width: 1.875rem;
-  height: 1.875rem;
-  min-height: 1.875rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--ming-radius-control);
-  box-shadow: none;
-}
-.admin-photo-list .admin-photo-list__remove:not(:disabled) {
-  color: var(--destructive);
-}
 .admin-image-picker small strong {
   display: block;
-  margin-block-end: 0.1875rem;
+  margin-block-end: var(--ming-space-1);
   color: var(--foreground);
   font-size: var(--admin-text-body-sm);
 }
 
-.admin-image-picker button {
-  min-height: 2.25rem;
-  padding: var(--ming-space-2) var(--ming-space-3);
-  border: 1px solid var(--input);
-  border-radius: var(--ming-radius-control);
-  font-size: var(--admin-text-body-sm);
-  font-weight: 400;
-  white-space: nowrap;
-  box-shadow: none;
-}
-
-.admin-photo-list .admin-photo-list__remove:hover:not(:disabled) {
-  background: var(--card);
-  border-color: var(--destructive);
-}
-@media (pointer: coarse) {
-  .admin-photo-list__actions button,
-  .admin-photo-list .admin-photo-list__handle,
-  .admin-image-picker button {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-  }
-}
 @media (max-width: 30rem) {
   .admin-image-picker__selection {
     flex-direction: column;

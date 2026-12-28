@@ -111,7 +111,7 @@ function ExtrasCatalog() {
       <section aria-labelledby={"menu-extras-title"} className={"admin-card admin-table-card"}>
         <div className="admin-toolbar">
           <div>
-            <div className="admin-kicker">
+            <div className="ming-eyebrow">
               {i18n.t("menu___Catálogo de extras (")}
               {ingredients.length})
             </div>
@@ -121,20 +121,20 @@ function ExtrasCatalog() {
           </div>
         </div>
         <div className="admin-table-scroll">
-          <table className="admin-table">
+          <table className="admin-table admin-table--stacked">
             <thead>
               <tr>
                 <th scope={"col"}>{i18n.t("menu___Nombre")}</th>
                 <th scope={"col"}>{i18n.t("menu___Precio")}</th>
                 <th scope={"col"}>{i18n.t("menu___Estado")}</th>
                 <th scope={"col"}>
-                  <span className="admin-sr-only">{i18n.t("menu___Acciones")}</span>
+                  <span className="sr-only">{i18n.t("menu___Acciones")}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {canEdit ? (
-                <tr className="admin-table-create-row">
+                <tr>
                   <td>
                     <Input
                       aria-label={i18n.t("menu___Nombre del nuevo extra")}
@@ -185,15 +185,19 @@ function ExtrasCatalog() {
                       <Button
                         aria-label={i18n.t("menu___Editar {{name}}", { name: ingredient.name })}
                         disabled={busy || editingId !== null}
+                        iconOnly
                         onClick={() => startEditing(ingredient)}
-                        variant={"secondary"}
+                        size={"sm"}
+                        variant={"ghost"}
                       >
                         <PencilIcon />
                       </Button>
                       <Button
                         aria-label={i18n.t("menu___Archivar {{name}}", { name: ingredient.name })}
                         disabled={busy || editingId !== null}
+                        iconOnly
                         onClick={() => setArchiveTarget(ingredient)}
+                        size={"sm"}
                         variant={"ghost"}
                       >
                         <Trash2Icon />

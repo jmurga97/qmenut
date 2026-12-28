@@ -18,7 +18,6 @@ import { captureInstallPrompt } from "~/shared/hooks/use-install-prompt";
 import "./styles/global.css";
 import "../shared/components/charts/styles.css";
 import "../shared/components/controls/styles.css";
-import "../shared/components/forms/styles.css";
 import "../shared/components/metrics/styles.css";
 import "../shared/images/styles.css";
 import "../features/auth/styles.css";

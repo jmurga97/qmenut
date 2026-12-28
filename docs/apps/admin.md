@@ -28,6 +28,19 @@ calls the API over tRPC at `/trpc` with session cookies, using
   `components/forms/form-color-input.tsx`, and UI primitives.
 - Auth client, in `apps/admin/src/lib/auth-client.ts`. See [Auth](../domains/auth.md).
 
+## Visual rules
+
+- Spacing: `--admin-gutter` (24px, 16px on phones) is the padding of every card and the gap
+  between cards in both directions. Everything else uses `--ming-space-*`; no raw values.
+- Cards: one border per group. Separate content inside a card with a hairline, not another box.
+  Rows in `.admin-list` run edge to edge and their text lines up with the card title.
+- Titles: a plain `h2` in a page is the card title (18px, 500). Labels above it use `ming-eyebrow`.
+- Shared controls: `.admin-tabs` for tabs, `SegmentedToggle` / `.admin-segmented` to pick one of a
+  few, `Button iconOnly` for icon buttons. Do not restyle a library component in a feature.
+- Links are underlined by default. Buttons hug their label unless they are the only print action.
+- Icons: Lucide, the set the component library ships. Row menus use the ellipsis icon with an
+  `ariaLabel` that names the row.
+
 ## Key files
 
 | Concern                         | Path                                                 |

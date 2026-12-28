@@ -58,8 +58,8 @@
 
 .notifications-unread::before {
   display: inline-block;
-  inline-size: 6px;
-  block-size: 6px;
+  inline-size: var(--ming-dot);
+  block-size: var(--ming-dot);
   margin-inline-end: var(--ming-space-2);
   background: var(--ming-signal);
   content: "";

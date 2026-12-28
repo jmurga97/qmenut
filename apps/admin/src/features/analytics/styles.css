@@ -1,18 +1,5 @@
-.analytics-page {
-  gap: var(--ming-space-4);
-}
-
-.analytics-page h2 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: var(--admin-text-heading);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .analytics-period-toolbar {
   align-items: end;
-  padding-block-end: 0.25rem;
 }
 
 .analytics-period-copy {
@@ -39,10 +26,6 @@
 
 .analytics-metric {
   min-height: 8rem;
-}
-
-.analytics-metric--primary {
-  min-height: 9.5rem;
 }
 
 .analytics-metric-trend {
@@ -76,7 +59,7 @@
 
 .analytics-grid {
   display: grid;
-  gap: var(--ming-space-4);
+  gap: var(--admin-gutter);
 }
 
 .analytics-detail-grid {
@@ -89,12 +72,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Label, figure and note share rows across the grid, so a wrapped label never pushes one figure down. */
 .analytics-detail-stat {
   display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   min-width: 0;
   gap: var(--ming-space-1);
-  padding: var(--ming-space-3) 0;
-  border-block-end: 1px solid var(--border);
 }
 
 .analytics-detail-stat > span,
@@ -144,7 +128,7 @@
 .analytics-subsection {
   display: grid;
   gap: var(--ming-space-3);
-  padding-block-start: 1rem;
+  padding-block-start: var(--ming-space-4);
   border-block-start: 1px solid var(--border);
 }
 
@@ -261,10 +245,6 @@
   font-size: var(--admin-text-caption);
 }
 
-.analytics-insights {
-  gap: var(--ming-space-4);
-}
-
 .analytics-insight-list {
   display: grid;
   gap: 0;
@@ -289,7 +269,6 @@
 }
 
 .analytics-footnote {
-  padding-block-start: 0.25rem;
   font-size: var(--admin-text-caption);
 }
 
@@ -326,10 +305,6 @@
 
   .analytics-period-toolbar .admin-segmented {
     width: 100%;
-  }
-
-  .analytics-period-toolbar .admin-segmented button {
-    flex: 1 1 0;
   }
 
   .analytics-panel-context,
