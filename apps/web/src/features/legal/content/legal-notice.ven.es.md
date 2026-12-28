@@ -24,7 +24,9 @@ El acceso al sitio es libre y gratuito. El usuario se compromete a hacer un uso 
 
 ## 5. Propiedad intelectual e industrial
 
-Los contenidos del sitio, incluidas la carta, fotografías, marcas y logotipos del establecimiento, pertenecen al establecimiento o se publican con su autorización. El software y el diseño de la plataforma pertenecen a QMenut. Queda prohibida su reproducción o distribución sin autorización expresa.
+Los contenidos del sitio, incluidas la carta, fotografías, marcas y logotipos del establecimiento, pertenecen al establecimiento o se publican con su autorización. Queda prohibida la reproducción o distribución de estos contenidos sin autorización expresa de su titular.
+
+El software de la plataforma QMenut es de código abierto y se distribuye bajo la licencia [GNU AGPL, versión 3](https://www.gnu.org/licenses/agpl-3.0.html). El [código fuente](https://github.com/jmurga97/qmenut) está disponible públicamente. La licencia no incluye el nombre ni el logotipo de QMenut.
 
 Las reseñas, datos de autores y marcas de Google proceden de Google Maps y pertenecen a sus respectivos titulares. El uso de las funciones de Google Maps está sujeto a las condiciones de Google y a su [Política de Privacidad](https://policies.google.com/privacy).
 
@@ -36,4 +38,4 @@ Los precios, la disponibilidad de los platos y las promociones mostradas tienen 
 
 La relación entre el usuario y el titular se rige por la normativa aplicable en Venezuela. Cualquier controversia se someterá a los juzgados y tribunales competentes conforme a la legislación vigente.
 
-<p class="legal-updated">Última actualización: 28 de agosto de 2026.</p>
+<p class="legal-updated">Última actualización: 28 de diciembre de 2026.</p>
