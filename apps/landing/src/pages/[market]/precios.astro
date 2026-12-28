@@ -15,14 +15,11 @@ const founders = await getFounderSlotsLeft();
   market={market}
   page="precios"
   title={`Precios para ${content.country} · Qmenut`}
-  description={`Compara Basic y Business para tu ${content.noun}. ${content.description}`}
+  description={`Compara los planes de Qmenut para tu ${content.noun}. ${content.description}`}
 >
   <section class="container hero">
-    <h1>Un precio fijo cada mes</h1>
-    <p>
-      Basic es gratis, sin tarjeta y sin fecha de fin. Business lo pruebas 14 días desde el panel, también sin tarjeta.
-      Los 100 primeros restaurantes pagan precio founder el primer año.
-    </p>
+    <h1>{content.pricing.title}</h1>
+    <p>{content.pricing.intro}</p>
     <PlanCards market={market} founders={founders} />
     <div class="actions">
       <a class="button" href={`/${market}/empezar`}>
@@ -35,6 +32,7 @@ const founders = await getFounderSlotsLeft();
   </section>
   <section class="container section">
     <h2 id="comparar">Qué incluye cada plan</h2>
+    {content.pricing.note && <p>{content.pricing.note}</p>}
     <div class="table-scroll" role="region" aria-labelledby="comparar" tabindex="0">
       <table class="compare">
         <thead>

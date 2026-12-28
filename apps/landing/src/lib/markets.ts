@@ -16,7 +16,16 @@ type Market = {
   sections: { title: string; stage?: ShowcaseStage; steps?: ShowcaseStep[]; features: Feature[] }[];
   delivery: { title: string; body: string };
   whatsapp: { contact: string; waitlist: string };
-  plans: { name: string; description: string; price: number; highlights: string[] }[];
+  pricing: { title: string; intro: string; note?: string };
+  // `once` marks a plan paid a single time and sold over WhatsApp; the rest are monthly or free.
+  plans: {
+    name: string;
+    description: string;
+    price: number;
+    highlights: string[];
+    featured?: true;
+    once?: { whatsapp: string };
+  }[];
   faq: [question: string, answer: string][];
   rows: [string, Cell, Cell][];
 };
@@ -106,10 +115,7 @@ const es: Market = {
       title: "Que se vea como tu restaurante, no como el de al lado",
       features: [
         ["Menos preguntas en la mesa", "Fotos, variantes, extras y alérgenos en una carta pensada para el móvil."],
-        [
-          "Tu marca, sin rastro de Qmenut",
-          "Cinco estilos base que adaptas a los colores y las tipografías de tu marca.",
-        ],
+        ["Tu marca, tus colores", "Cinco estilos base que adaptas al logo, los colores y las tipografías de tu local."],
         [
           "Vende más de lo que más te deja",
           "Destaca tu especialidad, lo nuevo o lo que más margen te deja, y muestra tus promociones.",
@@ -162,14 +168,30 @@ const es: Market = {
   ],
   delivery: {
     title: "Pedidos desde tu web, y el cliente sigue siendo tuyo",
-    body: "Estamos construyendo pedidos para recoger y a domicilio desde tu propia web: con tu marca, con tus clientes y con una cuota fija, no un porcentaje de cada pedido.",
+    body: "Estamos construyendo pedidos para recoger y a domicilio desde tu propia web: con tu marca, con tus clientes y con el cobro directo a tu cuenta.",
+  },
+  pricing: {
+    title: "Una sola vez, cada mes o gratis",
+    intro:
+      "Paga una vez y te entregamos la web montada y a tu nombre. Si prefieres no ocuparte del alojamiento, Business es una cuota mensual. Y Basic es gratis, sin tarjeta y sin fecha de fin.",
+    note: "El pago único incluye todo lo de Business para un solo local.",
   },
   plans: [
     {
-      name: "Basic",
-      description: "Tu carta en línea, lista para compartir.",
-      price: 0,
-      highlights: ["Carta con variantes y alérgenos", "Logo y foto de portada", "Contacto completo", "Para un local"],
+      name: "Pago único",
+      description: "Tu web terminada, a tu nombre y sin cuota de Qmenut.",
+      price: 1320,
+      featured: true,
+      once: { whatsapp: whatsapp("Hola, me interesa el pago único de Qmenut para mi restaurante.") },
+      highlights: [
+        "Mitad al empezar y mitad al entregar",
+        "Todo lo de Business, para un local",
+        "Cargamos tu carta y aplicamos tu marca",
+        "Dominio, alojamiento y datos a tu nombre",
+        "Sesión de traspaso y guía para usar la IA con tu carta",
+        "14 días de correcciones tras la entrega",
+        "Alojamiento y dominio se pagan aparte, a cada proveedor",
+      ],
     },
     {
       name: "Business",
@@ -185,8 +207,22 @@ const es: Market = {
         "Pruébalo 14 días sin tarjeta desde el panel",
       ],
     },
+    {
+      name: "Basic",
+      description: "Tu carta en línea, lista para compartir.",
+      price: 0,
+      highlights: ["Carta con variantes y alérgenos", "Logo y foto de portada", "Contacto completo", "Para un local"],
+    },
   ],
   faq: [
+    [
+      "¿Qué pago aparte con el pago único?",
+      "El alojamiento, desde 5 USD al mes, y el dominio, unos 15 € al año. Los pagas directamente a cada proveedor. Si usas mucho la traducción automática, los mapas o las reseñas, esos servicios también pueden tener coste.",
+    ],
+    [
+      "¿Y si algo falla después del pago único?",
+      "Durante 14 días corregimos lo que no funcione como acordamos. Después nos puedes contratar por encargo, a nosotros o a quien quieras.",
+    ],
     [
       "¿Tengo que quitar la carta impresa?",
       "No. Puedes seguir ofreciéndola en tu local. Qmenut está donde se decide a qué restaurante ir: en el móvil, antes de llegar.",
@@ -201,7 +237,7 @@ const es: Market = {
     ],
     [
       "¿Quién carga mi carta?",
-      "Tú, desde el panel: creas tu web gratis, cargas tus platos y se publican al momento. Si lo prefieres, te ayudamos por WhatsApp.",
+      "Tú, desde el panel: creas tu web gratis, cargas tus platos y se publican al momento. Con el pago único, la cargamos nosotros y tú la revisas antes de publicar.",
     ],
     [
       "¿Necesito conocimientos técnicos?",
@@ -217,7 +253,7 @@ const es: Market = {
     ],
     [
       "¿De quién es el dominio?",
-      "Tuyo. En Business está incluido mientras tengas la suscripción, y si un día te vas, puedes llevártelo.",
+      "Tuyo. Con el pago único se registra a tu nombre desde el principio. En Business está incluido mientras tengas la suscripción, y si un día te vas, puedes llevártelo.",
     ],
     ["¿Puedo pasar de Basic a Business?", "Sí, cuando quieras y sin perder nada de lo que ya tienes publicado."],
     [
@@ -276,10 +312,7 @@ const ve: Market = {
       title: "Que se vea como tu restaurante, no como el de al lado",
       features: [
         ["Menos preguntas en la mesa", "Fotos, variantes, extras y alérgenos en un menú pensado para el celular."],
-        [
-          "Tu marca, sin rastro de Qmenut",
-          "Cinco estilos base que adaptas a los colores y las tipografías de tu marca.",
-        ],
+        ["Tu marca, tus colores", "Cinco estilos base que adaptas al logo, los colores y las tipografías de tu local."],
         [
           "Vende más de lo que más te deja",
           "Destaca tu especialidad, lo nuevo o lo que más margen te deja, y muestra tus promociones.",
@@ -315,7 +348,12 @@ const ve: Market = {
   ],
   delivery: {
     title: "Pedidos desde tu web, y el cliente sigue siendo tuyo",
-    body: "Estamos construyendo pedidos para llevar y delivery desde tu propia web: con tu marca, con tus clientes y con una cuota fija, no un porcentaje de cada pedido.",
+    body: "Estamos construyendo pedidos para llevar y delivery desde tu propia web: con tu marca, con tus clientes y con el cobro directo a tu cuenta.",
+  },
+  pricing: {
+    title: "Un precio fijo cada mes",
+    intro:
+      "Basic es gratis, sin tarjeta y sin fecha de fin. Business lo pruebas 14 días desde el panel, también sin tarjeta. Los 100 primeros restaurantes pagan precio founder el primer año.",
   },
   plans: [
     {
@@ -332,6 +370,7 @@ const ve: Market = {
     },
     {
       name: "Business",
+      featured: true,
       description: "Tu web completa, con tu dominio y tu marca.",
       price: 55,
       highlights: [

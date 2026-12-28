@@ -36,7 +36,7 @@ algo.
 - Después, oferta de fundador: **348 € pagados por un año**, equivalentes a **29 €/mes**.
 - Si no eliges el año de fundador, puedes continuar por **55 €/mes** o cancelar.
 - Después del año de fundador: **55 €/mes**.
-- IVA, dominio y renovación anual incluidos.
+- Dominio y renovación anual incluidos. IVA aparte.
 - Sin cuota de onboarding.
 
 No podemos garantizar una cifra concreta de ventas. Sí podemos ayudarte a presentar mejor
