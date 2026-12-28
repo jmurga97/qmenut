@@ -72,14 +72,15 @@ export async function encryptPayload({
   const uaPublic = base64UrlDecode(p256dh);
   const authSecret = base64UrlDecode(auth);
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const asKeys = (await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
-    "deriveBits",
-  ])) as CryptoKeyPair;
+  const generated = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- ECDH always generates a pair
+  const asKeys = generated as CryptoKeyPair;
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- the "raw" format is always a buffer
   const asPublic = new Uint8Array((await crypto.subtle.exportKey("raw", asKeys.publicKey)) as ArrayBuffer);
   const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
   const ecdhSecret = new Uint8Array(
     await crypto.subtle.deriveBits(
-      // workerd reads `public`; its TypeScript types spell it `$public`.
+      // eslint-disable-next-line no-restricted-syntax, typescript/no-unsafe-type-assertion -- workerd reads `public`; its types spell it `$public`.
       { name: "ECDH", public: uaKey } as unknown as SubtleCryptoDeriveKeyAlgorithm,
       asKeys.privateKey,
       256,

@@ -158,69 +158,59 @@ function QrPrintFields({
     language,
     setLanguageId,
   } = state;
-  return (
+  return mode === "tables" ? (
     <>
-      {mode === "tables" ? (
-        <>
-          <FormSelect label={i18n.t("qr___Destino del QR")} name="target" options={targetOptions} />
-          <Field label={i18n.t("qr___Tamaño de cada QR")}>
-            <Select value={sizeId} onValueChange={(value) => value && setSizeId(value)} options={[...QR_TABLE_SIZES]} />
-          </Field>
-          <Field
-            label={i18n.t("qr___Cantidad de QR")}
-            invalid={!quantityValid}
-            error={quantityValid ? undefined : i18n.t("qr___Indica una cantidad entre 1 y 300.")}
-          >
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={300}
-              step={1}
-              value={quantityInput}
-              onValueChange={setQuantityInput}
-              invalid={!quantityValid}
-            />
-          </Field>
-        </>
-      ) : (
-        <>
-          <fieldset className="admin-qr-destinations">
-            <legend>{i18n.t("qr___Qué quieres incluir")}</legend>
-            {targetOptions.map((option) => (
-              <Checkbox
-                key={option.id}
-                label={option.label}
-                checked={flyerTargets.includes(option.id)}
-                disabled={option.id === "reviews" && !googlePlaceId}
-                onCheckedChange={(checked) =>
-                  setFlyerTargets(
-                    targetOptions
-                      .filter((candidate) =>
-                        candidate.id === option.id ? checked : flyerTargets.includes(candidate.id),
-                      )
-                      .map((candidate) => candidate.id),
-                  )
-                }
-              />
-            ))}
-          </fieldset>
-          <Field label={i18n.t("qr___Tamaño del papel")} hint={`${paper.width} × ${paper.height} mm`}>
-            <Select
-              value={paperId}
-              onValueChange={(value) => value && setPaperId(value)}
-              options={[...QR_PAPER_SIZES]}
-            />
-          </Field>
-          <Field label={i18n.t("qr___Idioma")}>
-            <Select
-              value={language}
-              onValueChange={(value) => value && setLanguageId(value)}
-              options={[...QR_PRINT_LANGUAGES]}
-            />
-          </Field>
-        </>
-      )}
+      <FormSelect label={i18n.t("qr___Destino del QR")} name="target" options={targetOptions} />
+      <Field label={i18n.t("qr___Tamaño de cada QR")}>
+        <Select value={sizeId} onValueChange={(value) => value && setSizeId(value)} options={[...QR_TABLE_SIZES]} />
+      </Field>
+      <Field
+        label={i18n.t("qr___Cantidad de QR")}
+        invalid={!quantityValid}
+        error={quantityValid ? undefined : i18n.t("qr___Indica una cantidad entre 1 y 300.")}
+      >
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={300}
+          step={1}
+          value={quantityInput}
+          onValueChange={setQuantityInput}
+          invalid={!quantityValid}
+        />
+      </Field>
+    </>
+  ) : (
+    <>
+      <fieldset className="admin-qr-destinations">
+        <legend>{i18n.t("qr___Qué quieres incluir")}</legend>
+        {targetOptions.map((option) => (
+          <Checkbox
+            key={option.id}
+            label={option.label}
+            checked={flyerTargets.includes(option.id)}
+            disabled={option.id === "reviews" && !googlePlaceId}
+            onCheckedChange={(checked) =>
+              setFlyerTargets(
+                targetOptions
+                  .filter((candidate) => (candidate.id === option.id ? checked : flyerTargets.includes(candidate.id)))
+                  .map((candidate) => candidate.id),
+              )
+            }
+          />
+        ))}
+      </fieldset>
+      <Field label={i18n.t("qr___Tamaño del papel")} hint={`${paper.width} × ${paper.height} mm`}>
+        <Select value={paperId} onValueChange={(value) => value && setPaperId(value)} options={[...QR_PAPER_SIZES]} />
+      </Field>
+      <Field label={i18n.t("qr___Idioma")}>
+        <Select
+          value={language}
+          onValueChange={(value) => value && setLanguageId(value)}
+          options={[...QR_PRINT_LANGUAGES]}
+        />
+      </Field>
     </>
   );
 }

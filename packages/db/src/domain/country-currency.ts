@@ -4,7 +4,8 @@ export const COUNTRY_CURRENCY_PAIRS = {
 } as const;
 
 export function assertCountryCurrencyPair(countryCode: string, sourceCurrency: string): void {
-  const expectedCurrency = COUNTRY_CURRENCY_PAIRS[countryCode as keyof typeof COUNTRY_CURRENCY_PAIRS];
+  const pairs: Record<string, string> = COUNTRY_CURRENCY_PAIRS;
+  const expectedCurrency = pairs[countryCode];
 
   if (!expectedCurrency || expectedCurrency !== sourceCurrency) {
     throw new Error(

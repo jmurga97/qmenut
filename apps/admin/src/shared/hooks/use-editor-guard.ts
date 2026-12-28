@@ -9,7 +9,7 @@ function publish() {
 }
 export function useEditorGuard({ dirty, pending }: { dirty: boolean; pending: boolean }) {
   useEffect(() => {
-    const id = Symbol();
+    const id = Symbol("editor");
     editors.set(id, { dirty, pending });
     publish();
     return () => {

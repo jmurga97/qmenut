@@ -53,7 +53,8 @@ export function ImageFilePicker({
         setOver(true);
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
+        const into = event.relatedTarget;
+        if (!(into instanceof Node && event.currentTarget.contains(into))) setOver(false);
       }}
       onDrop={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;

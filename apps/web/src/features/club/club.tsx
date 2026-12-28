@@ -5,12 +5,13 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
+import { getTrpcErrorCode } from "~/lib/trpc-client";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { useCart } from "~/shared/ordering/cart-state";
 
 import "~/shared/ordering/ordering.css";
 import "./club.css";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import type { RouterOutputs } from "~/lib/trpc-client";
 
 const storageKey = (host: string) => `qm-club-pass:${host}`;
@@ -48,7 +49,7 @@ function field(form: FormData, name: string) {
 }
 function errorCode(error: unknown) {
   if (!(error instanceof Error)) return "";
-  const code = (error as { data?: { code?: string } }).data?.code;
+  const code = getTrpcErrorCode(error);
   return code === "UNAUTHORIZED" || code === "TOO_MANY_REQUESTS" ? code : error.message;
 }
 
@@ -69,7 +70,7 @@ export function ClubJoin() {
     trpc.club.checkout.mutationOptions({ onSuccess: ({ url }) => window.location.assign(url) }),
   );
   const resend = useMutation(trpc.club.resendPass.mutationOptions());
-  const join = (event: FormEvent<HTMLFormElement>) => {
+  const join = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     checkout.mutate({
@@ -80,7 +81,7 @@ export function ClubJoin() {
       termsAccepted: true,
     });
   };
-  const sendLink = (event: FormEvent<HTMLFormElement>) => {
+  const sendLink = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     resend.mutate({ host, email: field(new FormData(event.currentTarget), "email"), locale: effectiveLocale });
   };

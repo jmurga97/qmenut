@@ -43,7 +43,7 @@ function applyRobotsPolicy(response: Response, allowIndexing: boolean): Response
   });
 }
 
-export default Sentry.withSentry<Cloudflare.Env>(
+export default Sentry.withSentry(
   (env) =>
     env.SENTRY_DSN
       ? {
@@ -67,8 +67,7 @@ export default Sentry.withSentry<Cloudflare.Env>(
         }
       : undefined,
   {
-    // Cloudflare's ExportedHandler contract requires request, env, and execution context.
-    // eslint-disable-next-line max-params
+    // eslint-disable-next-line max-params -- Cloudflare's ExportedHandler takes request, env and execution context.
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
       // Tenant dev/E2E hosts are `*.localhost` over plain HTTP.

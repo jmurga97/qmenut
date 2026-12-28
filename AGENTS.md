@@ -4,7 +4,7 @@ Start with [docs/README.md](docs/README.md) → [docs/architecture.md](docs/arch
 
 ## Layout
 
-Bun `1.4.0` monorepo, Turbo. All Workers on Cloudflare.
+Bun `1.5.0` monorepo. All Workers on Cloudflare.
 
 | Path                | What                                                                                                                                                                              |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,23 +19,23 @@ Bun `1.4.0` monorepo, Turbo. All Workers on Cloudflare.
 | `scripts/deploy.ts` | Deploy orchestrator; per-environment build vars live in its map.                                                                                                                  |
 | `../qmenut-ops`     | Separate repo: tenant onboarding, remote migrations, DB rebuild. Never imported.                                                                                                  |
 
-Keep `dist`, `.wrangler`, `.turbo`, `node_modules` out of changes.
+Keep `dist`, `.wrangler`, `node_modules` out of changes.
 
 ## Commands
 
-| Command                                      | Does                                                                                         |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `bun install`                                | Install from `bun.lock`. Never npm/pnpm/yarn.                                                |
-| `bun run dev` / `bun run dev:kill`           | Start / stop all dev servers.                                                                |
-| `bun run build`                              | Build all; Workers run `wrangler types` + `tsc`.                                             |
-| `bun run check`                              | `tsc --noEmit` everywhere + `db:check`.                                                      |
-| `bun run lint`                               | Oxfmt check, Prettier (`apps/landing/**/*.astro` only), Oxlint type-aware `--deny-warnings`. |
-| `bun run lint:fixtures`                      | Boundary rules must still flag their negative fixtures.                                      |
-| `bun run format`                             | Apply Oxfmt + scoped Prettier.                                                               |
-| `bun run test`                               | Unit tests (`packages/ui`).                                                                  |
-| `bun run test:e2e`                           | Playwright. See [docs/operations/testing.md](docs/operations/testing.md).                    |
-| `bun run db:generate -- --name <change>`     | Generate a migration from the schema.                                                        |
-| `bun run deploy --development\|--production` | Deploys only changed apps. `--plan` previews, `--all` forces. See Shipping.                  |
+| Command                                      | Does                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------- |
+| `bun install`                                | Install from `bun.lock`. Never npm/pnpm/yarn.                               |
+| `bun run dev` / `bun run dev:kill`           | Start / stop all dev servers.                                               |
+| `bun run build`                              | Build all; the API runs `wrangler types` + `bun check`.                     |
+| `bun run check`                              | `bun check` everywhere (`astro check` in landing) + `db:check`.             |
+| `bun run lint`                               | `bun fmt --check`, then `bun lint` type-aware, no warnings allowed.         |
+| `bun run lint:fixtures`                      | Boundary rules must still flag their negative fixtures.                     |
+| `bun fmt`                                    | Format everything (`prettier.config.js`; `.astro` goes through Prettier).   |
+| `bun run test`                               | Every unit test in `apps` and `packages`.                                   |
+| `bun run test:e2e`                           | Playwright. See [docs/operations/testing.md](docs/operations/testing.md).   |
+| `bun run db:generate -- --name <change>`     | Generate a migration from the schema.                                       |
+| `bun run deploy --development\|--production` | Deploys only changed apps. `--plan` previews, `--all` forces. See Shipping. |
 
 Per app: `bun run --cwd apps/<app> <script>`. Wrangler too: `bun run --cwd apps/api wrangler …` (never `bunx wrangler` from the root: it fetches a broken `wrangler@latest`).
 
@@ -49,8 +49,8 @@ Per app: `bun run --cwd apps/<app> <script>`. Wrangler too: `bun run --cwd apps/
 
 ## Code style
 
-- ES modules. Oxfmt: 2 spaces, semicolons, double quotes, trailing commas, 120 columns.
-- Oxlint: type-only imports, ordered imports, exhaustive switches, `===`, unused vars only as `_name`.
+- ES modules. `bun fmt`: 2 spaces, semicolons, double quotes, trailing commas, 120 columns.
+- `bun lint`: type-only imports, ordered imports, exhaustive switches, `===`, unused vars only as `_name`.
 - Layers `app → features → shared → lib → packages` are lint errors when crossed. A feature never imports another feature. See [code layers](docs/architecture.md#code-layers).
 - Files in snake case (`util_types.ts`). React components `PascalCase`, functions/variables `camelCase`, routes follow TanStack Router conventions.
 - Do not rewrite lint rules in `.oxlintrc.jsonc` unless asked.

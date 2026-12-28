@@ -1,13 +1,11 @@
 import { QmLang } from "@qmenut/ui/components/qm-lang/react";
-import { PRESETS } from "@qmenut/ui/theme/presets";
+import { isQmTemplateName, PRESETS } from "@qmenut/ui/theme/presets";
 import { useNavigate } from "@tanstack/react-router";
 
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { useTemplatePreview } from "~/shared/hooks/use-template-selection";
 
-import type { QmTemplateName } from "@qmenut/ui/theme/presets";
-
-const TEMPLATE_ORDER = Object.keys(PRESETS) as QmTemplateName[];
+const TEMPLATE_ORDER = Object.keys(PRESETS).filter((name) => isQmTemplateName(name));
 const TEMPLATE_OPTIONS = TEMPLATE_ORDER.map((value) => ({ value, label: PRESETS[value].label }));
 
 /** Preset picker slotted next to the language selector of the public headers. */

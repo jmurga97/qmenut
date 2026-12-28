@@ -83,7 +83,6 @@ export type PromotionStatus = (typeof promotionStatuses)[number];
 export type EditablePromotion = PromotionDetail & { scope: PromotionScope; type: PromotionType };
 export function isEditablePromotion(promotion: PromotionDetail): promotion is EditablePromotion {
   return (
-    promotionScopes.includes(promotion.scope as PromotionScope) &&
-    promotionTypes.includes(promotion.type as PromotionType)
+    promotionScopes.some((scope) => scope === promotion.scope) && promotionTypes.some((type) => type === promotion.type)
   );
 }

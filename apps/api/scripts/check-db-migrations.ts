@@ -46,7 +46,7 @@ async function checkAppliedMigrationsStillExist(): Promise<void> {
  */
 async function checkForUnsafeParentTableRebuilds(): Promise<void> {
   const migrationsDirectory = join(apiDirectory, "migrations");
-  const migrationFiles = (await readdir(migrationsDirectory)).filter((file) => file.endsWith(".sql")).sort();
+  const migrationFiles = (await readdir(migrationsDirectory)).filter((file) => file.endsWith(".sql")).toSorted();
   const migrations = await Promise.all(
     migrationFiles.map(async (file) => ({
       file,
@@ -58,7 +58,7 @@ async function checkForUnsafeParentTableRebuilds(): Promise<void> {
   // Only dependencies that exist at the DROP matter. A table name may be reused by a later migration.
   for (const { file, statements } of migrations) {
     for (const statement of statements) {
-      const subjectMatch = statement.match(/(?:CREATE\s+TABLE|ALTER\s+TABLE)\s+[`"]?([A-Za-z0-9_]+)[`"]?/i);
+      const subjectMatch = /(?:CREATE\s+TABLE|ALTER\s+TABLE)\s+[`"]?([A-Za-z0-9_]+)[`"]?/i.exec(statement);
 
       if (subjectMatch) {
         const subject = subjectMatch[1];
@@ -73,7 +73,7 @@ async function checkForUnsafeParentTableRebuilds(): Promise<void> {
           referencingTables.set(referenced, tables);
         }
       }
-      const dropMatch = statement.match(/DROP\s+TABLE(?:\s+IF\s+EXISTS)?\s+[`"]?([A-Za-z0-9_]+)[`"]?/i);
+      const dropMatch = /DROP\s+TABLE(?:\s+IF\s+EXISTS)?\s+[`"]?([A-Za-z0-9_]+)[`"]?/i.exec(statement);
 
       if (dropMatch === null) continue;
 

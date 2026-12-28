@@ -3,6 +3,7 @@ import { z } from "zod";
 export const MAX_LEADS = 50_000;
 
 const emailSchema = z.email();
+const recordSchema = z.record(z.string(), z.unknown());
 
 export interface ParsedLeads {
   valid: Array<{ email: string; name: string | null }>;
@@ -48,7 +49,7 @@ function fromJson(text: string): Array<[string, string]> {
 
   return data.map((item: unknown) => {
     if (typeof item === "string") return [item, ""];
-    const record = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+    const record = recordSchema.safeParse(item).data ?? {};
     return [asText(record.email), asText(record.name) || asText(record.nombre)];
   });
 }

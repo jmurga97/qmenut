@@ -11,14 +11,20 @@ import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
 interface LoyaltyCardSessionInput {
   host: string;
+  pollIntervalMs?: number;
   trpc: TrpcOptionsProxy;
 }
 
-export function useLoyaltyCardSession({ host, trpc }: LoyaltyCardSessionInput) {
+export function useLoyaltyCardSession({ host, pollIntervalMs, trpc }: LoyaltyCardSessionInput) {
   const queryClient = useQueryClient();
   const tokenState = useLoyaltyCardToken(host);
   const { clearToken } = tokenState;
-  const cardOptions = getLoyaltyCardQueryOptions({ host, trpc, cardToken: tokenState.token ?? "" });
+  const cardOptions = getLoyaltyCardQueryOptions({
+    cardToken: tokenState.token ?? "",
+    host,
+    pollIntervalMs,
+    trpc,
+  });
   const cardQuery = useQuery({
     ...cardOptions,
     enabled: tokenState.token !== null,

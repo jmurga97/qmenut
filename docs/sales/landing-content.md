@@ -143,7 +143,7 @@ Basic is described positively, never as a lesser domain:
 9. **Delivery, próximamente.** The most prominent section after the hero.
    - Heading: Tus pedidos, en tu propio canal.
    - Body: Pronto podrás recibir pedidos para recoger y a domicilio desde tu menú QMenut:
-     con tu marca, con tus clientes y con una cuota fija, no un porcentaje de cada pedido.
+     con tu marca, con tus clientes y con el cobro directo a tu cuenta.
    - Gains: the customer is yours (sus datos, su relación, su próxima visita), your brand
      instead of a marketplace's, online payment to your own account, an order inbox, and
      later your own riders and fleet.

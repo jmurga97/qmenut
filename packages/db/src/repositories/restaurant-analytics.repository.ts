@@ -472,7 +472,7 @@ export async function listValidatedRedemptionsInPeriod(input: LoyaltyPeriodInput
     dish_price: number | null;
     percentage: number | null;
     special_price: number | null;
-    type: string;
+    type: RewardReturnRow["type"];
     validated_at: number;
   }>(sql`
     SELECT r.cost, r.validated_at, rw.type, rw.percentage, rw.special_price, d.price AS dish_price
@@ -485,7 +485,7 @@ export async function listValidatedRedemptionsInPeriod(input: LoyaltyPeriodInput
   return rows.map((row) => ({
     validatedAt: Number(row.validated_at),
     cost: toNumber(row.cost),
-    type: row.type as RewardReturnRow["type"],
+    type: row.type,
     percentage: toNullableNumber(row.percentage),
     specialPrice: toNullableNumber(row.special_price),
     dishPrice: toNullableNumber(row.dish_price),

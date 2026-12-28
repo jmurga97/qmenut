@@ -8,7 +8,7 @@ import type { QmKnobs, QmPreset, QmTemplateName, QmVariants } from "./presets";
 
 /** Presets a tenant can pick; `qmenut` is the fixed Basic-plan look. */
 export const qmEditableTemplateSchema = z.enum(
-  Object.keys(PRESETS).filter((name) => name !== "qmenut") as [Exclude<QmTemplateName, "qmenut">],
+  Object.keys(PRESETS).filter((name): name is Exclude<QmTemplateName, "qmenut"> => name !== "qmenut"),
 );
 
 export const QM_HEX_COLOR_PATTERN = /^#(?:[\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/;
@@ -179,10 +179,12 @@ function pickOverrides<T extends Record<string, string>>({
 }): Partial<T> | undefined {
   if (raw === null || typeof raw !== "object") return undefined;
 
-  const entries = Object.entries(raw as Record<string, unknown>).filter(
+  const stored: [string, unknown][] = Object.entries(raw);
+  const entries = stored.filter(
     ([key, value]) =>
       typeof value === "string" && Object.hasOwn(allowed, key) && allowed[key].includes(value) && preset[key] !== value,
   );
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- filtered to the allowed keys and values
   return entries.length > 0 ? (Object.fromEntries(entries) as Partial<T>) : undefined;
 }
 
@@ -199,7 +201,7 @@ export function resolveTenantThemeConfig(
     return buildDefaultTenantThemeConfig(fallbackTemplate);
   }
 
-  const candidate = raw as Record<string, unknown>;
+  const candidate: Record<string, unknown> = { ...raw };
   if (!isQmTemplateName(candidate.template)) {
     return buildDefaultTenantThemeConfig(fallbackTemplate);
   }

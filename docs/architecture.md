@@ -1,6 +1,6 @@
 # Architecture
 
-Bun `1.4.0` monorepo run by Turbo. Everything runs on Cloudflare Workers; there is no other server.
+Bun `1.5.0` monorepo. Everything runs on Cloudflare Workers; there is no other server.
 
 ## System
 
@@ -125,7 +125,7 @@ erDiagram
 
 ## Code layers
 
-Each app's `src/` follows the same layers. Oxlint's `boundaries` plugin fails the build on a wrong edge.
+Each app's `src/` follows the same layers. The `boundaries` lint plugin fails the build on a wrong edge.
 
 ```mermaid
 flowchart TD
@@ -142,7 +142,7 @@ flowchart TD
 
 - A feature never imports another feature. Two features need the same thing → move it to `shared/<domain>/`.
 - A page that stitches several features belongs in `app/`.
-- A real exception is a named policy in `.oxlintrc.jsonc`, never an inline `oxlint-disable`.
+- A real boundary exception is a named policy in `.oxlintrc.jsonc`, never an inline disable. For other rules, one line can be exempt if it says why: `-- reason`.
 - `packages/*` never import `apps/*`. `apps/web/src/server/` holds SSR-only code.
 
 ## Packages
@@ -156,15 +156,15 @@ flowchart TD
 
 ## Tooling
 
-| Concern    | Tool                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------ |
-| Packages   | Bun workspaces, `bun.lock`. No npm/pnpm/yarn.                                                          |
-| Tasks      | Turbo: `dev`, `build`, `check` (`tsc --noEmit` + `db:check`), `lint`.                                  |
-| Format     | Oxfmt (`.oxfmtrc.jsonc`). Prettier only for `apps/landing/**/*.astro`.                                 |
-| Lint       | Oxlint, type-aware, `--deny-warnings` (`.oxlintrc.jsonc`). Negative fixtures: `bun run lint:fixtures`. |
-| Unit tests | `bun test packages/ui`.                                                                                |
-| E2E        | Playwright in `e2e/`. No CI. See [Testing](operations/testing.md).                                     |
-| Deploy     | `bun run deploy --development \| --production`. See [Deployment](operations/deployment.md).            |
+| Concern    | Tool                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Packages   | Bun workspaces, `bun.lock`. No npm/pnpm/yarn.                                                        |
+| Tasks      | `bun run --filter '*'`: `dev`, `build`, `check` (`bun check` + `db:check`; landing `astro check`).   |
+| Format     | `bun fmt` (`prettier.config.js`, `.prettierignore`). It hands `.astro` files to Prettier.            |
+| Lint       | `bun lint`, type-aware, no warnings (`.oxlintrc.jsonc`). Negative fixtures: `bun run lint:fixtures`. |
+| Unit tests | `bun run test` (`apps` and `packages`).                                                              |
+| E2E        | Playwright in `e2e/`. No CI. See [Testing](operations/testing.md).                                   |
+| Deploy     | `bun run deploy --development \| --production`. See [Deployment](operations/deployment.md).          |
 
 ## Local ports
 

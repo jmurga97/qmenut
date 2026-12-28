@@ -11,6 +11,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+declare global {
+  interface WindowEventMap {
+    beforeinstallprompt: BeforeInstallPromptEvent;
+  }
+}
+
 interface InstallPromptSnapshot {
   canPrompt: boolean;
   installed: boolean;
@@ -120,7 +126,7 @@ export function initInstallPromptCapture(): void {
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    promptState.deferredPrompt = event as BeforeInstallPromptEvent;
+    promptState.deferredPrompt = event;
     publish({ canPrompt: true, installed: false });
   });
 
@@ -147,7 +153,7 @@ function isStandalone(): boolean {
 
 function isIos(): boolean {
   return (
-    /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes("Mac") && navigator.maxTouchPoints > 1)
   );
 }
 

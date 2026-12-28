@@ -69,7 +69,7 @@ test("publishes an admin dish rename through versioned SSR cache invalidation", 
     const updatedLink = page.getByRole("link", { name: updatedName });
 
     // The dish list renders after tRPC resolves, so an instant visibility check skips the restore.
-    const canRestore = await updatedLink.waitFor({ state: "visible", timeout: 5_000 }).then(
+    const canRestore = await updatedLink.waitFor({ state: "visible", timeout: 5000 }).then(
       () => true,
       () => false,
     );

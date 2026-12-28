@@ -5,14 +5,13 @@ import { useState } from "react";
 
 import { trpc } from "~/lib/trpc";
 import { date, usd } from "~/shared/format";
-import { PAYOUT_STATUS, REFERRAL_STATUS } from "~/shared/labels";
+import { PAYOUT_STATUS, pickedKey, REFERRAL_STATUS } from "~/shared/labels";
 import { PageHeader } from "~/shared/page";
 
 import type { ResourceTableColumn } from "@jmurga97/components";
 import type { LabOutputs } from "~/lib/trpc";
 
 type Referral = LabOutputs["referrals"]["list"][number];
-type Status = Referral["status"];
 
 const ALL = "all";
 
@@ -60,7 +59,7 @@ export function ReferralsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("received");
   const referrals = useQuery({
-    ...trpc.lab.referrals.list.queryOptions({ search, status: status === ALL ? null : (status as Status) }),
+    ...trpc.lab.referrals.list.queryOptions({ search, status: pickedKey(REFERRAL_STATUS, status) }),
     placeholderData: keepPreviousData,
   });
 

@@ -29,6 +29,8 @@ const FIRST = {
   lead_unsubscribed: "unsubscribedAt",
 } as const;
 
+const isFirst = (type: string): type is keyof typeof FIRST => Object.hasOwn(FIRST, type);
+
 async function findRecipient(db: DrizzleDb, event: EmailEvent) {
   if (event.recipientId) {
     const row = await db
@@ -52,7 +54,7 @@ async function findRecipient(db: DrizzleDb, event: EmailEvent) {
 /** Every effect is idempotent, so a redelivered event changes nothing; the event row is the deduplicated log. */
 async function applyEvent(db: DrizzleDb, event: EmailEvent): Promise<void> {
   const recipient = await findRecipient(db, event);
-  const column = Object.hasOwn(FIRST, event.type) ? FIRST[event.type as keyof typeof FIRST] : null;
+  const column = isFirst(event.type) ? FIRST[event.type] : null;
 
   if (event.type === "campaign_completed" && event.campaignId) {
     await db
@@ -86,7 +88,7 @@ async function applyEvent(db: DrizzleDb, event: EmailEvent): Promise<void> {
     .onConflictDoNothing();
 }
 
-export async function handleEmailEvents(batch: MessageBatch<unknown>, env: RuntimeEnv): Promise<void> {
+export async function handleEmailEvents(batch: MessageBatch, env: RuntimeEnv): Promise<void> {
   const db = createDb(env.DB);
 
   for (const message of batch.messages) {

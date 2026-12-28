@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -10,11 +11,61 @@ import type { Plugin } from "vite";
 
 const appDir = path.dirname(fileURLToPath(import.meta.url));
 const SSR_NODE_CONDITIONS = ["node", "module", "import", "default"];
+const WEB_WRANGLER_TARGETS = [
+  { env: undefined, fileName: "wrangler.local.json" },
+  { env: "development", fileName: "wrangler.development.json" },
+  { env: "production", fileName: "wrangler.production.json" },
+] as const;
 
-// Deployed dev-worker builds share the PostHog project with production; bake an empty key
-// so analytics compiles out entirely and dev traffic never pollutes real data.
-const isDevWorkerBuild = process.env.CLOUDFLARE_ENV === "development";
-const allowIndexing = process.env.CLOUDFLARE_ENV === "production";
+// Writes flat deploy configs for local/E2E, development, and production alongside the bundle
+// so one Vite build can run in E2E and deploy to both Workers without recompiling.
+function emitEnvironmentWranglerConfigs(): Plugin {
+  const sourceConfigPath = path.resolve(appDir, "wrangler.jsonc");
+
+  return {
+    name: "qmenut:emit-environment-wrangler-configs",
+    apply: "build",
+    async writeBundle() {
+      if (this.environment.name !== "ssr") return;
+
+      const outputDir = path.resolve(appDir, this.environment.config.build.outDir);
+      const baseConfig = JSON.parse(fs.readFileSync(path.join(outputDir, "wrangler.json"), "utf8")) as Record<
+        string,
+        unknown
+      >;
+      const { unstable_readConfig } = await import("wrangler");
+
+      const previousCloudflareEnv = process.env.CLOUDFLARE_ENV;
+      delete process.env.CLOUDFLARE_ENV;
+      try {
+        for (const target of WEB_WRANGLER_TARGETS) {
+          const resolved = unstable_readConfig({ config: sourceConfigPath, env: target.env }, { hideWarnings: true });
+          const outputConfig: Record<string, unknown> = {
+            ...resolved,
+            assets: baseConfig.assets,
+            main: baseConfig.main,
+            no_bundle: true,
+            rules: baseConfig.rules,
+          };
+          delete outputConfig.build;
+          delete outputConfig.define;
+          if (
+            outputConfig.unsafe &&
+            typeof outputConfig.unsafe === "object" &&
+            Object.keys(outputConfig.unsafe).length === 0
+          ) {
+            delete outputConfig.unsafe;
+          }
+          fs.writeFileSync(path.join(outputDir, target.fileName), JSON.stringify(outputConfig));
+        }
+      } finally {
+        if (previousCloudflareEnv !== undefined) {
+          process.env.CLOUDFLARE_ENV = previousCloudflareEnv;
+        }
+      }
+    },
+  };
+}
 
 function ssrNodeConditions(): Plugin {
   return {
@@ -45,10 +96,6 @@ function ssrNodeConditions(): Plugin {
 }
 
 export default defineConfig({
-  define: {
-    "import.meta.env.VITE_ALLOW_INDEXING": JSON.stringify(String(allowIndexing)),
-    ...(isDevWorkerBuild ? { "import.meta.env.VITE_POSTHOG_KEY": JSON.stringify("") } : {}),
-  },
   plugins: [
     cloudflare({
       viteEnvironment: { name: "ssr" },
@@ -71,6 +118,7 @@ export default defineConfig({
         include: /\/apps\/web\/src\/.*\.[jt]sx?$/,
       }),
     ssrNodeConditions(),
+    emitEnvironmentWranglerConfigs(),
   ],
   resolve: {
     alias: {

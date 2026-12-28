@@ -12,6 +12,7 @@ import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import {
   handedOver,
   ongoing,
+  parseHanded,
   saveLocal,
   statusKey,
   useCart,
@@ -20,7 +21,6 @@ import {
 } from "~/shared/ordering/cart-state";
 
 import type { ReportedKind } from "@qmenut/db/domain/ordering";
-import type { Handed } from "~/shared/ordering/cart-state";
 
 type AmountInput = { total: number; currency: string; vesRate: string | null };
 /** What happened to a card payment: held until staff accept, captured, refunded, or never taken. */
@@ -36,7 +36,7 @@ export function OrderStatus() {
   const { t } = useTranslation();
   const trpc = useAppTrpc();
   const navigate = useNavigate();
-  const handed = useLocal<Handed | null>(handedOver(key), null);
+  const handed = useLocal(handedOver(key), parseHanded);
   const mine = handed?.token === token ? handed : null;
   const { forget } = useSavedOrders();
   const query = useQuery(

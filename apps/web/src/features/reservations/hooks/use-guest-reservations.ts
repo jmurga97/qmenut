@@ -25,7 +25,7 @@ export function useGuestReservations({ host, trpc, linkId }: GuestReservationsIn
   const [draft, setDraft] = useState("");
   const [actionError, setActionError] = useState(false);
   const [dismissedLinkId, setDismissedLinkId] = useState<string>();
-  const useLink = !!linkId && linkId !== dismissedLinkId;
+  const useLink = Boolean(linkId) && linkId !== dismissedLinkId;
   const link = useQuery({
     ...getEmailFromLinkQueryOptions({ host, reservationId: linkId ?? "", trpc }),
     enabled: useLink,
@@ -33,7 +33,10 @@ export function useGuestReservations({ host, trpc, linkId }: GuestReservationsIn
   // An email link takes priority over the last guest remembered on this device, including while it loads or fails.
   const linkedEmail = useLink ? link.data?.email : undefined;
   const email = useLink ? (linkedEmail ?? null) : storedEmail;
-  const list = useQuery({ ...getGuestReservationsQueryOptions({ host, email: email ?? "", trpc }), enabled: !!email });
+  const list = useQuery({
+    ...getGuestReservationsQueryOptions({ host, email: email ?? "", trpc }),
+    enabled: Boolean(email),
+  });
   const mutations = getReservationMutationOptions(trpc);
   const confirmMutation = useMutation(mutations.confirm);
   const cancelMutation = useMutation(mutations.cancel);

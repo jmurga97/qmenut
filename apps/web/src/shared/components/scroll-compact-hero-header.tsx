@@ -34,7 +34,7 @@ export function ScrollCompactHeroHeader({ scrollContainerRef, ...heroHeaderProps
     // own `Element.prepend(content: string | Response | ReadableStream)` into this app's DOM
     // lib, shadowing `Element.prepend(...nodes)` — so `container.prepend(sentinel)` fails to
     // typecheck here even though it's the correct modern API.
-    // eslint-disable-next-line unicorn/prefer-modern-dom-apis
+    // eslint-disable-next-line unicorn/prefer-modern-dom-apis -- see above
     container.insertAdjacentElement("afterbegin", sentinel);
 
     const observer = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting), {

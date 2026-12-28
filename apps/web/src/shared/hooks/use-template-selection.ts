@@ -1,6 +1,6 @@
 import { useRouteContext, useSearch } from "@tanstack/react-router";
 
-import { TEMPLATE_PREVIEW } from "~/lib/env";
+import { useTenantContext } from "~/shared/hooks/use-tenant-context";
 
 import type { PublicTenant } from "~/shared/types/public-tenant";
 
@@ -20,6 +20,7 @@ export function useTemplateSelection(tenant: PublicTenant | null): TemplateSelec
 
 /** The preset picker: on for local dev and the development Worker, off inside theme-preview iframes. */
 export function useTemplatePreview(): boolean {
+  const { templatePreview } = useTenantContext();
   const themePreview = useSearch({ strict: false, select: (search) => search.themePreview !== undefined });
-  return TEMPLATE_PREVIEW && !themePreview;
+  return templatePreview && !themePreview;
 }

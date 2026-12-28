@@ -47,7 +47,7 @@ export function useStoredString(key: string): StoredString {
       }
 
       function handleChange(event: Event): void {
-        if ((event as CustomEvent<string>).detail === key) listener();
+        if (event instanceof CustomEvent && event.detail === key) listener();
       }
 
       window.addEventListener("storage", handleStorage);

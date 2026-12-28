@@ -49,3 +49,7 @@ export const ALLERGEN_META: Record<AllergenCode, { label: string; Icon: QmIcon }
   lupin: { label: "Altramuces", Icon: Flower },
   molluscs: { label: "Moluscos", Icon: Shell },
 };
+
+export function isAllergenCode(code: string): code is AllergenCode {
+  return Object.hasOwn(ALLERGEN_META, code);
+}

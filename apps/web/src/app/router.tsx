@@ -10,14 +10,14 @@ import { createI18nInstance } from "~/lib/i18n/create-i18n";
 import { LOCALE_PATTERN } from "~/lib/i18n/locale-pattern";
 import { createTrpcOptionsProxy } from "~/lib/trpc-client";
 
-const PUBLIC_VIEW_TRANSITION_PATHS = ["/", "/destacados", "/contacto", "/puntos"] as const;
+const PUBLIC_VIEW_TRANSITION_PATHS = ["/", "/destacados", "/contacto", "/puntos"];
 
 function getPublicViewTransitionIndex(pathname: string) {
   const pathSegments = pathname.split("/").filter(Boolean);
   const pathWithoutLocale = LOCALE_PATTERN.test(pathSegments[0] ?? "") ? pathSegments.slice(1) : pathSegments;
   const publicPath = `/${pathWithoutLocale.join("/")}`;
 
-  return PUBLIC_VIEW_TRANSITION_PATHS.indexOf(publicPath as (typeof PUBLIC_VIEW_TRANSITION_PATHS)[number]);
+  return PUBLIC_VIEW_TRANSITION_PATHS.indexOf(publicPath);
 }
 
 function createQueryClient() {
@@ -57,7 +57,6 @@ export function getRouter() {
     // Do not wrap the same route swap in React ViewTransition.
     defaultViewTransition: {
       // TanStack intentionally uses false to disable a transition and string[] to enable one.
-      // eslint-disable-next-line sonarjs/function-return-type
       types: ({ fromLocation, toLocation }) => {
         if (!fromLocation || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
 

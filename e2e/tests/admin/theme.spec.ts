@@ -1,6 +1,6 @@
 import { expect, test } from "../../fixtures/test";
-import { getContentVersion, getTenantTheme } from "../../helpers/tenant-theme-kv";
 import { selectMingOption } from "../../helpers/form-controls";
+import { getContentVersion, getTenantTheme } from "../../helpers/tenant-theme-kv";
 import { callTrpcMutation } from "../../helpers/trpc";
 
 function writableTheme(theme: Record<string, unknown>) {

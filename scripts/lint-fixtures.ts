@@ -2,7 +2,7 @@
  * Negative lint fixtures for the architecture boundaries (docs/architecture.md#code-layers).
  *
  * Writes temporary files into the real source tree (so boundaries classifies them with the
- * real element model), runs oxlint on them, and asserts each fails with the expected rule.
+ * real element model), runs bun lint on them, and asserts each fails with the expected rule.
  * Everything is cleaned up afterwards.
  */
 import { $ } from "bun";
@@ -39,8 +39,8 @@ const fixtures: Fixture[] = [
     expect: "react-hooks(rules-of-hooks)",
   },
   {
-    // Import that cannot resolve — TS2307 via oxlint typeCheck (import/no-unresolved has no
-    // native oxlint implementation; the compiler diagnostic is the enforcement).
+    // Import that cannot resolve — TS2307 via typeCheck (import/no-unresolved has no
+    // native implementation; the compiler diagnostic is the enforcement).
     path: "apps/web/src/features/menu/__lint-fixture-unresolved-import__.ts",
     code: 'export { fixture } from "./does-not-exist-lint-fixture";\n',
     expect: "typescript(TS2307)",
@@ -53,7 +53,7 @@ try {
   for (const fixture of fixtures) {
     await Bun.write(fixture.path, fixture.code);
   }
-  const output = await $`bunx oxlint ${fixtures.map((f) => f.path)}`.nothrow().text();
+  const output = await $`bun lint --no-script -f unix ${fixtures.map((f) => f.path)}`.nothrow().text();
   for (const fixture of fixtures) {
     const matched = output
       .split("\n")

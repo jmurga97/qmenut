@@ -132,7 +132,8 @@ export function ImageGalleryControl({
                 setTarget(draft.id);
               }}
               onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setTarget(undefined);
+                const into = event.relatedTarget;
+                if (!(into instanceof Node && event.currentTarget.contains(into))) setTarget(undefined);
               }}
               onDrop={(event) => {
                 if (!dragged || event.dataTransfer.types.includes("Files")) return;

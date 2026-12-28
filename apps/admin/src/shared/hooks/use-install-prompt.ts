@@ -4,6 +4,12 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<unknown>;
 }
 
+declare global {
+  interface WindowEventMap {
+    beforeinstallprompt: BeforeInstallPromptEvent;
+  }
+}
+
 type InstallMode = "hidden" | "manual" | "prompt";
 export type InstallSteps = "ios" | "macSafari" | "browserMenu";
 
@@ -19,7 +25,7 @@ function publish(next: BeforeInstallPromptEvent | null): void {
 export function captureInstallPrompt(): void {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    publish(event as BeforeInstallPromptEvent);
+    publish(event);
   });
   window.addEventListener("appinstalled", () => publish(null));
 }
@@ -33,7 +39,7 @@ export function isStandalone(): boolean {
 
 export function isIos(): boolean {
   return (
-    /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes("Mac") && navigator.maxTouchPoints > 1)
   );
 }
 
@@ -41,7 +47,7 @@ function getMode(): InstallMode {
   if (isStandalone()) return "hidden";
   if (deferredPrompt) return "prompt";
   // Desktop Firefox cannot install sites, so there are no steps to show.
-  if (/Firefox/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) return "hidden";
+  if (navigator.userAgent.includes("Firefox") && !navigator.userAgent.includes("Android")) return "hidden";
   // Only Chromium fires `beforeinstallprompt`, and Brave often holds it back: the browser menu still installs.
   return "manual";
 }
@@ -50,7 +56,7 @@ export function getInstallSteps(): InstallSteps {
   if (isIos()) return "ios";
   const agent = navigator.userAgent;
   // Brave and every other Chromium browser also say "Safari"; only real Safari lacks the Chromium tokens.
-  return /Macintosh/.test(agent) && /Safari/.test(agent) && !/Chrome|Chromium|CriOS|Edg|Firefox/.test(agent)
+  return agent.includes("Macintosh") && agent.includes("Safari") && !/Chrome|Chromium|CriOS|Edg|Firefox/.test(agent)
     ? "macSafari"
     : "browserMenu";
 }

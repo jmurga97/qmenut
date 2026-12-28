@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "VITE_DEV_FIXED_OTP=000000 vite --port 5174",
     "build": "vite build",
-    "check": "tsc --noEmit"
+    "check": "bun check --no-script"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -24,7 +24,6 @@
     "@trpc/server": "11.22.1",
     "@trpc/tanstack-react-query": "11.22.1",
     "i18next": "^26.5.12",
-    "i18next-http-backend": "^4.0.7",
     "libphonenumber-js": "^1.13.15",
     "lucide-react": "^1.66.0",
     "qrcode": "^1.5.4",
@@ -49,7 +48,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
-    "typescript": "7.0.2",
     "vite": "^8.3.5",
     "wrangler": "4.156.0"
   }

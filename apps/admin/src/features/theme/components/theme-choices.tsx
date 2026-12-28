@@ -21,9 +21,12 @@ type ChoiceProps = {
 export function ThemeChoice({ disabled, label, name, options }: ChoiceProps) {
   const { control } = useFormContext<ThemeFormValues>();
   const template = useWatch({ control, name: "template" });
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- `name` is a path inside knobs or variants
   const { field } = useController({ control, name: name as "knobs" });
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- the `name` type has exactly these two parts
   const [group, key] = name.split(".") as ["knobs" | "variants", string];
   const presetValue = (getPreset(template)[group] as Record<string, string>)[key];
+  // eslint-disable-next-line no-restricted-syntax, typescript/no-unsafe-type-assertion -- `name` is a path inside knobs or variants, which the form can't type.
   const value = (field.value as unknown as string | undefined) ?? presetValue;
   return (
     <fieldset className="admin-theme-choice" disabled={disabled}>

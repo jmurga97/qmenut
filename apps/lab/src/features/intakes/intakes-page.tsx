@@ -102,7 +102,7 @@ export function IntakesPage() {
     const tenantFile = { ...detail.data.tenantFile, branch: { ...detail.data.tenantFile.branch, planCode } };
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(tenantFile, null, 2) + "\n"], { type: "application/json" }),
+      new Blob([`${JSON.stringify(tenantFile, null, 2)}\n`], { type: "application/json" }),
     );
     link.download = "tenant.json";
     link.click();

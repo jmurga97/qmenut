@@ -97,9 +97,9 @@ async function precacheOfflineRoute(offlineUrl) {
 
   const html = await response.text();
   const assetCache = await caches.open(ASSET_CACHE);
-  const assetPaths = [...new Set(html.match(/\/assets\/[\w.-]+\.(?:css|js|woff2)/g) ?? [])];
+  const assetPaths = [...new Set(html.match(/\/assets\/[\w.-]+\.(?:css|js|woff2)/g))];
 
-  await Promise.all(assetPaths.map((assetPath) => assetCache.add(assetPath).catch(() => undefined)));
+  await Promise.all(assetPaths.map((assetPath) => assetCache.add(assetPath).catch(() => {})));
 }
 
 self.addEventListener("install", (event) => {

@@ -25,9 +25,11 @@ async function activeSchedule(db: DrizzleDb) {
   return db
     .select()
     .from(referralCampaigns)
-    .where(sql`${referralCampaigns.dailyLimit} = ${DAILY_BATCH_SIZE} AND EXISTS (
+    .where(
+      sql`${referralCampaigns.dailyLimit} = ${DAILY_BATCH_SIZE} AND EXISTS (
       SELECT 1 FROM referral_batches b WHERE b.campaign_id = ${referralCampaigns.id}
-        AND b.scheduled_at IS NOT NULL AND b.status IN ('draft', 'paused', 'preparing', 'sending'))`)
+        AND b.scheduled_at IS NOT NULL AND b.status IN ('draft', 'paused', 'preparing', 'sending'))`,
+    )
     .orderBy(desc(referralCampaigns.createdAt))
     .get();
 }
@@ -107,17 +109,21 @@ export async function startDailySchedule({ db, staffEmail }: Context) {
   const d1 = db.$client;
   await d1.batch([
     d1
-      .prepare(`INSERT INTO referral_campaigns (id,name,import_label,daily_limit,created_by)
+      .prepare(
+        `INSERT INTO referral_campaigns (id,name,import_label,daily_limit,created_by)
       SELECT ?1, 'Referidos · 150 diarios', ?2, ?3, ?4
       WHERE NOT EXISTS (SELECT 1 FROM referral_batches b JOIN referral_campaigns c ON c.id = b.campaign_id
-        WHERE c.daily_limit IS NOT NULL AND b.status IN ('draft','paused','preparing','sending'))`)
+        WHERE c.daily_limit IS NOT NULL AND b.status IN ('draft','paused','preparing','sending'))`,
+      )
       .bind(id, current.source, DAILY_BATCH_SIZE, staffEmail),
     d1
-      .prepare(`INSERT INTO referral_batches
+      .prepare(
+        `INSERT INTO referral_batches
       (id,campaign_id,position,size,reward_cents,template_version,scheduled_at)
       SELECT json_extract(value,'$.id'), ?1, json_extract(value,'$.position'), json_extract(value,'$.size'), ?2, ?3,
         json_extract(value,'$.scheduledAt') FROM json_each(?4)
-      WHERE EXISTS (SELECT 1 FROM referral_campaigns WHERE id = ?1)`)
+      WHERE EXISTS (SELECT 1 FROM referral_campaigns WHERE id = ?1)`,
+      )
       .bind(id, DAILY_REWARD_CENTS, REFERRAL_TEMPLATE_VERSION, JSON.stringify(slots)),
   ]);
   const started = await activeSchedule(db);

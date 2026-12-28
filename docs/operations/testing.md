@@ -1,6 +1,6 @@
 # Testing
 
-No CI. Unit tests: `bun run test` (`packages/ui`). Browser tests: Playwright in `e2e/`, against the real multi-Worker stack. Don't add tests unless asked (`AGENTS.md`).
+No CI. Unit tests: `bun run test` (`apps` and `packages`). Browser tests: Playwright in `e2e/`, against the real multi-Worker stack. Don't add tests unless asked (`AGENTS.md`).
 
 Coverage matrix and test-writing rules (Spanish): [e2e/README.md](../../e2e/README.md).
 

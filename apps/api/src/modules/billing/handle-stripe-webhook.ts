@@ -98,13 +98,13 @@ async function dispatchEvent({ db, env, stripe, event }: DispatchEventInput): Pr
  * customer.subscription.updated cubre igualmente la transición a past_due.
  */
 function resolveInvoiceSubscriptionId(invoice: Stripe.Invoice): string | null {
-  const legacy = (invoice as { subscription?: string | { id: string } | null }).subscription;
+  const legacy: unknown = "subscription" in invoice ? invoice.subscription : null;
 
   if (typeof legacy === "string") {
     return legacy;
   }
 
-  if (legacy && typeof legacy === "object") {
+  if (legacy && typeof legacy === "object" && "id" in legacy && typeof legacy.id === "string") {
     return legacy.id;
   }
 

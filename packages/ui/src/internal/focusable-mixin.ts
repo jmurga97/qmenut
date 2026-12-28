@@ -6,9 +6,7 @@ export interface FocusableInterface {
   blur(): void;
 }
 
-// Lit's mixin pattern requires a loosely-typed constructor signature — see
-// https://lit.dev/docs/composition/mixins/
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- required by https://lit.dev/docs/composition/mixins/
 type Constructor<T = object> = new (...args: any[]) => T;
 
 /**

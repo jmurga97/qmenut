@@ -1,11 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
 
-export type { RestaurantRoleCode } from "@qmenut/permissions";
-
 import { restaurantUsers, restaurants } from "../schema/restaurants";
 
 import type { DrizzleDb } from "../client";
 import type { RestaurantRoleCode } from "@qmenut/permissions";
+
+export type { RestaurantRoleCode } from "@qmenut/permissions";
 
 export interface RestaurantMembership {
   id: string;

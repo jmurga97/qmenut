@@ -9,7 +9,7 @@ import { PageHeader } from "~/shared/components/page-header";
 
 type TemplateId = "hello_world" | "reservation_attendance";
 
-const TEMPLATE_OPTIONS = [
+const TEMPLATE_OPTIONS: { id: TemplateId; label: string }[] = [
   { id: "hello_world", label: "hello_world" },
   { id: "reservation_attendance", label: "reservation_attendance" },
 ];
@@ -49,7 +49,9 @@ function SendTemplateCard({ onSent }: { onSent: (conversationId: string) => void
       <Field label={i18n.t("messaging___Plantilla")}>
         <Select
           ariaLabel={i18n.t("messaging___Plantilla")}
-          onValueChange={(value) => value && setTemplateId(value as TemplateId)}
+          onValueChange={(value) =>
+            setTemplateId((current) => TEMPLATE_OPTIONS.find(({ id }) => id === value)?.id ?? current)
+          }
           options={TEMPLATE_OPTIONS}
           value={templateId}
         />

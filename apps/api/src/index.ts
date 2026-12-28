@@ -20,7 +20,7 @@ import { runReservationJobs } from "@/modules/reservations/reservation-jobs";
 import { createContext } from "@/trpc/context";
 import { appRouter } from "@/trpc/router";
 
-import type { EnvBindings, PushMessage, RuntimeEnv } from "@/config/env/schema";
+import type { EnvBindings, RuntimeEnv } from "@/config/env/schema";
 
 export { ImageMaintenanceRpc } from "@/modules/admin-images/image-maintenance.rpc";
 
@@ -66,8 +66,10 @@ async function handleRequest({
       router: appRouter,
       createContext: ({ resHeaders }) => createContext({ env, request, resHeaders, executionCtx }),
       // Reviews are rate-limited per visitor; a batched response containing them must never be cached.
-      responseMeta: ({ paths }) =>
-        paths?.includes("menu.googleReviews") ? { headers: { "Cache-Control": "no-store" } } : {},
+      responseMeta: ({ info }) =>
+        info?.calls.some((call) => call.path === "menu.googleReviews")
+          ? { headers: { "Cache-Control": "no-store" } }
+          : {},
       onError: ({ error, path, type }) => {
         // Expected 4xx-class TRPCErrors (UNAUTHORIZED, NOT_FOUND…) are not incidents.
         if (error.code === "INTERNAL_SERVER_ERROR") {
@@ -137,9 +139,9 @@ export default Sentry.withSentry(
         );
       }
     },
-    async queue(batch: MessageBatch<unknown>, rawEnv: EnvBindings): Promise<void> {
+    async queue(batch: MessageBatch, rawEnv: EnvBindings): Promise<void> {
       if (batch.queue.startsWith("qmenut-notifications")) {
-        await consumePushMessages(batch as MessageBatch<PushMessage>, parseEnv(rawEnv));
+        await consumePushMessages(batch, parseEnv(rawEnv));
       } else if (batch.queue.startsWith("ming-msg-events-")) {
         await handleMessagingEvents(batch, parseEnv(rawEnv));
       } else if (batch.queue.startsWith("ming-email-events-")) {

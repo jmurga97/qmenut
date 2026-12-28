@@ -13,14 +13,15 @@ const format = new Intl.NumberFormat(market === "es" ? "es-ES" : "es-VE", {
   style: "currency",
   currency: content.currency,
   maximumFractionDigits: 0,
+  useGrouping: "always",
 });
 ---
 
-<ul class="grid plans">
+<ul class="grid plans" style={`--plans: ${content.plans.length}`}>
   {content.plans.map((plan) => {
     const founder = plan.name === "Business" && founders !== 0;
     return (
-      <li class:list={{ featured: plan.name === "Business" }}>
+      <li class:list={{ featured: plan.featured }}>
         <h3>{plan.name}</h3>
         <p>{plan.description}</p>
         {founder ? (
@@ -37,13 +38,15 @@ const format = new Intl.NumberFormat(market === "es" ? "es-ES" : "es-VE", {
               </small>
             </p>
           </>
+        ) : plan.once ? (
+          <p class="figure">{format.format(plan.price)}</p>
         ) : plan.price === 0 ? (
           <p class="figure">
             Gratis <small>· sin tarjeta</small>
           </p>
         ) : (
           <p class="figure">
-            {format.format(plan.price)} <small>/ mes · impuestos aparte</small>
+            {format.format(plan.price)} <small>/ mes</small>
           </p>
         )}
         <ul>
@@ -51,6 +54,7 @@ const format = new Intl.NumberFormat(market === "es" ? "es-ES" : "es-VE", {
             <li>{item}</li>
           ))}
         </ul>
+        {plan.once && <a href={plan.once.whatsapp}>Pregunta por WhatsApp</a>}
       </li>
     );
   })}

@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 
+import { upsertTranslations } from "@qmenut/db/repositories/translations.repository";
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sqlite";
-import { upsertTranslations } from "@qmenut/db/repositories/translations.repository";
 
 import { translateAll } from "../src/modules/admin-translations/translate-all";
 import { getTranslationContent, languageTexts } from "../src/modules/admin-translations/translation-content";
@@ -11,11 +11,12 @@ import { getPublicMenu } from "../src/modules/public-menu/get-public-menu";
 
 import type { DrizzleDb } from "@qmenut/db/client";
 
-// On macOS, use a current SQLite library for Drizzle table-renaming migrations.
-if (process.env.SQLITE_LIBRARY_PATH) Database.setCustomSQLite(process.env.SQLITE_LIBRARY_PATH);
+type TranslationRequest = { source_lang: string; target_lang: string; text: string[]; tag_handling?: string };
 
 test("retranslates only branch content, clears removed descriptions, and sends Spanish source text", async () => {
   const sqlite = new Database(":memory:");
+  // macOS's system SQLite defaults this to ON, which breaks the migrations that rename tables. D1 has it OFF.
+  sqlite.run("PRAGMA legacy_alter_table = OFF");
   const apiRoot = new URL("../", import.meta.url);
   for (const file of readdirSync(new URL("migrations/", apiRoot))
     .filter((name) => name.endsWith(".sql"))
@@ -34,16 +35,17 @@ test("retranslates only branch content, clears removed descriptions, and sends S
       VALUES ('other_translation', 'rest_tapas', 'category', 'other_category', 'en', 'name', 'Keep sibling');
     UPDATE categories SET description = NULL WHERE id = 'cat_tapas_tapas';
   `);
+  // eslint-disable-next-line no-restricted-syntax -- bun:sqlite standing in for D1.
   const db = Object.assign(drizzle(sqlite), {
     batch: async (statements: { run: () => unknown }[]) => statements.map((statement) => statement.run()),
   }) as unknown as DrizzleDb;
   const originalFetch = fetch;
-  const requests: { source_lang: string; target_lang: string; text: string[]; tag_handling?: string }[] = [];
+  const requests: TranslationRequest[] = [];
   try {
     globalThis.fetch = (async (_url, init) => {
-      const body = JSON.parse(String(init?.body));
+      const body = JSON.parse(init?.body as string) as TranslationRequest;
       requests.push(body);
-      return Response.json({ translations: body.text.map((text: string) => ({ text: `Translated ${text}` })) });
+      return Response.json({ translations: body.text.map((text) => ({ text: `Translated ${text}` })) });
     }) as typeof fetch;
     const result = await translateAll({
       branchId: "branch_tapas",
@@ -129,9 +131,9 @@ test("retranslates only branch content, clears removed descriptions, and sends S
     expect(requests).toHaveLength(requestCount);
     // A failed description batch must not publish a partly translated language.
     globalThis.fetch = (async (_url, init) => {
-      const body = JSON.parse(String(init?.body));
+      const body = JSON.parse(init?.body as string) as TranslationRequest;
       if (body.tag_handling) return new Response("Unavailable", { status: 503 });
-      return Response.json({ translations: body.text.map((text: string) => ({ text: `Translated ${text}` })) });
+      return Response.json({ translations: body.text.map((text) => ({ text: `Translated ${text}` })) });
     }) as typeof fetch;
     sqlite.run("INSERT INTO restaurant_languages (restaurant_id, language_code) VALUES ('rest_tapas', 'fr')");
     await expect(translateAll({ ...translationInput, languageCode: "fr" })).rejects.toThrow();

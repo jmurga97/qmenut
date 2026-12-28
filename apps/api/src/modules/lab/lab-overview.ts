@@ -44,14 +44,13 @@ export async function getOverview({ db }: Pick<TrpcContext, "db">) {
       GROUP BY source, p.reward_cents`),
   ]);
 
-  const keys = new Set([
-    ...delivery.map((row) => `invited:${row.rewardCents}`),
-    ...conversion.map((row) => `${row.source}:${row.rewardCents}`),
-  ]);
-  const groups = [...keys]
-    .map((key) => {
-      const [source, cents] = key.split(":") as ["invited" | "public", string];
-      const rewardCents = Number(cents);
+  const keys = new Map(
+    [...delivery.map(({ rewardCents }) => ({ source: "invited" as const, rewardCents })), ...conversion].map(
+      ({ source, rewardCents }) => [`${source}:${rewardCents}`, { source, rewardCents }],
+    ),
+  );
+  const groups = [...keys.values()]
+    .map(({ source, rewardCents }) => {
       const sent = source === "invited" ? delivery.find((row) => row.rewardCents === rewardCents) : undefined;
       const converted = conversion.find((row) => row.source === source && row.rewardCents === rewardCents);
 

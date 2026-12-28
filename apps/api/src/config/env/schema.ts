@@ -67,8 +67,7 @@ export interface MsgWorkerBinding {
 export const CAMPAIGN_PRODUCT_IDS = ["qmenut", "qmenut-dev"] as const;
 
 export type CampaignResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: { code: string; message: string; retryable: boolean } };
+  { success: true; data: T } | { success: false; error: { code: string; message: string; retryable: boolean } };
 
 export interface CampaignLead {
   email: string;

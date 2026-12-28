@@ -39,6 +39,7 @@ export function TextField<Values extends FieldValues>({
 
 /** Restaurant introduction fields, nested under `restaurant` in the join and add-referral forms. */
 export function RestaurantFields<Values extends FieldValues>({ prefix }: { prefix: string }) {
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- each form nests these fields under its own prefix
   const field = (name: string) => `${prefix}${name}` as Path<Values>;
 
   return (

@@ -43,8 +43,7 @@ function validMarker(marker: QmMapMarkerValue): boolean {
 }
 
 function appendElement(parent: Node, child: Node): void {
-  // `Element.append` conflicts with Cloudflare's generated `append(BodyInit)` declaration.
-  // eslint-disable-next-line unicorn/prefer-dom-node-append
+  // eslint-disable-next-line unicorn/prefer-dom-node-append -- conflicts with Cloudflare's generated `append(BodyInit)`.
   parent.appendChild(child);
 }
 

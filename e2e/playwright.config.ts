@@ -9,6 +9,12 @@ process.env.CLOUDFLARE_DEV_REGISTRY_PATH = fileURLToPath(new URL("../.wrangler-s
 const isCi = Boolean(process.env.CI);
 // Loyalty screens poll every 2–15s; tests would mostly wait on those timers.
 const FAST_POLL = "VITE_LOYALTY_POLL_MS=300";
+// scripts/deploy.ts builds apps/web once before running E2E and sets this to avoid compiling it again.
+const skipWebBuild = process.env.QMENUT_E2E_SKIP_WEB_BUILD === "1";
+const webCommand = [
+  ...(skipWebBuild ? [] : ["VITE_API_BASE_URL='' VITE_ADMIN_ORIGIN='' bun run --cwd ../apps/web build"]),
+  "bun run --cwd ../apps/web wrangler dev --config dist/server/wrangler.local.json --port 4011 --persist-to ../api/.wrangler/state --var DISABLE_EDGE_CACHE:false --var LOYALTY_POLL_MS:300",
+].join(" && ");
 
 export default defineConfig({
   testDir: ".",
@@ -43,7 +49,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `VITE_ADMIN_ORIGIN=http://localhost:5174 ${FAST_POLL} bun run --cwd ../apps/web build && bun run --cwd ../apps/web wrangler dev --config dist/server/wrangler.json --port 4011 --persist-to ../api/.wrangler/state --var DISABLE_EDGE_CACHE:false`,
+      command: webCommand,
       url: "http://tapas.localhost:4011/robots.txt",
       reuseExistingServer: true,
       timeout: 180_000,

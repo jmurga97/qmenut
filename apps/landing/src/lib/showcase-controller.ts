@@ -1,4 +1,4 @@
-import { isShowcaseReady, SHOWCASE_UPDATE } from "@qmenut/ui/theme/showcase";
+import { isShowcaseReady, isShowcaseStep, SHOWCASE_UPDATE } from "@qmenut/ui/theme/showcase";
 
 import type { ShowcaseStep } from "@qmenut/ui/theme/showcase";
 
@@ -30,7 +30,7 @@ function initStacks() {
       setStep(stack, active.dataset.step!);
       // Step flows (the rate change) wait at their start until the reader actually reaches the block.
       stack.toggleAttribute("data-motion", true);
-      stack.toggleAttribute("data-live", !!reached);
+      stack.toggleAttribute("data-live", Boolean(reached));
     }
   }
   function schedule() {
@@ -76,9 +76,10 @@ function initTemplates() {
   });
   for (const card of document.querySelectorAll<HTMLAnchorElement>("[data-template-open]")) {
     card.addEventListener("click", (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const { host, step } = card.dataset;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || !host || !isShowcaseStep(step)) return;
       event.preventDefault();
-      current = { host: card.dataset.host!, step: card.dataset.step as ShowcaseStep };
+      current = { host, step };
       link.href = current.host;
       link.textContent = `${card.dataset.name} ↗`;
       // As if the guest had scanned the table QR, so stamps and rewards can be tried.
@@ -93,7 +94,7 @@ function initTemplates() {
   dialog.addEventListener("close", () => {
     current = null;
     frame.removeAttribute("src");
-    dialog.removeAttribute("data-ready");
+    delete dialog.dataset.ready;
   });
 }
 

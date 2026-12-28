@@ -82,6 +82,7 @@ export function ThemePreview({ draft, host }: ThemePreviewProps) {
         </Badge>
       </div>
       <div className="admin-theme-device">
+        {/* eslint-disable-next-line react/iframe-missing-sandbox -- our own public menu, on another origin. */}
         <iframe
           className={"admin-theme-device__frame"}
           ref={iframeRef}

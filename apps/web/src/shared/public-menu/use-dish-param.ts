@@ -19,7 +19,7 @@ export function useDishParam(dishes: MenuDishViewModel[] | null) {
 
   useEffect(() => {
     function handlePopState(event: PopStateEvent) {
-      setInstantClose("hasUAVisualTransition" in event && event.hasUAVisualTransition === true);
+      setInstantClose("hasUAVisualTransition" in event && event.hasUAVisualTransition);
     }
 
     window.addEventListener("popstate", handlePopState);

@@ -242,7 +242,7 @@ Guion principal:
 
 Marco diario:
 
-> Son menos de dos euros al día por mantener operativo un canal propio del restaurante.
+> Son menos de dos euros al día, más IVA, por mantener operativo un canal propio del restaurante.
 
 No presentar el precio como compra de tecnología. El propietario compra continuidad,
 presentación y control con muy poca carga diaria.
@@ -257,12 +257,12 @@ presentación y control con muy poca carga diaria.
   **29 €/mes durante 12 meses**.
 - Si no elige el año de fundador, puede continuar por **55 €/mes** o cancelar.
 - Después del año de fundador: **55 €/mes**.
-- IVA incluido.
+- IVA aparte.
 - Sin cuota de onboarding.
 
 ### España: nuevos clientes después de la beta
 
-- **55 €/mes**, IVA incluido.
+- **55 €/mes** + IVA.
 - Sin cuota de onboarding.
 - Dominio y renovación anual incluidos mientras la suscripción siga activa.
 

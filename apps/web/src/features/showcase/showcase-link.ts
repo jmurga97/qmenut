@@ -272,6 +272,7 @@ export function createShowcaseLink(queryClient: QueryClient): TrpcLink {
 
       const handler = HANDLERS[op.path];
       if (handler) {
+        // eslint-disable-next-line typescript/no-unsafe-type-assertion -- each demo handler matches its path
         const data = handler({ input: op.input as DemoInput, queryClient });
         return observable((observer) => {
           observer.next({ result: { type: "data", data } });
@@ -284,7 +285,8 @@ export function createShowcaseLink(queryClient: QueryClient): TrpcLink {
       return next(op).pipe(
         map((envelope) =>
           "data" in envelope.result
-            ? { ...envelope, result: { ...envelope.result, data: mapData(envelope.result.data as never) } }
+            ? // eslint-disable-next-line typescript/no-unsafe-type-assertion -- each map matches its path
+              { ...envelope, result: { ...envelope.result, data: mapData(envelope.result.data as never) } }
             : envelope,
         ),
       );

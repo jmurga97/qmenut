@@ -1,1 +1,1 @@
-export const MOBILE_MEDIA_QUERY: string = "(max-width: 56rem)";
+export const MOBILE_MEDIA_QUERY = "(max-width: 56rem)";

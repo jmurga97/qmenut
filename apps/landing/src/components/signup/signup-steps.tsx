@@ -24,6 +24,7 @@ export interface StepProps {
 }
 
 // The country comes from the market page the visitor signs up on.
+// eslint-disable-next-line react/only-export-components -- Astro reloads the whole island.
 export const COUNTRIES: Record<Country, { prefix: string }> = {
   VEN: { prefix: "+58" },
   ESP: { prefix: "+34" },
@@ -40,6 +41,7 @@ export function RestaurantStep({
     <>
       <Field label="Nombre del restaurante" required>
         <Input
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- the first field of each step the visitor just opened.
           autoFocus
           maxLength={80}
           minLength={2}
@@ -107,14 +109,14 @@ export function AccountStep({ draft, update }: StepProps) {
       <Checkbox
         checked={draft.terms}
         label="Acepto las condiciones del plan gratuito y el tratamiento de mis datos."
-        onCheckedChange={(value) => update({ terms: value === true })}
+        onCheckedChange={(value) => update({ terms: value })}
         required
       />
       <TermsDialog />
       <Checkbox
         checked={draft.marketing}
         label="Quiero recibir novedades y consejos de Qmenut (opcional)."
-        onCheckedChange={(value) => update({ marketing: value === true })}
+        onCheckedChange={(value) => update({ marketing: value })}
       />
       <Turnstile onToken={update} />
     </>
@@ -126,6 +128,7 @@ export function CodeStep({ draft, update }: StepProps) {
     <Field hint={`Lo enviamos a ${draft.email}. Caduca en 5 minutos.`} label="Código de 6 dígitos" required>
       <Input
         autoComplete="one-time-code"
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- the first field of each step the visitor just opened.
         autoFocus
         inputMode="numeric"
         maxLength={6}

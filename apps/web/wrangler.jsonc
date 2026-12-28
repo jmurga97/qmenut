@@ -1,6 +1,6 @@
-// Source Worker config for the public menu web app. The Cloudflare Vite plugin resolves the
-// Wrangler environment at build time via CLOUDFLARE_ENV, builds `main`, generates the asset
-// binding, and writes a flat deploy config under dist/server. Do not pass --env to deploy.
+// Source Worker config for the public menu web app. The build outputs one environment-agnostic
+// bundle plus flat deploy configs under dist/server/wrangler.{local,development,production}.json
+// (and wrangler.json for CLOUDFLARE_ENV), so one build runs in E2E and deploys to both Workers.
 //
 // There is one deployed qmenut-web worker. Each tenant domain is attached to it as a Cloudflare
 // custom domain, and the request Host header resolves the tenant.
@@ -63,6 +63,7 @@
         "DISABLE_EDGE_CACHE": "true",
         "SENTRY_DSN": "https://69120b8a5d45193dac3ca3acb95fce42@o4511851717394432.ingest.de.sentry.io/4511869342777424",
         "SENTRY_ENVIRONMENT": "development",
+        "TEMPLATE_PREVIEW": "true",
       },
       "observability": {
         "enabled": true,

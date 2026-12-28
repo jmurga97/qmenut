@@ -6,7 +6,6 @@ import { PrintCategoryHeading, PrintDishRow } from "./print-content";
 
 import type { PrintCategory, PrintFormat } from "../content";
 import type { PrintSegment } from "../paginate";
-import type { CSSProperties } from "react";
 import type { QrSvgMarkup } from "~/shared/services/qr";
 
 interface DocumentProps {
@@ -83,7 +82,7 @@ export function PrintDocument(props: DocumentProps) {
           [2, 3],
         ];
   return (
-    <div ref={ref} className={"menu-print-preview"} style={{ "--print-preview-scale": scale } as CSSProperties}>
+    <div ref={ref} className={"menu-print-preview"} style={{ "--print-preview-scale": scale }}>
       {sides.map((side, index) => (
         <div className={"menu-print-side"} key={index}>
           <p className={"menu-print-side__label"}>

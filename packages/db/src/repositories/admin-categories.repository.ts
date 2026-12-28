@@ -68,9 +68,8 @@ export async function reorderCategories({
   branchId,
   categoryIds,
 }: ReorderCategoriesInput): Promise<void> {
-  if (categoryIds.length === 0) return;
   const now = Date.now();
-  const statements: BatchItem<"sqlite">[] = categoryIds.map((categoryId, position) =>
+  const [first, ...rest] = categoryIds.map((categoryId, position) =>
     db
       .update(categories)
       .set({ position, updatedAt: now })
@@ -83,7 +82,7 @@ export async function reorderCategories({
         ),
       ),
   );
-  await db.batch(statements as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
+  if (first !== undefined) await db.batch([first, ...rest]);
 }
 
 interface CreateCategoryInput {

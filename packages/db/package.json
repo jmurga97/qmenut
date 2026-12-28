@@ -262,7 +262,7 @@
     }
   },
   "scripts": {
-    "check": "tsc --noEmit"
+    "check": "bun check --no-script"
   },
   "dependencies": {
     "@qmenut/permissions": "workspace:*",
@@ -271,7 +271,6 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261031.1",
-    "@types/bun": "^1.4.4",
-    "typescript": "7.0.2"
+    "@types/bun": "^1.4.4"
   }
 }

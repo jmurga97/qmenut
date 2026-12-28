@@ -66,7 +66,7 @@ reads right next to the new sheet.
   and its `qm-allergen` children (`e2e/tests/cross/ordering.spec.ts`, `menu-recovery.spec.ts`,
   `web/navigation-journey.spec.ts`, `admin/dish-relations.spec.ts`).
 - Mobile: footer padded with `env(safe-area-inset-bottom)`, sheet scroll `overscroll-behavior:
-  contain`, `:active` press feedback, no ungated `:hover`, inputs ≥ 16px.
+contain`, `:active` press feedback, no ungated `:hover`, inputs ≥ 16px.
 - Worst case to try: 3 required groups, 12 extras, option names of 40+ characters, VES deltas
   (`+Bs. 1.234.567,89`), `maxSelect` reached, quantity 20, 320px width.
 
