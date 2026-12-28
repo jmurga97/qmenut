@@ -4,15 +4,7 @@ export interface QmSocialLink {
 }
 
 export type SocialIcon =
-  | "facebook"
-  | "instagram"
-  | "linkedin"
-  | "pinterest"
-  | "tiktok"
-  | "whatsapp"
-  | "x"
-  | "youtube"
-  | "generic";
+  "facebook" | "instagram" | "linkedin" | "pinterest" | "tiktok" | "whatsapp" | "x" | "youtube" | "generic";
 
 export function socialIcon({ href, label }: QmSocialLink): SocialIcon {
   const value = `${label} ${href}`.toLowerCase();

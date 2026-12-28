@@ -29,6 +29,7 @@ e2e/playwright-report/
 
 # generated types
 worker-configuration.d.ts
+*.tsbuildinfo
 
 # TanStack Router generated route trees
 apps/admin/src/app/route-tree.gen.ts

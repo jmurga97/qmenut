@@ -11,11 +11,10 @@ import { getPublicMenu } from "../src/modules/public-menu/get-public-menu";
 
 import type { DrizzleDb } from "@qmenut/db/client";
 
-// On macOS, use a current SQLite library for Drizzle table-renaming migrations.
-if (process.env.SQLITE_LIBRARY_PATH) Database.setCustomSQLite(process.env.SQLITE_LIBRARY_PATH);
-
 test("retranslates only branch content, clears removed descriptions, and sends Spanish source text", async () => {
   const sqlite = new Database(":memory:");
+  // macOS's system SQLite defaults this to ON, which breaks the migrations that rename tables. D1 has it OFF.
+  sqlite.run("PRAGMA legacy_alter_table = OFF");
   const apiRoot = new URL("../", import.meta.url);
   for (const file of readdirSync(new URL("migrations/", apiRoot))
     .filter((name) => name.endsWith(".sql"))

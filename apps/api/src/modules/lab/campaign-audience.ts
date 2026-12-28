@@ -49,19 +49,23 @@ export async function freezeBatch({
   const d1 = db.$client;
   const [, launched] = await d1.batch<{ recipient_count: number }>([
     d1
-      .prepare(`INSERT INTO referral_recipients (id, batch_id, lead_id, email, name, reward_cents, template_version)
+      .prepare(
+        `INSERT INTO referral_recipients (id, batch_id, lead_id, email, name, reward_cents, template_version)
       SELECT lower(hex(randomblob(16))), ?, l.id, l.email, l.name, ?, ?
       ${ELIGIBLE_LEADS} AND (? IS NULL OR l.import_label = ?)
         AND EXISTS (SELECT 1 FROM referral_batches b WHERE b.id = ? AND ${ready})
-      ORDER BY l.rowid LIMIT ?`)
+      ORDER BY l.rowid LIMIT ?`,
+      )
       .bind(batchId, batch.rewardCents, version, importLabel, importLabel, batchId, now, dayStart, batch.size),
     d1
-      .prepare(`UPDATE referral_batches AS b
+      .prepare(
+        `UPDATE referral_batches AS b
       SET status = CASE WHEN EXISTS (SELECT 1 FROM referral_recipients WHERE batch_id = ?) THEN 'preparing' ELSE 'completed' END,
         template_version = ?, launched_at = ?, launched_by = ?, updated_at = ?,
         recipient_count = (SELECT count(*) FROM referral_recipients WHERE batch_id = ?)
       WHERE b.id = ? AND ${ready}
-      RETURNING recipient_count`)
+      RETURNING recipient_count`,
+      )
       .bind(batchId, version, now, staffEmail, now, batchId, batchId, now, dayStart),
   ]);
   const recipientCount = launched?.results[0]?.recipient_count;

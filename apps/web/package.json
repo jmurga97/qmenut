@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler-shared/dev-registry vite dev",
     "build": "vite build",
-    "check": "tsc --noEmit"
+    "check": "bun check --no-script"
   },
   "dependencies": {
     "@lit-labs/ssr-react": "^0.3.4",
@@ -39,7 +39,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
-    "typescript": "7.0.2",
     "vite": "^8.3.5",
     "wrangler": "4.156.0"
   }

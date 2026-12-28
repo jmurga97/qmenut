@@ -114,7 +114,7 @@ const APPS = ["api", "web", "admin", "lab", "referrals", "landing"];
 const DEPLOYED_TAG = `deployed/${environment}`;
 // Never part of a Worker bundle. Any other root file (bun.lock, tsconfig, this script…) redeploys everything.
 const NO_DEPLOY_PATH =
-  /^(docs|e2e|\.husky|\.claude|\.agents|\.interface-design)\/|\.md$|^\.(oxlintrc|oxfmtrc)\.jsonc$|^prettier\.config\.js$|^\.\w+ignore$|^skills-lock\.json$/;
+  /^(docs|e2e|\.githooks|\.claude|\.agents|\.interface-design)\/|\.md$|^\.oxlintrc\.jsonc$|^prettier\.config\.js$|^\.\w+ignore$|^skills-lock\.json$/;
 
 async function dependentApps(packageName: string): Promise<string[]> {
   const dependents: string[] = [];
@@ -195,7 +195,7 @@ try {
 
   await step("Lint", () => run(["bun", "run", "lint"], rootDirectory));
 
-  await step("Unit tests", () => run(["bun", "test", "packages"], rootDirectory));
+  await step("Unit tests", () => run(["bun", "run", "test"], rootDirectory));
 
   // E2E drives admin, the public web and the API behind them; lab, referrals and landing have no E2E coverage.
   const coveredByE2e = ["api", "web", "admin"].some((app) => apps.has(app));

@@ -1,0 +1,5 @@
+apps/api/migrations/meta/
+apps/*/src/app/route-tree.gen.ts
+apps/*/src/app/routeTree.gen.ts
+bun.lock
+docs/sales/*.html
