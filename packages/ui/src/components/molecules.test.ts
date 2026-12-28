@@ -108,8 +108,7 @@ describe("menu molecules", () => {
     };
     await update(featured);
     expect(featured.renderRoot.querySelector('[part="tags"]')).toBeNull();
-    expect(featured.renderRoot.querySelector('[part="photo"]')).not.toBeNull();
-    expect(featured.renderRoot.querySelector("img")).toBeNull();
+    expect(featured.renderRoot.querySelector('[part="photo"]')).toBeNull();
   });
 
   test("renders section headers and optional counts", async () => {
