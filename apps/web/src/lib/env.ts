@@ -8,5 +8,10 @@ export function getEnvString(key: string): string | undefined {
   return value.trim() || undefined;
 }
 
-/** Local dev and the development Worker (`VITE_TEMPLATE_PREVIEW`, set by `scripts/deploy.ts`) preview every preset. */
-export const TEMPLATE_PREVIEW = import.meta.env.DEV || import.meta.env.VITE_TEMPLATE_PREVIEW === "true";
+export function isLocalMenuHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost");
+}
+
+export function isDevelopmentMenuHost(hostname: string): boolean {
+  return hostname === "dev.qmenut.app" || hostname.endsWith(".dev.qmenut.app");
+}

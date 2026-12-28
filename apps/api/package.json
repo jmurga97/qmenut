@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "CLOUDFLARE_DEV_REGISTRY_PATH=../../.wrangler-shared/dev-registry wrangler dev --port 8787 --inspector-port 9230 --var NODE_ENV:development --var DEV_FIXED_OTP:true --var ORDERING_FAKE_PAYMENTS:true --var LAB_DEV_STAFF_EMAIL:lab@qmenut.local",
     "dev:e2e": "bash ../../e2e/scripts/start-api.sh",
+    "types": "wrangler types",
     "build": "wrangler types && bun check --no-script",
     "check": "bun check --no-script && bun run db:check",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",

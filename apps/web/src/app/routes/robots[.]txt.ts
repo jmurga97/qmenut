@@ -1,13 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ALLOW_INDEXING } from "~/lib/robots";
 import { resolveSsrTenantHost } from "~/server/tenant-host";
+
+async function isIndexingAllowed(): Promise<boolean> {
+  if (!import.meta.env.SSR) {
+    return false;
+  }
+
+  const { env } = await import("cloudflare:workers");
+  return env.ALLOW_INDEXING === "true";
+}
 
 export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
-      GET: () => {
-        if (!ALLOW_INDEXING) {
+      GET: async () => {
+        if (!(await isIndexingAllowed())) {
           return new Response("User-agent: *\nDisallow: /\n", {
             headers: { "content-type": "text/plain; charset=utf-8" },
           });

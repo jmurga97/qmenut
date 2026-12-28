@@ -1,7 +1,7 @@
 import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
-// VITE_LOYALTY_POLL_MS only shortens polling for E2E; production builds never set it.
-const STAMP_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 15_000;
+// LOYALTY_POLL_MS / VITE_LOYALTY_POLL_MS only shorten polling for E2E; production never sets them.
+const DEFAULT_STAMP_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 15_000;
 
 interface LoyaltyProgramQueryOptionsInput {
   host: string;
@@ -11,6 +11,7 @@ interface LoyaltyProgramQueryOptionsInput {
 
 interface LoyaltyCardQueryOptionsInput extends LoyaltyProgramQueryOptionsInput {
   cardToken: string;
+  pollIntervalMs?: number;
 }
 
 interface RedemptionStatusQueryOptionsInput extends LoyaltyCardQueryOptionsInput {
@@ -21,14 +22,15 @@ export function getLoyaltyProgramQueryOptions({ host, trpc, locale }: LoyaltyPro
   return trpc.loyalty.program.queryOptions({ host, locale });
 }
 
-export function getLoyaltyCardQueryOptions({ cardToken, host, trpc }: LoyaltyCardQueryOptionsInput) {
+export function getLoyaltyCardQueryOptions({ cardToken, host, pollIntervalMs, trpc }: LoyaltyCardQueryOptionsInput) {
+  const intervalMs = pollIntervalMs ?? DEFAULT_STAMP_POLL_INTERVAL_MS;
   // Poll only while stamps await staff and the tab is visible; otherwise refresh when the guest comes back.
   return trpc.loyalty.getCard.queryOptions(
     { host, cardToken },
     {
       refetchInterval: (query) => {
         const hidden = typeof document !== "undefined" && document.visibilityState !== "visible";
-        return !hidden && (query.state.data?.pendingStamps ?? 0) > 0 ? STAMP_POLL_INTERVAL_MS : false;
+        return !hidden && (query.state.data?.pendingStamps ?? 0) > 0 ? intervalMs : false;
       },
       refetchOnMount: "always",
       refetchOnWindowFocus: "always",

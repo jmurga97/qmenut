@@ -6,16 +6,17 @@ import {
 import { useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { isDevelopmentMenuHost, isLocalMenuHost } from "~/lib/env";
+
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
 
 /** The admin theme editor is the only parent allowed to drive the preview. A build without
- *  `VITE_ADMIN_ORIGIN` still answers the right admin: dev tenants live under `.dev.qmenut.app`. */
+ *  `VITE_ADMIN_ORIGIN` still answers the right admin from the host (local, dev, or prod). */
 function getParentOrigin(): string {
   if (import.meta.env.VITE_ADMIN_ORIGIN) return import.meta.env.VITE_ADMIN_ORIGIN;
-  if (import.meta.env.DEV) return "http://localhost:5174";
-  return window.location.hostname.endsWith(".dev.qmenut.app")
-    ? "https://admin.dev.qmenut.app"
-    : "https://admin.qmenut.app";
+  const { hostname } = window.location;
+  if (import.meta.env.DEV || isLocalMenuHost(hostname)) return "http://localhost:5174";
+  return isDevelopmentMenuHost(hostname) ? "https://admin.dev.qmenut.app" : "https://admin.qmenut.app";
 }
 
 export function useThemePreview(persistedTheme: QmTenantThemeConfig): {

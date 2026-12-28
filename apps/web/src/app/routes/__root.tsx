@@ -5,7 +5,7 @@ import { I18nextProvider } from "react-i18next";
 
 import appCss from "~/app/styles.css?url";
 import { DEFAULT_LOCALE } from "~/lib/i18n/create-i18n";
-import { ROBOTS_META_CONTENT } from "~/lib/robots";
+import { getRobotsMetaContent } from "~/lib/robots";
 import { getCachedTenantContext } from "~/server/tenant-theme";
 import { getFontPreloadUrl } from "~/shared/fonts/font-css";
 
@@ -49,7 +49,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     return { tenant };
   },
   head: ({ match }) => {
-    const { theme } = match.context.tenant;
+    const { allowIndexing, theme } = match.context.tenant;
     const { heading, body } = resolveQmDesign(theme).fonts;
     const headingWeight = QM_FONT_CATALOG[heading].display?.weight ?? 400;
     const preloadUrls = [...new Set([getFontPreloadUrl(heading, headingWeight), getFontPreloadUrl(body, 400)])];
@@ -60,7 +60,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         // Required for the bottom navigation's safe-area insets in standalone mode.
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "robots", content: ROBOTS_META_CONTENT },
+        { name: "robots", content: getRobotsMetaContent(allowIndexing) },
         { name: "theme-color", content: theme.primary },
         { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },

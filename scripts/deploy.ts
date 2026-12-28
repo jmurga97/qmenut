@@ -1,5 +1,5 @@
 // Orquestador de deploy, único camino a Cloudflare (sin Workers Builds ni CI):
-// git → preflight → lint → tests → build → migraciones D1 → deploy.
+// git → preflight → codegen → lint → type check → unit tests → build (apps cambiadas, 1x) → E2E → migraciones D1 → deploy.
 //
 //   bun run deploy --development
 //   bun run deploy --production [--allow-data-loss] [--auto-rollback] [--skip-e2e] [--all] [--plan]
@@ -13,13 +13,13 @@
 // En production las migraciones se auto-confirman: escribir --production ya es la confirmación
 // que el wrapper de migraciones exige.
 
-import { $ } from "bun";
 import { join, relative, resolve } from "node:path";
+
+import { $ } from "bun";
 
 type Environment = "development" | "production";
 
 interface EnvironmentConfig {
-  adminOrigin: string;
   apiBaseUrl: string;
   devFixedOtp: string;
   // Turnstile widget for the landing sign-up (public site key; the secret lives in the API Worker).
@@ -28,13 +28,11 @@ interface EnvironmentConfig {
 
 const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
   development: {
-    adminOrigin: "https://admin.dev.qmenut.app",
     apiBaseUrl: "https://api.dev.qmenut.app",
     devFixedOtp: "000000",
     turnstileSiteKey: "1x00000000000000000000AA",
   },
   production: {
-    adminOrigin: "https://admin.qmenut.app",
     apiBaseUrl: "https://api.qmenut.app",
     devFixedOtp: "",
     // Site key of the qmenut.app Turnstile widget (public); the secret is the API's TURNSTILE_SECRET_KEY.
@@ -193,25 +191,68 @@ try {
     run(["bun", join(opsDirectory, "scripts/check-deployment-config.ts"), environment], rootDirectory),
   );
 
+  await step("Generate types & route trees", async () => {
+    await Promise.all([
+      run(["bun", "run", "types"], appDirectory("api")),
+      run(["bun", join(rootDirectory, "scripts/generate-route-trees.ts")], rootDirectory),
+    ]);
+  });
+
   await step("Lint", () => run(["bun", "run", "lint"], rootDirectory));
+
+  await step("Type check", () => run(["bun", "run", "check"], rootDirectory));
 
   await step("Unit tests", () => run(["bun", "run", "test"], rootDirectory));
 
-  // E2E drives admin, the public web and the API behind them; lab, referrals and landing have no E2E coverage.
-  const coveredByE2e = ["api", "web", "admin"].some((app) => apps.has(app));
-  if (skipE2e) console.log("\n⚠ E2E tests skipped (--skip-e2e)");
-  else if (!coveredByE2e) console.log("\n· E2E omitido: solo cambian apps sin cobertura E2E (lab, referrals, landing)");
-  else if (environment === "production") {
-    await step("E2E tests (full)", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory));
-  } else {
-    await step("E2E tests (@critical)", () =>
-      run(["bun", "run", "--cwd", "e2e", "test", "--grep", "@critical"], rootDirectory),
+  // Build each changed app once with its target environment variables before running E2E or D1 migrations.
+  if (apps.has("web")) {
+    await step("Build web", () =>
+      run(["bun", "run", "build"], appDirectory("web"), {
+        CLOUDFLARE_ENV: "",
+        VITE_ADMIN_ORIGIN: "",
+        VITE_API_BASE_URL: "",
+        VITE_LOYALTY_POLL_MS: "",
+      }),
     );
   }
 
-  await step("Build", () => run(["bun", "run", "build"], rootDirectory));
+  if (apps.has("admin")) {
+    await step("Build admin", () =>
+      run(["bun", "run", "build"], appDirectory("admin"), {
+        VITE_API_BASE_URL: config.apiBaseUrl,
+        VITE_DEV_FIXED_OTP: config.devFixedOtp,
+      }),
+    );
+  }
 
-  await step("Type check", () => run(["bun", "run", "check"], rootDirectory));
+  // Same-origin SPAs: their Workers proxy /trpc to the API through a service binding, so no API URL is baked in.
+  for (const app of ["lab", "referrals"].filter((name) => apps.has(name))) {
+    await step(`Build ${app}`, () => run(["bun", "run", "build"], appDirectory(app)));
+  }
+
+  if (apps.has("landing")) {
+    await step("Build landing", async () => {
+      if (!config.turnstileSiteKey) throw new Error("Falta turnstileSiteKey de producción en scripts/deploy.ts");
+      await run(["bun", "run", "build"], appDirectory("landing"), {
+        CLOUDFLARE_ENV: "production",
+        PUBLIC_API_URL: config.apiBaseUrl,
+        PUBLIC_TURNSTILE_SITE_KEY: config.turnstileSiteKey,
+      });
+    });
+  }
+
+  // E2E drives admin, the public web and the API behind them; lab, referrals and landing have no E2E coverage.
+  const coveredByE2e = ["api", "web", "admin"].some((app) => apps.has(app));
+  const e2eEnv: Record<string, string> = apps.has("web") ? { QMENUT_E2E_SKIP_WEB_BUILD: "1" } : {};
+  if (skipE2e) console.log("\n⚠ E2E tests skipped (--skip-e2e)");
+  else if (!coveredByE2e) console.log("\n· E2E omitido: solo cambian apps sin cobertura E2E (lab, referrals, landing)");
+  else if (environment === "production") {
+    await step("E2E tests (full)", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory, e2eEnv));
+  } else {
+    await step("E2E tests (@critical)", () =>
+      run(["bun", "run", "--cwd", "e2e", "test", "--grep", "@critical"], rootDirectory, e2eEnv),
+    );
+  }
 
   await step(`D1 migrations ${environment}`, async () => {
     const flags = environment === "production" ? ["--confirm-production", ...migrationFlags] : migrationFlags;
@@ -219,55 +260,46 @@ try {
   });
 
   if (apps.has("api")) {
-    await step("Deploy api", () => run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("api")));
+    await step("Deploy api", () =>
+      run(["bun", "run", "wrangler", "deploy", "--env", environment], appDirectory("api")),
+    );
   }
 
   // La vitrina de la landing de producción usa los tenants de desarrollo.
-  const deployWeb = async (target: Environment) => {
-    const webConfig = ENVIRONMENT_CONFIGS[target];
-    await run(["bun", "run", "build"], appDirectory("web"), {
-      CLOUDFLARE_ENV: target,
-      VITE_ADMIN_ORIGIN: webConfig.adminOrigin,
-      // Development menus get a preset picker next to the language selector.
-      VITE_TEMPLATE_PREVIEW: String(target === "development"),
-    });
-    await run(["bunx", "wrangler", "deploy"], appDirectory("web"), {
-      CLOUDFLARE_ENV: target,
-    });
-  };
+  // One environment-agnostic web bundle deploys to both Workers via per-environment Wrangler configs.
   if (apps.has("web")) {
-    if (environment === "production") await step("Deploy development web previews", () => deployWeb("development"));
-    await step("Deploy web", () => deployWeb(environment));
+    if (environment === "production") {
+      await step("Deploy development web previews", () =>
+        run(
+          ["bun", "run", "wrangler", "deploy", "--config", "dist/server/wrangler.development.json"],
+          appDirectory("web"),
+        ),
+      );
+    }
+    await step("Deploy web", () =>
+      run(
+        ["bun", "run", "wrangler", "deploy", "--config", `dist/server/wrangler.${environment}.json`],
+        appDirectory("web"),
+      ),
+    );
   }
 
   if (apps.has("admin")) {
-    await step("Deploy admin", async () => {
-      await run(["bun", "run", "build"], appDirectory("admin"), {
-        VITE_API_BASE_URL: config.apiBaseUrl,
-        VITE_DEV_FIXED_OTP: config.devFixedOtp,
-      });
-      await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory("admin"));
-    });
+    await step("Deploy admin", () =>
+      run(["bun", "run", "wrangler", "deploy", "--env", environment], appDirectory("admin")),
+    );
   }
 
-  // Same-origin SPAs: their Workers proxy /trpc to the API through a service binding, so no API URL is baked in.
   for (const app of ["lab", "referrals"].filter((name) => apps.has(name))) {
-    await step(`Deploy ${app}`, async () => {
-      await run(["bun", "run", "build"], appDirectory(app));
-      await run(["bunx", "wrangler", "deploy", "--env", environment], appDirectory(app));
-    });
+    await step(`Deploy ${app}`, () =>
+      run(["bun", "run", "wrangler", "deploy", "--env", environment], appDirectory(app)),
+    );
   }
 
   if (apps.has("landing")) {
-    await step("Deploy landing", async () => {
-      if (!config.turnstileSiteKey) throw new Error("Falta turnstileSiteKey de producción en scripts/deploy.ts");
-      await run(["bun", "run", "build"], appDirectory("landing"), {
-        CLOUDFLARE_ENV: "production",
-        PUBLIC_API_URL: config.apiBaseUrl,
-        PUBLIC_TURNSTILE_SITE_KEY: config.turnstileSiteKey,
-      });
-      await run(["bunx", "wrangler", "deploy"], appDirectory("landing"), { CLOUDFLARE_ENV: "production" });
-    });
+    await step("Deploy landing", () =>
+      run(["bun", "run", "wrangler", "deploy"], appDirectory("landing"), { CLOUDFLARE_ENV: "production" }),
+    );
   }
 
   // HEAD, not the working tree: uncommitted development changes get redeployed next time, never skipped.

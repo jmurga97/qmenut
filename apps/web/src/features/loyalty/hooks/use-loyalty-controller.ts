@@ -32,12 +32,12 @@ function getOutcomeNotice(outcome: LoyaltyCard["lastOutcome"], t: ReturnType<typ
 
 export function useLoyaltyController() {
   const trpc = useAppTrpc();
-  const { host } = useTenantContext();
+  const { host, loyaltyPollMs } = useTenantContext();
   const { t } = useTranslation();
   const fromQr = useSearch({ from: "/{-$locale}", select: (search) => search.utm_source === "qr" });
   const { effectiveLocale: locale } = useRouteContext({ from: "/{-$locale}" });
   const { data: program } = useSuspenseQuery(getLoyaltyProgramQueryOptions({ host, trpc, locale }));
-  const session = useLoyaltyCardSession({ host, trpc });
+  const session = useLoyaltyCardSession({ host, pollIntervalMs: loyaltyPollMs, trpc });
   const signupFlow = useLoyaltySignup({ host, trpc, setToken: session.setToken });
   const consentFlow = useLoyaltyConsent({
     cardToken: session.token,
@@ -57,6 +57,7 @@ export function useLoyaltyController() {
   const redemptionFlow = useRedemptionFlow({
     card: session.card,
     host,
+    pollIntervalMs: loyaltyPollMs,
     trpc,
     refreshCard: session.refreshCard,
     setPendingRedemption: session.setPendingRedemption,

@@ -3,7 +3,6 @@ import { QM_THEME_PREVIEW_SEARCH_PARAM, QM_THEME_PREVIEW_SEARCH_VALUE } from "@q
 import { env } from "cloudflare:workers";
 
 import { BROWSER_CACHE_CONTROL } from "~/lib/browser-cache";
-import { TEMPLATE_PREVIEW } from "~/lib/env";
 import { LOCALE_PATTERN } from "~/lib/i18n/locale-pattern";
 import { resolveRequestTenantHost } from "~/server/tenant-host";
 
@@ -39,9 +38,10 @@ type CacheStatus = "BYPASS" | "HIT" | "MISS" | "STALE";
 // The cache key ignores search, so previews render fresh and never fill the shared copy.
 function isThemePreviewRequest(request: Request): boolean {
   const search = new URL(request.url).searchParams;
+  const templatePreview = import.meta.env.DEV || env.TEMPLATE_PREVIEW === "true";
   return (
     search.get(QM_THEME_PREVIEW_SEARCH_PARAM) === QM_THEME_PREVIEW_SEARCH_VALUE ||
-    (TEMPLATE_PREVIEW && search.has("template"))
+    (templatePreview && search.has("template"))
   );
 }
 
@@ -107,7 +107,7 @@ async function resolveEdgeCacheContext(request: Request): Promise<EdgeCacheConte
   }
 
   const version = await readPublicContentVersion(host);
-  // `.default` is a Cloudflare-specific CacheStorage extension not in the standard lib types.
+  // eslint-disable-next-line no-restricted-syntax, typescript/no-unsafe-type-assertion -- `.default` is Cloudflare's own, missing from the standard types.
   const cache = (caches as unknown as { default: Cache }).default;
 
   return {

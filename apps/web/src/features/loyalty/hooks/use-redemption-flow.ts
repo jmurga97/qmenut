@@ -10,18 +10,28 @@ import { useLoyaltyClock } from "~/features/loyalty/hooks/use-loyalty-clock";
 import type { LoyaltyCard, LoyaltyReward, PendingRedemption, RedeemedNotice } from "~/features/loyalty/types";
 import type { TrpcOptionsProxy } from "~/lib/trpc-client";
 
-const REDEMPTION_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 2000;
+const DEFAULT_REDEMPTION_POLL_INTERVAL_MS = Number(import.meta.env.VITE_LOYALTY_POLL_MS) || 2000;
 
 interface RedemptionFlowInput {
   card: LoyaltyCard | null;
   host: string;
+  pollIntervalMs?: number;
   refreshCard: () => Promise<void>;
   setPendingRedemption: (redemption: PendingRedemption | null) => void;
   token: string | null | undefined;
   trpc: TrpcOptionsProxy;
 }
 
-export function useRedemptionFlow({ card, host, refreshCard, setPendingRedemption, token, trpc }: RedemptionFlowInput) {
+export function useRedemptionFlow({
+  card,
+  host,
+  pollIntervalMs,
+  refreshCard,
+  setPendingRedemption,
+  token,
+  trpc,
+}: RedemptionFlowInput) {
+  const intervalMs = pollIntervalMs ?? DEFAULT_REDEMPTION_POLL_INTERVAL_MS;
   const pending = card?.pendingRedemption ?? null;
   const [redeemedNotice, setRedeemedNotice] = useState<RedeemedNotice | null>(null);
   const handledRedemption = useRef<string | null>(null);
@@ -41,7 +51,7 @@ export function useRedemptionFlow({ card, host, refreshCard, setPendingRedemptio
       const status = query.state.data?.status;
       const terminal = Boolean(status && status !== "pending");
       const hidden = typeof document !== "undefined" && document.visibilityState !== "visible";
-      return terminal || hidden ? false : REDEMPTION_POLL_INTERVAL_MS;
+      return terminal || hidden ? false : intervalMs;
     },
     refetchOnWindowFocus: true,
     retry: false,

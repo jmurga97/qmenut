@@ -7,8 +7,10 @@ import { hydrateRoot } from "react-dom/client";
 
 import { registerServiceWorker } from "~/app/register-sw";
 import { initInstallPromptCapture } from "~/features/install/use-install-prompt";
+import { isDevelopmentMenuHost, isLocalMenuHost } from "~/lib/env";
 
-const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
+const sentryEnabled = Boolean(sentryDsn) && !isLocalMenuHost(window.location.hostname);
 
 const MAX_EARLY_SENTRY_ERRORS = 20;
 const earlySentryErrors: unknown[] = [];
@@ -33,14 +35,14 @@ function stopEarlyErrorCapture(): void {
 }
 
 function scheduleSentryLoad(): void {
-  if (!sentryDsn) return;
+  if (!sentryEnabled || !sentryDsn) return;
 
   const load = async () => {
     const Sentry = await import("@sentry/react");
 
     Sentry.init({
       dsn: sentryDsn,
-      environment: import.meta.env.MODE,
+      environment: isDevelopmentMenuHost(window.location.hostname) ? "development" : "production",
       dataCollection: {
         userInfo: false,
         cookies: false,
@@ -82,7 +84,7 @@ function scheduleSentryLoad(): void {
   }
 }
 
-if (sentryDsn) {
+if (sentryEnabled) {
   window.addEventListener("error", handleEarlyWindowError);
   window.addEventListener("unhandledrejection", handleEarlyUnhandledRejection);
 }

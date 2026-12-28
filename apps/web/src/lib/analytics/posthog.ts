@@ -9,6 +9,8 @@ import { SHOWCASE_PARAM, SHOWCASE_VALUE } from "@qmenut/ui/theme/showcase";
 import { QM_THEME_PREVIEW_SEARCH_PARAM, QM_THEME_PREVIEW_SEARCH_VALUE } from "@qmenut/ui/theme/tenant-theme-config";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
+import { isDevelopmentMenuHost, isLocalMenuHost } from "~/lib/env";
+
 import { getAnalyticsVisitId, restaurantLocalDayHour } from "./visit";
 
 import type { AnalyticsEventName, AnalyticsTenantContextInput, TrackArgs } from "./event-catalog";
@@ -44,6 +46,7 @@ const MAX_PENDING_EVENTS = 100;
 
 function isEnabled(): boolean {
   if (typeof window === "undefined" || !import.meta.env.VITE_POSTHOG_KEY) return false;
+  if (isLocalMenuHost(window.location.hostname) || isDevelopmentMenuHost(window.location.hostname)) return false;
 
   return (
     new URLSearchParams(window.location.search).get(QM_THEME_PREVIEW_SEARCH_PARAM) !== QM_THEME_PREVIEW_SEARCH_VALUE &&
@@ -96,8 +99,8 @@ function flushPending(bucket: PendingEvent[]): void {
 const load = createClientOnlyFn(async (): Promise<void> => {
   const { default: posthog } = await import("posthog-js");
 
-  posthog.init(import.meta.env.VITE_POSTHOG_KEY as string, {
-    api_host: (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://eu.i.posthog.com",
+  posthog.init(import.meta.env.VITE_POSTHOG_KEY ?? "", {
+    api_host: import.meta.env.VITE_POSTHOG_HOST || "https://eu.i.posthog.com",
     persistence: "memory",
     property_denylist: ["$current_url", "$pathname", "$referrer", "$initial_referrer"],
     autocapture: false,

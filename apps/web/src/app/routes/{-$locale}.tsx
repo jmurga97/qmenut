@@ -7,7 +7,6 @@ import { MenuContentProvider } from "~/features/menu/hooks/menu-content-context"
 import { ShowcaseMenuContent } from "~/features/showcase/showcase-menu-content";
 import { ShowcaseProvider } from "~/features/showcase/showcase-provider";
 import { SHORT_NAME_MAX_LENGTH, truncateLabel } from "~/lib/app-label";
-import { TEMPLATE_PREVIEW } from "~/lib/env";
 import { chromeLocale } from "~/lib/i18n/create-i18n";
 import { LOCALE_PATTERN, isLanguageTag } from "~/lib/i18n/locale-pattern";
 import { AnalyticsBootstrap } from "~/shared/components/analytics-bootstrap";
@@ -106,7 +105,7 @@ export const Route = createFileRoute("/{-$locale}")({
       availableLanguages: language.available,
       branchName: data.branch.name,
       defaultLanguage: language.default,
-      devTemplate: TEMPLATE_PREVIEW ? search.template : undefined,
+      devTemplate: context.tenant.templatePreview ? search.template : undefined,
       effectiveLocale,
       locale: requested,
     };

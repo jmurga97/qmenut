@@ -16,9 +16,9 @@ bun run deploy --production
 
 ```mermaid
 flowchart LR
-  plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> lint[Lint] --> unit[Unit tests] --> e2e[E2E<br/>dev: @critical · prod: full] --> build[Build] --> check[Type check]
-  check --> mig[D1 migrations<br/>Time Travel bookmark +<br/>row-count guard]
-  mig --> deploy[Deploy changed apps only<br/>api · web · admin · lab · referrals · landing prod only] --> tag[Move deployed/env tag to HEAD]
+  plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> gen[Types + route trees<br/>wrangler types · tsr] --> lint[Lint] --> check[Type check] --> unit[Unit tests] --> build[Build changed apps once<br/>target env vars] --> e2e[E2E<br/>reuses web build · dev: @critical · prod: full]
+  e2e --> mig[D1 migrations<br/>Time Travel bookmark +<br/>row-count guard]
+  mig --> deploy[Deploy pre-built changed apps<br/>api · web · admin · lab · referrals · landing prod only] --> tag[Move deployed/env tag to HEAD]
 ```
 
 - This is the only way to ship: no Worker is connected to Workers Builds and there is no CI, so a push never deploys. Keep it that way: a push-triggered deploy skips lint, tests and D1 migrations.
@@ -37,7 +37,7 @@ flowchart LR
 - Production deploys only from a clean `main` equal to `origin/main`, and runs the full E2E suite (~8 min). Development runs only the `@critical` stories.
 - Git hooks: `pre-commit` lints, `pre-push` type-checks.
 - Production migrations are auto-confirmed (`--production` is the acknowledgement). `--allow-data-loss` and `--auto-rollback` are forwarded to the migration wrapper. `--skip-e2e` skips the Playwright step (unit tests still run).
-- Build-time variables (`VITE_ADMIN_ORIGIN`, `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`) live in the map at the top of `scripts/deploy.ts`.
+- Build-time variables (`VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`, `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY`) live in the map at the top of `scripts/deploy.ts`. Each changed app is compiled once with its target environment variables before E2E and D1 migrations; `deploy` only uploads the pre-built `dist/` artifacts.
 
 ## Environments
 
@@ -127,28 +127,27 @@ bun -e 'const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"
 
 Compiled into bundles; changing one means rebuild + redeploy.
 
-| App     | Variables                                                                                                                            |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Web     | `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`).        |
-| Admin   | `VITE_API_BASE_URL`, `VITE_SENTRY_DSN`, `VITE_DEV_FIXED_OTP` (dev only).                                                             |
-| Web     | `VITE_ADMIN_ORIGIN`: the parent allowed to drive the theme preview iframe.                                                           |
-| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one). |
+| App     | Variables                                                                                                                                                                                                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web     | `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), theme-preview parent origin, and PostHog/Sentry host filtering are resolved at runtime so one build serves E2E, development, and production. |
+| Admin   | `VITE_API_BASE_URL`, `VITE_SENTRY_DSN`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                                                                                       |
+| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                                                                                                                           |
 
 Runtime `SENTRY_DSN` for api and web lives in each `wrangler.jsonc` environment.
 
 ### Web Worker quirk
 
-`@cloudflare/vite-plugin` picks the environment **at build time** from `CLOUDFLARE_ENV` and writes a redirected config to `apps/web/dist/server/wrangler.json`. So:
+`apps/web/vite.config.ts` emits one environment-agnostic bundle plus flat Wrangler deploy configs for every target (`dist/server/wrangler.local.json`, `wrangler.development.json`, `wrangler.production.json`, in addition to `wrangler.json` from `CLOUDFLARE_ENV`). That lets one build run in E2E and deploy to both `qmenut-web-dev` and `qmenut-web`:
 
 ```bash
-CLOUDFLARE_ENV=production VITE_API_BASE_URL='' bun run --cwd apps/web build
+VITE_API_BASE_URL='' VITE_ADMIN_ORIGIN='' bun run --cwd apps/web build
 ```
 
 ```bash
-bun run --cwd apps/web wrangler deploy
+bun run --cwd apps/web wrangler deploy --config dist/server/wrangler.production.json
 ```
 
-No `--env` on the deploy. The explicit empty `VITE_API_BASE_URL` overrides a local `apps/web/.env`.
+Do not pass `--env` to the deploy. The explicit empty `VITE_API_BASE_URL` and `VITE_ADMIN_ORIGIN` override a local `apps/web/.env`.
 
 The Astro landing uses the same build-time environment selection. Its generated config is
 `apps/landing/dist/server/wrangler.json`:
