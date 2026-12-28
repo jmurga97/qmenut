@@ -13,18 +13,11 @@ function buildManifestEntries(manifest: VerifiedImageManifest): ImageVariantCata
 
   const canonicalUrl = main.publicUrl;
 
-  return Object.values(manifest.variants)
-    .filter(
-      (variant) =>
-        variant.publicUrl && isQmenutMediaVariantUrl(variant.publicUrl) && variant.width > 0 && variant.height > 0,
-    )
-    .map((variant) => ({
-      canonicalUrl,
-      format: variant.contentType,
-      height: variant.height,
-      url: variant.publicUrl as string,
-      width: variant.width,
-    }));
+  return Object.values(manifest.variants).flatMap(({ contentType, height, publicUrl, width }) =>
+    publicUrl && isQmenutMediaVariantUrl(publicUrl) && width > 0 && height > 0
+      ? [{ canonicalUrl, format: contentType, height, url: publicUrl, width }]
+      : [],
+  );
 }
 
 export function buildImageVariantCatalogEntries(manifests: VerifiedImageManifest[]): ImageVariantCatalogEntry[] {

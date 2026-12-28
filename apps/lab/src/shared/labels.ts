@@ -24,3 +24,9 @@ export const PAYOUT_STATUS: Record<Referral["payoutStatus"], { label: string; to
   unpaid: { label: "Sin pagar", tone: "warning" },
   paid: { label: "Pagado", tone: "success" },
 };
+
+/** The label key picked in a filter; null for "all". */
+export function pickedKey<K extends string>(labels: Record<K, unknown>, value: string): K | null {
+  const isKey = (key: string): key is K => Object.hasOwn(labels, key);
+  return isKey(value) ? value : null;
+}

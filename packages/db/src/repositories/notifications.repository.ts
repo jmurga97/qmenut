@@ -9,6 +9,13 @@ import type { SQL } from "drizzle-orm";
 export const NOTIFICATION_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type NotificationFacts = Record<string, string | number | null>;
+
+/** Written by createNotification and publishAnnouncement, both typed. */
+function parseFacts(json: string): NotificationFacts {
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- our own column, see above
+  return JSON.parse(json) as NotificationFacts;
+}
+
 export type PushLanguage = "es" | "en";
 
 interface NewNotification {
@@ -205,7 +212,7 @@ export async function listInbox(scope: InboxScope): Promise<InboxRow[]> {
     id: row.id,
     type: row.type,
     branchId: row.branch_id,
-    facts: JSON.parse(row.facts_json) as NotificationFacts,
+    facts: parseFacts(row.facts_json),
     actionable: row.actionable === 1,
     createdAt: row.created_at,
     readAt: row.read_at,
@@ -333,7 +340,7 @@ export async function getPushDelivery({
     restaurantId: row.restaurant_id,
     type: row.type,
     branchId: row.branch_id,
-    facts: JSON.parse(row.facts_json) as NotificationFacts,
+    facts: parseFacts(row.facts_json),
     branchName: row.branch_name,
     handledAt: row.handled_at,
     expiresAt: row.expires_at,
@@ -401,6 +408,7 @@ export async function getPushDevice({
     .where(and(eq(pushDevices.endpoint, endpoint), eq(pushDevices.membershipId, membershipId)))
     .get();
 
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- our own column, written from string[]
   return row ? { ...row, branchIds: JSON.parse(row.branchIds) as string[] } : null;
 }
 
@@ -490,7 +498,7 @@ export async function listAnnouncements(db: DrizzleDb) {
   `);
 
   return rows.map(({ facts_json, created_at, ...row }) => {
-    const facts = JSON.parse(facts_json) as NotificationFacts;
+    const facts = parseFacts(facts_json);
     return { ...row, title: String(facts.titleEs ?? ""), body: String(facts.bodyEs ?? ""), createdAt: created_at };
   });
 }

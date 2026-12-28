@@ -142,7 +142,7 @@ flowchart TD
 
 - A feature never imports another feature. Two features need the same thing → move it to `shared/<domain>/`.
 - A page that stitches several features belongs in `app/`.
-- A real exception is a named policy in `.oxlintrc.jsonc`, never an inline `oxlint-disable`.
+- A real boundary exception is a named policy in `.oxlintrc.jsonc`, never an inline disable. For other rules, one line can be exempt if it says why: `-- reason`.
 - `packages/*` never import `apps/*`. `apps/web/src/server/` holds SSR-only code.
 
 ## Packages

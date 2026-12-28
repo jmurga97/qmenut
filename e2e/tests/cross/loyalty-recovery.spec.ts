@@ -65,7 +65,7 @@ test("does not send a stamp request without a network connection", async ({ dine
   await staff.goto("/loyalty");
   const code = staff.locator("strong").filter({ hasText: "Código actual:" });
   await expect(code).toContainText(/\d{4}/);
-  const digits = (await code.innerText()).match(/\d{4}/)![0];
+  const digits = /\d{4}/.exec(await code.innerText())![0];
   await diner.context().setOffline(true);
   try {
     await diner.getByRole("button", { name: "Pedir sellos" }).click();

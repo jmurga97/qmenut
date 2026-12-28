@@ -18,7 +18,7 @@ function filterContact(value) {
 export async function filterContactProperties(inputFile) {
   const inputPath = resolve(inputFile);
   const input = JSON.parse(await readFile(inputPath, "utf8"));
-  const filtered = Array.isArray(input) ? input.map(filterContact) : filterContact(input);
+  const filtered = Array.isArray(input) ? input.map((contact) => filterContact(contact)) : filterContact(input);
   const outputPath = resolve(dirname(inputPath), `${basename(inputPath, extname(inputPath))}.limpio.json`);
   const output = JSON.stringify(filtered, null, 2);
 
@@ -31,15 +31,15 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(proc
 if (isMain) {
   const inputFile = process.argv[2];
 
-  if (!inputFile) {
-    console.error("Uso: node /ruta/a/filter-contact-properties.mjs <archivo.json>");
-    process.exitCode = 1;
-  } else {
+  if (inputFile) {
     try {
       console.log(`Archivo generado: ${await filterContactProperties(inputFile)}`);
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       process.exitCode = 1;
     }
+  } else {
+    console.error("Uso: node /ruta/a/filter-contact-properties.mjs <archivo.json>");
+    process.exitCode = 1;
   }
 }

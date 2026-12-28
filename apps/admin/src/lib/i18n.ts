@@ -13,9 +13,8 @@ function detectLocale(): (typeof SUPPORTED_LOCALES)[number] {
   const preferences = navigator.languages.length > 0 ? navigator.languages : [navigator.language];
   for (const preference of preferences) {
     const language = preference.toLowerCase().split("-")[0];
-    if (SUPPORTED_LOCALES.includes(language as (typeof SUPPORTED_LOCALES)[number])) {
-      return language as (typeof SUPPORTED_LOCALES)[number];
-    }
+    const supported = SUPPORTED_LOCALES.find((locale) => locale === language);
+    if (supported) return supported;
   }
 
   return DEFAULT_LOCALE;

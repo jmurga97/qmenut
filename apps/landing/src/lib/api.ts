@@ -9,11 +9,21 @@ export const TURNSTILE_SITE_KEY: string =
 
 export const FOUNDER_PRICE = 39;
 
+interface TrpcBody<T> {
+  result?: { data: T };
+  error?: { message?: string };
+}
+
+async function readBody<T>(response: Response): Promise<TrpcBody<T>> {
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- our own API; the callers name the shape
+  return (await response.json()) as TrpcBody<T>;
+}
+
 /** Founder places left, or null when the API does not answer quickly (the promo then shows without a count). */
 export async function getFounderSlotsLeft(): Promise<number | null> {
   try {
     const response = await fetch(`${API_URL}/trpc/signup.founders`, { signal: AbortSignal.timeout(1500) });
-    const body = (await response.json()) as { result?: { data?: { left?: number } } };
+    const body = await readBody<{ left?: number } | undefined>(response);
     return body.result?.data?.left ?? null;
   } catch (error) {
     console.error("No se pudo leer el contador de founders", { error });
@@ -32,7 +42,7 @@ export async function callApi<T>({ path, input, query = false }: { path: string;
         headers: { "content-type": "application/json" },
         body: JSON.stringify(input),
       });
-  const body = (await response.json()) as { result?: { data: T }; error?: { message?: string } };
+  const body = await readBody<T>(response);
   if (!response.ok || !body.result) throw new Error(body.error?.message ?? "Algo falló. Inténtalo de nuevo.");
   return body.result.data;
 }
@@ -46,7 +56,7 @@ export async function openStand(code: number): Promise<string | null> {
       body: JSON.stringify({ code }),
       signal: AbortSignal.timeout(5000),
     });
-    const body = (await response.json()) as { result?: { data?: string | null } };
+    const body = await readBody<string | null | undefined>(response);
     return body.result?.data ?? null;
   } catch (error) {
     console.error("No se pudo resolver el soporte", { code, error });

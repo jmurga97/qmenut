@@ -59,12 +59,12 @@ function getFontAssetUrl(fontId: QmFontId, weight: number): string {
   return url;
 }
 
-export const FONT_PRELOAD_URLS = Object.fromEntries(
-  QM_FONT_IDS.map((fontId) => [
-    fontId,
-    Object.fromEntries(QM_FONT_CATALOG[fontId].weights.map((weight) => [weight, getFontAssetUrl(fontId, weight)])),
-  ]),
-) as FontPreloadUrls;
+const preloadUrls = QM_FONT_IDS.map((fontId) => [
+  fontId,
+  Object.fromEntries(QM_FONT_CATALOG[fontId].weights.map((weight) => [weight, getFontAssetUrl(fontId, weight)])),
+]);
+// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries forgets the keys it was given
+export const FONT_PRELOAD_URLS = Object.fromEntries(preloadUrls) as FontPreloadUrls;
 
 export function getFontPreloadUrl(fontId: QmFontId, requestedWeight: number): string {
   const familyUrls = FONT_PRELOAD_URLS[fontId];

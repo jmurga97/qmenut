@@ -1,4 +1,5 @@
 import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
 
 import { loyaltyPrograms, loyaltyRewards } from "../schema/loyalty";
 import { dishes } from "../schema/menu";
@@ -14,29 +15,23 @@ interface RestaurantInput {
 const DEFAULT_STAMP_REQUEST_LIMIT = 3;
 const MAX_STAMP_REQUEST_LIMIT = 10;
 
-interface LoyaltyProgramRules {
-  ticketMedio: number | null;
-  stampRequestLimit: number;
-}
+/** Each missing or unreadable rule falls back to its default. */
+const rulesSchema = z.object({
+  ticketMedio: z.number().nullable().catch(null),
+  stampRequestLimit: z
+    .number()
+    .transform((limit) => Math.min(MAX_STAMP_REQUEST_LIMIT, Math.max(1, Math.floor(limit))))
+    .catch(DEFAULT_STAMP_REQUEST_LIMIT),
+});
+
+type LoyaltyProgramRules = z.infer<typeof rulesSchema>;
 
 function parseRules(rulesJson: string | null): LoyaltyProgramRules {
-  let parsed: Partial<LoyaltyProgramRules> = {};
-
   try {
-    parsed = rulesJson ? (JSON.parse(rulesJson) as Partial<LoyaltyProgramRules>) : {};
+    return rulesSchema.parse(JSON.parse(rulesJson ?? "{}"));
   } catch {
-    // Unreadable rules fall back to the defaults below.
+    return rulesSchema.parse({});
   }
-
-  const { ticketMedio, stampRequestLimit } = parsed;
-
-  return {
-    ticketMedio: typeof ticketMedio === "number" ? ticketMedio : null,
-    stampRequestLimit:
-      typeof stampRequestLimit === "number"
-        ? Math.min(MAX_STAMP_REQUEST_LIMIT, Math.max(1, Math.floor(stampRequestLimit)))
-        : DEFAULT_STAMP_REQUEST_LIMIT,
-  };
 }
 
 export async function getLoyaltyProgram({ db, restaurantId }: RestaurantInput): Promise<LoyaltyProgramState | null> {

@@ -1,5 +1,6 @@
-import { expect, test as setup } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+
+import { expect, test as setup } from "@playwright/test";
 
 import { expectOtpValue } from "../helpers/form-controls";
 

@@ -18,7 +18,8 @@ export class FocusTrap {
   constructor(private readonly root: HTMLElement) {}
 
   activate(): void {
-    this.previouslyFocused = document.activeElement as HTMLElement | null;
+    const { activeElement } = document;
+    this.previouslyFocused = activeElement instanceof HTMLElement ? activeElement : null;
     this.root.addEventListener("keydown", this.handleKeydown);
     this.getFocusableElements()[0]?.focus({ preventScroll: true });
   }

@@ -140,8 +140,8 @@ export async function listLoyaltyCustomers({
     const escapeCharacter = String.fromCodePoint(92);
     const escaped = search
       .replaceAll(escapeCharacter, () => escapeCharacter.repeat(2))
-      .replaceAll("%", () => escapeCharacter + "%")
-      .replaceAll("_", () => escapeCharacter + "_");
+      .replaceAll("%", () => `${escapeCharacter}%`)
+      .replaceAll("_", () => `${escapeCharacter}_`);
     const pattern = `%${escaped}%`;
     conditions.push(sql`${customers.email} LIKE ${pattern} ESCAPE ${escapeCharacter}`);
   }

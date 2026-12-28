@@ -54,7 +54,7 @@ export const test = base.extend<RoleFixtures>({
     const actions: Array<() => Promise<void>> = [];
     await use(actions);
     const failures: unknown[] = [];
-    for (const action of actions.reverse()) {
+    for (const action of actions.toReversed()) {
       try {
         await action();
       } catch (error) {

@@ -20,13 +20,16 @@ export function usePrintDocument({
   function print() {
     if (!ready || !printableRef.current) return;
     cleanupRef.current?.();
+    // eslint-disable-next-line typescript/no-unsafe-type-assertion -- a clone keeps its element type
     const output = printableRef.current.cloneNode(true) as HTMLDivElement;
     output.classList.add(outputClass);
     // Measurement elements belong to the preview only.
     output.querySelectorAll("[data-print-measurement]").forEach((element) => element.remove());
+    // eslint-disable-next-line typescript/no-unsafe-type-assertion -- Cloudflare's `append` types shadow the DOM's
     (document.body as ParentNode).append(output);
     const printStyle = document.createElement("style");
     printStyle.textContent = `@page { size: ${pageSize}; margin: 0; }`;
+    // eslint-disable-next-line typescript/no-unsafe-type-assertion -- Cloudflare's `append` types shadow the DOM's
     (document.head as ParentNode).append(printStyle);
     document.body.classList.add(bodyClass);
     const cleanup = () => {

@@ -127,7 +127,6 @@ async function announce({
         emailGuest({ env, message, template: "reservation-cancelled" }),
         event.by === "guest" ? emit({ db, env, message, type: "reservation.cancelled" }) : null,
       ]);
-      return;
   }
 }
 

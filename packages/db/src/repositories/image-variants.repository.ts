@@ -37,11 +37,9 @@ export async function upsertImageVariants({
   db: DrizzleDb;
   variants: ImageVariantCatalogEntry[];
 }): Promise<void> {
-  const statements = upsertImageVariantsStatements({ db, variants });
+  const [first, ...rest] = upsertImageVariantsStatements({ db, variants });
 
-  if (statements.length > 0) {
-    await db.batch(statements as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
-  }
+  if (first) await db.batch([first, ...rest]);
 }
 
 export async function getImageVariantsByCanonicalUrl({

@@ -73,7 +73,8 @@ const BRANDS = [
 ] as const;
 
 /** Small deterministic PRNG so failures reproduce. */
-function random(seed: number) {
+function random(start: number) {
+  let seed = start;
   return <T>(values: readonly T[]): T => {
     seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
     return values[Math.floor((seed / 2_147_483_648) * values.length)];

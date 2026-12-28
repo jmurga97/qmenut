@@ -7,7 +7,9 @@ const predictionSchema = z.object({
   text: localizedTextSchema,
 });
 
-const autocompleteResponseSchema = z.object({ suggestions: z.array(z.unknown()).default([]) });
+const suggestionSchema = z.object({ placePrediction: z.unknown() }).catch({ placePrediction: null });
+
+const autocompleteResponseSchema = z.object({ suggestions: z.array(suggestionSchema).default([]) });
 
 const locationSchema = z.object({
   latitude: z.number().min(-90).max(90),
@@ -70,9 +72,8 @@ export async function autocompleteAddresses({
 
   const payload = autocompleteResponseSchema.parse(await response.json());
   const suggestions = payload.suggestions
-    .flatMap((suggestion): AddressPrediction[] => {
-      const prediction = (suggestion as { placePrediction?: unknown }).placePrediction;
-      const parsed = predictionSchema.safeParse(prediction);
+    .flatMap(({ placePrediction }): AddressPrediction[] => {
+      const parsed = predictionSchema.safeParse(placePrediction);
       if (!parsed.success) return [];
 
       return [{ id: parsed.data.placeId, label: parsed.data.text.text }];

@@ -43,7 +43,7 @@ import type { DetailedHTMLProps, HTMLAttributes } from "react";
 // Forces TS to fully resolve "react/jsx-runtime" via normal import resolution first —
 // declaring a module augmentation for it directly (below) doesn't reliably trigger the
 // same resolution path under this repo's exports-map + moduleResolution combination.
-// eslint-disable-next-line unicorn/require-module-specifiers -- intentionally empty import, see above
+// eslint-disable-next-line unicorn/require-module-specifiers, import/no-empty-named-blocks -- intentionally empty import, see above
 import type {} from "react/jsx-runtime";
 
 /**
@@ -52,17 +52,14 @@ import type {} from "react/jsx-runtime";
  * props as same-named attributes during SSR, which Lit never syncs, and skips property
  * assignment during hydration — so SSR'd values would be lost until the prop next changes.
  */
-type KebabAttributes = {
-  [attribute: `${string}-${string}`]: string | number | boolean | undefined;
-};
+type KebabAttributes = Record<`${string}-${string}`, string | number | boolean | undefined>;
 
 export type GenericWebComponent<P, T extends HTMLElement = HTMLElement> = DetailedHTMLProps<HTMLAttributes<T>, T> &
   Omit<P, "ariaLabel"> &
   KebabAttributes;
 
 declare module "react/jsx-runtime" {
-  // Module augmentation follows React's JSX namespace contract.
-  // eslint-disable-next-line @typescript-eslint/no-namespace
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- augments React's own JSX namespace.
   namespace JSX {
     interface IntrinsicElements {
       "qm-allergen": GenericWebComponent<QmAllergenArgs, QmAllergen>;

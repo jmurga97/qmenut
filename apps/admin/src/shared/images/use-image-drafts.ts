@@ -91,6 +91,7 @@ export function useImageGalleryDraft(initialUrls: string[], maximum = 20) {
     if (!different || changed) return;
     setDrafts((current) => {
       for (const item of current) revokeImageDraftPreview(item);
+      // eslint-disable-next-line typescript/no-unsafe-type-assertion -- stringified above
       const urls = JSON.parse(canonicalKey) as string[];
       return urls.map((imageUrl) => createImageDraft({ imageUrl }));
     });

@@ -40,5 +40,5 @@ export async function saveDish(page: Page, name: string) {
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   const dishes = (await listDishes(page)).filter((dish) => dish.name === name);
   expect(dishes).toHaveLength(1);
-  return getTrpcData<DishRecord>(await callTrpcQuery(page, "admin.menu.dishes.detail", { dishId: dishes[0]!.id }));
+  return getTrpcData<DishRecord>(await callTrpcQuery(page, "admin.menu.dishes.detail", { dishId: dishes[0].id }));
 }

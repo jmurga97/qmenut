@@ -12,16 +12,14 @@ export function PendingRedemptionsPanel({ branchId, titleId }: PendingRedemption
   const queue = useRedemptionQueue(branchId);
   const { pendingQuery } = queue;
   return (
-    <>
-      <section aria-labelledby={titleId} className={"admin-card loyalty-redemptions"}>
-        <div className="admin-toolbar">
-          <h2 id={titleId}>
-            {i18n.t("loyalty___Canjes pendientes (")}
-            {pendingQuery.data?.length ?? 0})
-          </h2>
-        </div>
-        <PendingRedemptionList queue={queue} />
-      </section>
-    </>
+    <section aria-labelledby={titleId} className={"admin-card loyalty-redemptions"}>
+      <div className="admin-toolbar">
+        <h2 id={titleId}>
+          {i18n.t("loyalty___Canjes pendientes (")}
+          {pendingQuery.data?.length ?? 0})
+        </h2>
+      </div>
+      <PendingRedemptionList queue={queue} />
+    </section>
   );
 }

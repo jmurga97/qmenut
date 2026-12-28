@@ -28,7 +28,7 @@ export class QmCodeInput extends QmElement {
   @property({ type: String, attribute: "input-label" }) inputLabel = "";
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  @query("input") private inputElement!: HTMLInputElement;
+  @query("input") private readonly inputElement!: HTMLInputElement;
   private readonly inputId = `qm-code-input-${++instanceCount}`;
 
   private readonly handleInput = (event: Event) => {

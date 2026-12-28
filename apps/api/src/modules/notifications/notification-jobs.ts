@@ -7,16 +7,18 @@ import {
   getPushDelivery,
 } from "@qmenut/db/repositories/notifications.repository";
 import * as Sentry from "@sentry/cloudflare";
+import { z } from "zod";
 
 import { getNotificationEvent, getVapidKeys } from "./events";
 import { REDEMPTION_TTL_MS } from "../../lib/loyalty/token";
 import { sendWebPush } from "../../lib/web-push";
 
-import type { PushMessage, RuntimeEnv } from "../../config/env/schema";
+import type { RuntimeEnv } from "../../config/env/schema";
 import type { VapidKeys } from "../../lib/web-push";
 import type { DrizzleDb } from "@qmenut/db/client";
 
 const DEFAULT_RETRY_SECONDS = 30;
+const pushMessageSchema = z.object({ notificationId: z.string(), deviceId: z.string() });
 
 async function deliverPush({
   db,
@@ -25,9 +27,10 @@ async function deliverPush({
 }: {
   db: DrizzleDb;
   vapid: VapidKeys | null;
-  message: Message<PushMessage>;
+  message: Message;
 }): Promise<void> {
-  const delivery = await getPushDelivery({ db, ...message.body });
+  const { deviceId, notificationId } = pushMessageSchema.parse(message.body);
+  const delivery = await getPushDelivery({ db, deviceId, notificationId });
   const config = delivery ? getNotificationEvent(delivery.type) : undefined;
 
   if (!vapid || !delivery || !config?.pushText || delivery.expiresAt <= Date.now()) {
@@ -50,7 +53,7 @@ async function deliverPush({
     delivery.device.language
   ];
   // Same tag and Topic per branch: the device and the push service replace the previous push.
-  const tag = branchCount ? `${delivery.type}:${delivery.branchId}` : message.body.notificationId;
+  const tag = branchCount ? `${delivery.type}:${delivery.branchId}` : notificationId;
   const url = new URL(
     typeof config.url === "function" ? config.url(delivery.facts) : config.url,
     "https://admin.internal",
@@ -83,7 +86,7 @@ async function deliverPush({
   message.ack();
 }
 
-export async function consumePushMessages(batch: MessageBatch<PushMessage>, env: RuntimeEnv): Promise<void> {
+export async function consumePushMessages(batch: MessageBatch, env: RuntimeEnv): Promise<void> {
   const db = createDb(env.DB);
   const vapid = getVapidKeys(env);
 

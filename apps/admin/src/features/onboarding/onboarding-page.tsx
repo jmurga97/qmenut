@@ -7,7 +7,7 @@ import { useDeferredValue, useState } from "react";
 import { trpc } from "~/lib/trpc";
 
 import type { OnboardingIntake, OnboardingIntakeInput } from "@qmenut/db/domain/onboarding-intake";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 
 type Draft = {
   restaurantName: string;
@@ -116,7 +116,7 @@ function SubdomainHint({ slug }: { slug: string }) {
     enabled: deferred.length >= 3,
   });
   if (deferred.length < 3) return <>Tu web: {slug || "turestaurante"}.qmenut.app</>;
-  if (check.data?.problem) return <>{check.data.problem}</>;
+  if (check.data?.problem) return check.data.problem;
   return <>Tu web: {deferred}.qmenut.app</>;
 }
 
@@ -143,7 +143,7 @@ function IntakeForm({ country, initial, token }: { country: Country; initial: Dr
     </Field>
   );
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = onboardingIntakeSchema.safeParse(toInput(draft, country));
     if (!result.success) {

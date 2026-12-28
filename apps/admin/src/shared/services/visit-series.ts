@@ -1,3 +1,5 @@
+import { i18n } from "~/lib/i18n";
+
 export interface VisitSeriesPoint {
   day: string;
   total: number;
@@ -51,5 +53,3 @@ export function formatDayLabel(day: string): string {
     timeZone: "UTC",
   }).format(new Date(`${day}T00:00:00Z`));
 }
-
-import { i18n } from "~/lib/i18n";

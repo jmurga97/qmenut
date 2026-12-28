@@ -16,6 +16,9 @@ const MAX_RETRY_AFTER_MS = 60_000;
 export class PostHogQueryError extends Error {
   readonly code: "NOT_CONFIGURED" | "UNAUTHORIZED" | "RATE_LIMITED" | "INVALID_RESPONSE" | "TIMEOUT" | "UPSTREAM_ERROR";
 
+  /** La pausa que pide PostHog antes de reintentar. */
+  retryAfterMs?: number;
+
   constructor(code: typeof PostHogQueryError.prototype.code, message: string) {
     super(message);
     this.code = code;
@@ -97,7 +100,7 @@ async function executeOnce({ env, expectedColumns, query }: ExecuteInput): Promi
       `PostHog respondió ${response.status}`,
     );
     // La pausa se calcula aquí para que el bucle de reintentos la respete.
-    error.cause = { retryAfterMs: retryAfterMs(response) };
+    error.retryAfterMs = retryAfterMs(response);
 
     throw error;
   }
@@ -147,9 +150,7 @@ function parseQueryResponse(payload: unknown, expectedColumns: string[]): HogQLQ
 
 /** Pausa entre reintentos: Retry-After para cualquier respuesta transitoria, o backoff corto. */
 function retryDelayMs(error: PostHogQueryError, attempt: number): number {
-  const cause = error.cause as { retryAfterMs?: number } | undefined;
-
-  return cause?.retryAfterMs ?? attempt * 1000;
+  return error.retryAfterMs ?? attempt * 1000;
 }
 
 interface RunQueryInput {

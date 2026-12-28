@@ -72,7 +72,7 @@ test("copies QR destinations and downloads valid PNG and SVG files", async ({ pa
       await page.getByRole("button", { name: `Descargar ${format}` }).click();
       const download = await downloadPromise;
       expect(download.suggestedFilename()).toContain("her-localhost");
-      const bytes = await readFile((await download.path())!);
+      const bytes = await readFile(await download.path());
       if (format === "PNG") expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
       else expect(bytes.toString()).toContain("<svg");
     }

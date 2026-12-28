@@ -197,7 +197,7 @@ function Ticket({ row, timeZone }: { row: Row; timeZone: string }) {
         {row.status === "received" && row.expiresAt ? <Countdown end={row.expiresAt} /> : t(labels[row.status])}
       </header>
       <div>
-        {row.isAsap ? t("Lo antes posible") + " · " : ""}
+        {row.isAsap ? `${t("Lo antes posible")} · ` : ""}
         {time}
       </div>
       {row.lines.map((line) => (

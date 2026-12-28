@@ -70,7 +70,7 @@ function ReportedMethodsFields({
           "ordering___El cliente paga a estos datos y envía la referencia. Acepta el pedido solo cuando encuentres el pago.",
         )}
       </p>
-      {(Object.keys(fields) as (keyof typeof fields)[]).map((kind) => {
+      {(["pago_movil", "zelle", "binance"] as const).map((kind) => {
         const details: Record<string, string> | undefined = value[kind];
         return (
           <div key={kind} className="ming-stack">

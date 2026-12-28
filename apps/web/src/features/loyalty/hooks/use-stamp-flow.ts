@@ -80,9 +80,7 @@ export function useStampFlow({ card, host, limit, refreshCard, target, token, tr
   const { mutate: dismissOutcome } = useMutation(options.dismissStampOutcome);
   // The notice outlives the dismissal: it stays until the card is refetched (next open or focus).
   const dismissedId = useRef<string | null>(null);
-  // oxlint-disable-next-line unicorn/no-useless-undefined -- React 19 useRef requires an explicit initial value.
   const animationTimer = useRef<number | undefined>(undefined);
-  // oxlint-disable-next-line unicorn/no-useless-undefined -- React 19 useRef requires an explicit initial value.
   const throttleTimer = useRef<number | undefined>(undefined);
 
   useEffect(

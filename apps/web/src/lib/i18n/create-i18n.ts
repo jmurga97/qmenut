@@ -40,7 +40,9 @@ const resources = {
   zh: { translation: zh },
 };
 
-export const BUNDLED_LOCALES = Object.keys(resources) as (keyof typeof resources)[];
+export const BUNDLED_LOCALES = Object.keys(resources).filter(
+  (code): code is keyof typeof resources => code in resources,
+);
 
 /** Maps any tenant-configured locale (e.g. "en-GB", "pt", "ca") to a bundled chrome locale. */
 export function chromeLocale(locale: string | undefined): (typeof BUNDLED_LOCALES)[number] {

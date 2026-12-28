@@ -32,7 +32,6 @@ function getApiBaseUrl(): string {
   const configuredUrl = getEnvString("VITE_API_BASE_URL");
 
   if (configuredUrl) {
-    // eslint-disable-next-line sonarjs/super-linear-regex -- URL length is bounded by deployment config.
     return configuredUrl.replace(/\/+$/, "");
   }
 
@@ -116,5 +115,6 @@ interface TrpcErrorLike {
 
 /** The tRPC error code of a failed call; undefined for network errors. */
 export function getTrpcErrorCode(error: unknown): string | undefined {
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- every field is optional, so a wrong shape reads as undefined
   return (error as TrpcErrorLike | undefined)?.data?.code;
 }

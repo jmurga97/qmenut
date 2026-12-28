@@ -18,7 +18,6 @@ export interface AdminRouterContext {
 export function getApiBaseUrl(): string {
   const configuredUrl = import.meta.env.VITE_API_BASE_URL;
   if (typeof configuredUrl === "string" && configuredUrl.trim()) {
-    // eslint-disable-next-line sonarjs/super-linear-regex -- URL length is bounded by deployment config.
     return configuredUrl.trim().replace(/\/+$/, "");
   }
   return "http://localhost:8787";

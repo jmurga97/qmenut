@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { trpc } from "~/lib/trpc";
 import { count, date, usd } from "~/shared/format";
+import { pickedKey } from "~/shared/labels";
 import { PageHeader } from "~/shared/page";
 
 import { ImportPanel } from "./import-panel";
@@ -57,8 +58,8 @@ export function LeadsPage() {
       search,
       page,
       batchId: batchId === ALL ? null : batchId,
-      engagement: engagement === ALL ? null : (engagement as Engagement),
-      status: status === ALL ? null : (status as LeadStatus),
+      engagement: pickedKey(ENGAGEMENT_LABELS, engagement),
+      status: pickedKey(STATUS_LABELS, status),
     }),
     placeholderData: keepPreviousData,
   });

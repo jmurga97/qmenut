@@ -91,6 +91,7 @@ export function usePrintFonts(theme: QmTenantThemeConfig, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    // eslint-disable-next-line typescript/no-unsafe-type-assertion -- stringified above
     void Promise.all((JSON.parse(key) as string[]).map((font) => document.fonts.load(font)))
       .then((faces) => {
         if (faces.some((family) => family.length === 0))

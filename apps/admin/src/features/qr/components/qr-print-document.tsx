@@ -4,7 +4,6 @@ import { getQrPrintCopy } from "../constants";
 
 import type { QR_PAPER_SIZES, QR_TABLE_SIZES, QrPrintLanguage, QrPrintMode, QrPrintStyle } from "../constants";
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
-import type { CSSProperties } from "react";
 import type { QrSvgMarkup, QrTarget } from "~/shared/services/qr";
 
 export interface QrPrintBranch {
@@ -69,12 +68,7 @@ function QrTableSheets({ branch, codes, language, logoReady, quantity, style, ta
     <div
       className="admin-qr-paper admin-qr-table-sheet"
       key={page}
-      style={
-        {
-          "--qr-columns": tableSize.columns,
-          "--qr-label-mm": tableSize.mm,
-        } as CSSProperties
-      }
+      style={{ "--qr-columns": tableSize.columns, "--qr-label-mm": tableSize.mm }}
     >
       <div className="admin-qr-table-grid">
         {Array.from({ length: Math.min(capacity, quantity - page * capacity) }, (_, index) => (
@@ -93,13 +87,11 @@ function QrFlyer({ branch, codes, host, language, logoReady, paper, style, targe
   return (
     <div
       className="admin-qr-paper admin-qr-flyer"
-      style={
-        {
-          aspectRatio: `${paper.width} / ${paper.height}`,
-          "--qr-paper-width": `${paper.width}mm`,
-          "--qr-paper-height": `${paper.height}mm`,
-        } as CSSProperties
-      }
+      style={{
+        aspectRatio: `${paper.width} / ${paper.height}`,
+        "--qr-paper-width": `${paper.width}mm`,
+        "--qr-paper-height": `${paper.height}mm`,
+      }}
     >
       <div className="admin-qr-flyer-content" data-qr-fit>
         {style === "plain" ? null : <QrBrand branch={branch} logoReady={logoReady} />}

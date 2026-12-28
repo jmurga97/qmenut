@@ -21,7 +21,7 @@ export async function requestStamps(input: { diner: Page; staff: Page }) {
   await input.staff.goto("http://localhost:5174/loyalty");
   const code = input.staff.locator("strong").filter({ hasText: "Código actual:" });
   await expect(code).toContainText(/\d{4}/);
-  const digits = (await code.innerText()).match(/\d{4}/)![0];
+  const digits = /\d{4}/.exec(await code.innerText())![0];
   await input.diner.getByRole("button", { name: "Pedir sellos" }).click();
   await input.diner.getByLabel("Código de sala de cuatro dígitos").fill(digits);
 }

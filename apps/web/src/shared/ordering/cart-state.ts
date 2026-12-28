@@ -37,28 +37,40 @@ export function saveLocal(key: string, data: unknown) {
   }
   window.dispatchEvent(new Event("qm-cart"));
 }
-export function useLocal<T>(key: string, fallback: T) {
+/** `parse` turns whatever an older version or another script left in storage into a usable value; null when empty. */
+export function useLocal<T>(key: string, parse: (stored: unknown) => T): T {
   const raw = useSyncExternalStore(
     subscribe,
     () => read(key),
     () => null,
   );
+  let stored: unknown = null;
   try {
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    stored = raw ? JSON.parse(raw) : null;
   } catch {
-    return fallback;
+    // Unreadable storage counts as empty.
   }
+  return parse(stored);
 }
-function validLine(line: Selection) {
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+function isSelection(line: unknown): line is Selection {
   return (
-    line &&
+    isRecord(line) &&
+    typeof line.dishId === "string" &&
+    typeof line.quantity === "number" &&
     Number.isInteger(line.quantity) &&
     line.quantity > 0 &&
     line.quantity <= 20 &&
-    Array.isArray(line.optionIds) &&
-    Array.isArray(line.extraIds)
+    isStrings(line.optionIds) &&
+    isStrings(line.extraIds)
   );
 }
+const parseSelections = (stored: unknown): Selection[] =>
+  Array.isArray(stored) ? stored.filter((line) => isSelection(line)) : [];
 export function useCartState() {
   const { host } = useTenantContext();
   const trpc = useAppTrpc();
@@ -68,7 +80,7 @@ export function useCartState() {
   const menu = query.data;
   const branch = menu?.branch;
   const key = `qm-cart:${branch?.id}`;
-  const stored = useLocal<Selection[]>(key, []);
+  const stored = useLocal(key, parseSelections);
   const dishes = useMemo(() => {
     const ordering = menu?.publicFeatures.ordering;
     if (!menu || !ordering?.enabled || showcase) return new Map<string, PublicMenuDish>();
@@ -79,9 +91,7 @@ export function useCartState() {
         .map((d) => [d.id, d]),
     );
   }, [menu, showcase]);
-  const items = (Array.isArray(stored) ? stored : [])
-    .filter((line) => validLine(line) && dishes.has(line.dishId))
-    .slice(0, 30);
+  const items = stored.filter((line) => dishes.has(line.dishId)).slice(0, 30);
   const lines = items.map((line) => {
     const dish = dishes.get(line.dishId)!;
     return { line, dish, price: priceLine(dish, line) };
@@ -135,8 +145,13 @@ export interface Handed {
   token: string;
   items: Selection[];
 }
+export function parseHanded(stored: unknown): Handed | null {
+  return isRecord(stored) && typeof stored.token === "string"
+    ? { token: stored.token, items: parseSelections(stored.items) }
+    : null;
+}
 export function handedOver(cartKey: string) {
-  return cartKey + ":checkout";
+  return `${cartKey}:checkout`;
 }
 /** "Pago sin completar" while Checkout sits open; "Comprobando el pago" only while a payment settles. */
 export function statusKey(order: { status: string; checkoutUrl: string | null }) {
@@ -150,15 +165,26 @@ export interface SavedOrder {
   number?: number;
   pickupAt?: number;
 }
+function isSavedOrder(order: unknown): order is SavedOrder {
+  return (
+    isRecord(order) &&
+    typeof order.token === "string" &&
+    ["number", "undefined"].includes(typeof order.number) &&
+    ["number", "undefined"].includes(typeof order.pickupAt)
+  );
+}
+const parseSavedOrders = (stored: unknown): SavedOrder[] =>
+  Array.isArray(stored) ? stored.filter((order) => isSavedOrder(order)) : [];
+const parseLegacyTokens = (stored: unknown): string[] =>
+  isRecord(stored) && isStrings(stored.tokens) ? stored.tokens : [];
 /** Orders placed on this device, newest first. Tokens kept by the old "remember" checkbox are folded in. */
 export function useSavedOrders() {
   const { key } = useCart();
   const ordersKey = key.replace("qm-cart:", "qm-orders:");
-  const saved = useLocal<SavedOrder[]>(ordersKey, []);
-  const legacy = useLocal<{ tokens?: string[] } | null>(key + ":remember", null);
-  const list = Array.isArray(saved) ? saved.filter((o) => typeof o?.token === "string") : [];
+  const list = useLocal(ordersKey, parseSavedOrders);
+  const legacy = useLocal(`${key}:remember`, parseLegacyTokens);
   const known = new Set(list.map((o) => o.token));
-  const old = (Array.isArray(legacy?.tokens) ? legacy.tokens : []).filter((t) => !known.has(t));
+  const old = legacy.filter((t) => !known.has(t));
   const orders: SavedOrder[] = [...list, ...old.map((token) => ({ token }))].slice(0, 10);
   function save(order: SavedOrder) {
     saveLocal(ordersKey, [order, ...orders.filter((o) => o.token !== order.token)].slice(0, 10));

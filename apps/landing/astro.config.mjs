@@ -1,6 +1,6 @@
-import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
+import { defineConfig } from "astro/config";
 
 // React only powers the /empezar sign-up island; every other page ships no JavaScript framework.
 export default defineConfig({

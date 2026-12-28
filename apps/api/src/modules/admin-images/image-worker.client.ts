@@ -11,7 +11,7 @@ async function boundedRpc<T>(request: Promise<T>): Promise<T> {
   try {
     return await Promise.race([
       request,
-      new Promise<never>((_, reject) => {
+      new Promise<never>((_resolve, reject) => {
         timer = setTimeout(
           () =>
             reject(

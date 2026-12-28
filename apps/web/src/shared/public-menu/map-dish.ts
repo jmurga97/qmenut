@@ -1,20 +1,15 @@
 import { promotedVariantPrice } from "@qmenut/db/domain/ordering";
 
-import { ALLERGEN_META } from "~/shared/public-menu/allergens";
+import { isAllergenCode } from "~/shared/public-menu/allergens";
 import { formatDiscount } from "~/shared/public-menu/promotion-formatting";
 
 import type { TFunction } from "i18next";
-import type { AllergenCode } from "~/shared/public-menu/allergens";
 import type {
   MenuDishBadgeViewModel,
   MenuDishPriceViewModel,
   MenuDishViewModel,
 } from "~/shared/public-menu/menu-view-model";
 import type { PublicMenuDish } from "~/shared/public-menu/public-menu-types";
-
-function isAllergenCode(code: string): code is AllergenCode {
-  return Object.hasOwn(ALLERGEN_META, code);
-}
 
 export function stripHtml(html: string): string {
   return html.replaceAll(/<[^<>]*>/g, "");

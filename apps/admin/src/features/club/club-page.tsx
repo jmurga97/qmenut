@@ -10,7 +10,7 @@ import { EntityListCard } from "~/shared/components/entity-list-card";
 import { useCan } from "~/shared/hooks/use-can";
 import { useSelectedBranch } from "~/shared/hooks/use-selected-branch";
 
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import type { RouterOutputs } from "~/lib/trpc";
 
 type Overview = RouterOutputs["admin"]["club"]["overview"];
@@ -171,7 +171,7 @@ function PlanForm({ plan, currency, onDone }: { plan?: Plan; currency: string; o
       onError: (error) => toast.error(error.message),
     }),
   );
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const price = Number(text(form, "price").replace(",", "."));

@@ -17,14 +17,15 @@ export type ShowcaseStage = keyof typeof SHOWCASE_STEPS;
 export type ShowcaseStep = (typeof SHOWCASE_STEPS)[ShowcaseStage][number];
 const namedSteps = new Set<string>(Object.values(SHOWCASE_STEPS).flat());
 
+export function isShowcaseStep(value: unknown): value is ShowcaseStep {
+  return typeof value === "string" && namedSteps.has(value);
+}
+
 export function parseShowcaseMessage(value: unknown): ShowcaseStep | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const message = value as { type?: unknown; step?: unknown };
-  return message.type === SHOWCASE_UPDATE && typeof message.step === "string" && namedSteps.has(message.step)
-    ? (message.step as ShowcaseStep)
-    : null;
+  if (!value || typeof value !== "object" || !("type" in value) || !("step" in value)) return null;
+  return value.type === SHOWCASE_UPDATE && isShowcaseStep(value.step) ? value.step : null;
 }
 
 export function isShowcaseReady(value: unknown): boolean {
-  return !!value && typeof value === "object" && "type" in value && value.type === SHOWCASE_READY;
+  return value !== null && typeof value === "object" && "type" in value && value.type === SHOWCASE_READY;
 }
