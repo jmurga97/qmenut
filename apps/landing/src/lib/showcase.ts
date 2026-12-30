@@ -10,7 +10,7 @@ const tenant = ({ slug, name, template }: { slug: string; name: string; template
   slug,
   name,
   template,
-  href: `https://${slug}.qmenut.app`,
+  href: `https://${slug}.dev.qmenut.app`,
 });
 export const showcaseTenants: Record<MarketId, ShowcaseTenant[]> = {
   es: [
