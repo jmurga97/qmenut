@@ -71,7 +71,7 @@ flowchart TD
   o -->|"/api/auth/*"| ba[Better Auth]
   o -->|"/trpc"| t[appRouter]
 
-  sched[scheduled] -->|"45 4 * * * (prod)"| an[PostHog → D1 analytics + digest]
+  sched[scheduled] -->|"45 4 * * * (prod)"| an[Analytics Engine → D1 analytics + digest]
   sched -->|"* * * * *"| min[image outbox · notification maintenance · reservation jobs]
 
   queue[queue] -->|"qmenut-notifications*"| push[Web Push delivery]

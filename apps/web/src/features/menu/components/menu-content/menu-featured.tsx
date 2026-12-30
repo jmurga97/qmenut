@@ -1,7 +1,7 @@
 import { QmFeatured } from "@qmenut/ui/components/qm-featured/react";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { getPhotoLayout } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
@@ -49,7 +49,7 @@ export function MenuFeatured({
   }
 
   function handlePromoSelect() {
-    track("promo_opened", { name: featuredPromo?.name, promotion_id: featuredPromoId, source: "featured" });
+    track("promo_opened", { item: featuredPromoId ?? undefined });
     void navigate({ to: "/{-$locale}/destacados", params: (prev) => prev, search });
   }
 
@@ -59,7 +59,6 @@ export function MenuFeatured({
         <DishAction
           key={featured.rowKey}
           id={featured.rowKey}
-          source="featured"
           open={(trigger) => onSelectDish({ dish: featured, source: "featured", trigger })}
         >
           <button

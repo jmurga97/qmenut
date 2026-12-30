@@ -65,7 +65,7 @@ flowchart LR
   - `ming-exchange-rate-worker`.
   - `ming-msg-worker` only for the `/messaging` console (WhatsApp is on hold, [ADR 0003](../adr/0003-whatsapp-through-ming-msg-worker.md)).
 - Cloudflare Email Sending enabled for `info.qmenut.app`: the API sends from `noreply@info.qmenut.app` (`send_email` binding).
-- Stripe test + live accounts, a PostHog EU project, optional DeepL key. Errors go to Workers Logs and Issues.
+- Stripe test + live accounts, optional DeepL key. Menu events go to Workers Analytics Engine; errors go to Workers Logs and Issues.
 
 ## First-time provisioning
 
@@ -105,7 +105,6 @@ bun run --cwd apps/api wrangler secret put <NAME> --env <environment>
 | `BETTER_AUTH_SECRET`, `LOYALTY_TOKEN_SECRET`             | Long random values. Different per environment.                                                      |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`             | Test mode in dev, live in prod.                                                                     |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Staff push. Without them push is off, inbox still works. Rotating the pair kills every push device. |
-| `POSTHOG_PROJECT_ID`, `POSTHOG_PERSONAL_API_KEY`         | Nightly analytics materialization.                                                                  |
 | `GOOGLE_PLACES_API_KEY`                                  | Address autocomplete and Google reviews.                                                            |
 | `DEEPL_API_KEY`                                          | Optional; translations degrade without it.                                                          |
 | `TURNSTILE_SECRET_KEY`                                   | Self-serve sign-up (`/empezar`). Without it every sign-up is refused; the rest of the API works.    |
@@ -125,11 +124,11 @@ bun -e 'const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"
 
 Compiled into bundles; changing one means rebuild + redeploy.
 
-| App     | Variables                                                                                                                                                                                                                                                                                                            |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web     | `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), theme-preview parent origin, and PostHog host filtering are resolved at runtime so one build serves E2E, development, and production. |
-| Admin   | `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                                                                                |
-| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                                                                                                 |
+| App     | Variables                                                                                                                                                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web     | **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), and theme-preview parent origin are resolved at runtime so one build serves E2E, development, and production.     |
+| Admin   | `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                   |
+| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `../qmenut-ops/scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                       |
 
 Errors: the API logs handled ones with `captureException` (`apps/api/src/lib/observability.ts`); Workers Issues also records uncaught exceptions and 5xx responses of `api` and `web` in production. Details last 7 days. Alerts come from an Issues automation created in the Cloudflare dashboard. Browser errors are not reported.
 
@@ -230,10 +229,10 @@ Locally the API's `dev` script passes `LAB_DEV_STAFF_EMAIL=lab@qmenut.local`, wh
 
 ## Crons
 
-| Schedule     | Env       | Job                                                                                                                                 |
-| ------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders                                                           |
-| `45 4 * * *` | prod      | PostHog → D1 aggregates (last 3 days), 15-day owner digest email; Business-trial and manual-plan reminders (5 days left) and expiry |
+| Schedule     | Env       | Job                                                                                                                                          |
+| ------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders, ordering expiry                                                   |
+| `45 4 * * *` | prod      | Analytics Engine → D1 aggregates (last 3 days), 15-day owner digest email; Business-trial and manual-plan reminders (5 days left) and expiry |
 
 The digest is at-least-once (no idempotency when sending) and has no unsubscribe yet.
 

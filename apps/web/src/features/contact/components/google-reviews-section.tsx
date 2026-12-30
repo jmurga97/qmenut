@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import "./google-reviews.css";
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { useTenantContext } from "~/shared/hooks/use-tenant-context";
 
@@ -157,7 +157,7 @@ export function GoogleReviewsSection() {
   useEffect(() => {
     if (!data || tracked.current) return;
     tracked.current = true;
-    track("google_reviews_loaded", { rating_count: data.ratingCount, review_count: data.reviews.length });
+    track("google_reviews_loaded");
   }, [data]);
 
   if (isPending) return <ReviewsSkeleton />;

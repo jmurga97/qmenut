@@ -3,8 +3,7 @@ import { useParams, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import "~/features/offline/styles.css";
-import { track } from "~/lib/analytics/posthog";
-import { useTrackPageView } from "~/lib/analytics/use-analytics";
+import { track, useTrackPageView } from "~/lib/analytics";
 
 export function OfflinePage() {
   const { t } = useTranslation();

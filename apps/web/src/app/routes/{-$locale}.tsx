@@ -9,7 +9,6 @@ import { ShowcaseProvider } from "~/features/showcase/showcase-provider";
 import { SHORT_NAME_MAX_LENGTH, truncateLabel } from "~/lib/app-label";
 import { chromeLocale } from "~/lib/i18n/create-i18n";
 import { LOCALE_PATTERN, isLanguageTag } from "~/lib/i18n/locale-pattern";
-import { AnalyticsBootstrap } from "~/shared/components/analytics-bootstrap";
 import { LocaleDetector } from "~/shared/components/locale-detector";
 import { PublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout";
 import { TENANT_NOT_FOUND } from "~/shared/components/tenant-not-found";
@@ -147,7 +146,6 @@ function LocaleLayout() {
     <>
       <PublicRouteLayout contentProvider={MenuContentProvider} />
       <LocaleDetector />
-      <AnalyticsBootstrap />
     </>
   );
 }

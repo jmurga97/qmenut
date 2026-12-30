@@ -26,7 +26,7 @@ export interface BuildQrUrlInput {
 }
 
 /**
- * `utm_source=qr` marca la visita como procedente del QR físico (PostHog la atribuye a sala).
+ * `utm_source=qr` marca la visita como procedente del QR físico (la analítica la cuenta en «Desde el QR»).
  * `loyalty` apunta a `/puntos`, donde la carta abre el canje solo si la visita viene del QR.
  */
 export function buildQrUrl({ domain, googlePlaceId, target }: BuildQrUrlInput): string {

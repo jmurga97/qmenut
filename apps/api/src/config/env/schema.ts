@@ -206,9 +206,8 @@ export const envSchema = z.object({
     (value) => typeof value === "object" && value !== null && typeof (value as { send?: unknown }).send === "function",
     "El binding NOTIFICATIONS_QUEUE debe implementar send",
   ),
-  POSTHOG_API_HOST: z.url().default("https://eu.posthog.com"),
-  POSTHOG_PERSONAL_API_KEY: optionalSecret,
-  POSTHOG_PROJECT_ID: optionalSecret,
+  // Production only: it has no local implementation, and only production rolls analytics up.
+  ANALYTICS_SQL: z.custom<AnalyticsSQLBinding>().optional(),
   // Push stays off until all three are set; the inbox works without them.
   VAPID_PUBLIC_KEY: optionalSecret,
   VAPID_PRIVATE_KEY: optionalSecret,

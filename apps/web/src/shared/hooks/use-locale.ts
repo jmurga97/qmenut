@@ -2,7 +2,7 @@ import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 
 import type { QmLangOption } from "@qmenut/ui/components/qm-lang";
 
@@ -25,7 +25,7 @@ export function useLocale(): LocaleState {
       const value = event.detail.value;
 
       if (value !== effectiveLocale) {
-        track("language_changed", { from: effectiveLocale, to: value });
+        track("language_changed");
       }
 
       window.localStorage.setItem(CHOICE_STORAGE_KEY, value);

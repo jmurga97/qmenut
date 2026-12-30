@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import "~/features/reservations/styles.css";
 import { ReservationExperience } from "~/features/reservations/components/reservation-experience";
-import { useTrackPageView } from "~/lib/analytics/use-analytics";
+import { useTrackPageView } from "~/lib/analytics";
 
 export function ReservationsPage() {
   const { t } = useTranslation();

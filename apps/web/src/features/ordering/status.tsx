@@ -7,7 +7,6 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { track } from "~/lib/analytics/posthog";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import {
   handedOver,
@@ -56,7 +55,6 @@ export function OrderStatus() {
   useEffect(() => {
     if (!paid) return;
     saveLocal(handedOver(key), null);
-    track("order_sent", { payment_option: "online" });
   }, [key, paid]);
   function cancelOrder(paymentOption: string) {
     if (!window.confirm(t(`order.cancelConfirm.${paymentOption}`))) return;

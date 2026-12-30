@@ -3,8 +3,10 @@ import "@lit-labs/ssr-react/enable-lit-ssr.js";
 
 import handler from "@tanstack/react-start/server-entry";
 
+import { MENU_EVENTS_PATH } from "~/lib/analytics";
 import { getEnvString, isDevelopmentMenuHost } from "~/lib/env";
 import { serveWithEdgeCache } from "~/server/edge-cache";
+import { recordMenuEvent } from "~/server/menu-events";
 import { isLocalDevelopmentHost } from "~/server/tenant-host";
 
 const LOCAL_API_ORIGIN = "http://localhost:8787";
@@ -58,6 +60,8 @@ export default {
     if (url.pathname.startsWith("/trpc")) {
       return applyRobotsPolicy(await proxyTrpcRequest(request, env), allowIndexing);
     }
+
+    if (url.pathname === MENU_EVENTS_PATH) return recordMenuEvent(request, env.MENU_EVENTS);
 
     const response = await serveWithEdgeCache({
       ctx,

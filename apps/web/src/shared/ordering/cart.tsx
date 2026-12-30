@@ -4,7 +4,7 @@ import { Clock, Plus, ShoppingBag } from "@qmenut/ui/icons";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 
 import { CartContext, statusKey, useActiveOrder, useCart, useCartState } from "./cart-state";
 
@@ -58,12 +58,10 @@ export function OrderBar() {
 }
 export function DishAction({
   id,
-  source,
   open,
   children,
 }: {
   id: string;
-  source: string;
   open: (el: HTMLButtonElement) => void;
   children: ReactNode;
 }) {
@@ -85,7 +83,7 @@ export function DishAction({
         disabled={cart.lines.length >= 30}
         aria-label={`${t("order.add")} · ${dish.name}`}
         onClick={(e) =>
-          direct ? cart.add({ dishId: id, optionIds: [], extraIds: [], quantity: 1 }, source) : open(e.currentTarget)
+          direct ? cart.add({ dishId: id, optionIds: [], extraIds: [], quantity: 1 }) : open(e.currentTarget)
         }
       >
         <Plus className="order-icon" size={18} strokeWidth={2.25} />

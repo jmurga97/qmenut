@@ -101,7 +101,7 @@ export default {
   },
   // eslint-disable-next-line max-params -- Cloudflare ScheduledHandler contract.
   scheduled(controller: ScheduledController, rawEnv: EnvBindings, ctx: ExecutionContext): void {
-    // Cron diario de producción: PostHog → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
+    // Cron diario de producción: Analytics Engine → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
     const env = parseEnv(rawEnv);
     if (controller.cron === "45 4 * * *") {
       ctx.waitUntil(runJob("analytics-cron", () => runAnalyticsDailyJob(rawEnv)));

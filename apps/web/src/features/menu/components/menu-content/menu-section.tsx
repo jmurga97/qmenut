@@ -48,7 +48,6 @@ export function MenuSection({ index, onSelectDish, section, showDishPhotos }: Me
             <DishAction
               key={dish.rowKey}
               id={dish.rowKey}
-              source="section"
               open={(trigger) => onSelectDish({ dish, source: "section", trigger })}
             >
               <button

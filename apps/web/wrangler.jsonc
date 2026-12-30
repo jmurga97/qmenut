@@ -82,6 +82,8 @@
           "service": "qmenut-api",
         },
       ],
+      // Anonymous menu events; apps/api rolls them up into D1 every night.
+      "analytics_engine_datasets": [{ "binding": "MENU_EVENTS", "dataset": "qmenut_events" }],
       "vars": {
         "ALLOW_INDEXING": "true",
       },

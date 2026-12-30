@@ -24,7 +24,7 @@ La plataforma **QMenut** presta el servicio tecnológico de la carta digital y a
 
 ## 4. Analítica sin cookies
 
-Para conocer qué platos y secciones despiertan más interés se utiliza **PostHog** con alojamiento de datos en la Unión Europea y configuración anónima: sin cookies, sin almacenamiento analítico en tu dispositivo y sin identificarte entre visitas. Cada carga de página usa un identificador aleatorio efímero conservado solo en memoria; los eventos no se asocian a tu identidad.
+Para conocer qué platos y secciones despiertan más interés, esta web cuenta acciones anónimas (por ejemplo, que se abrió un plato) con **Cloudflare Workers Analytics Engine**: sin cookies, sin almacenamiento analítico en tu dispositivo y sin ningún identificador de visitante. Con cada acción se guardan solo el plato, promoción o botón, el idioma y si llegaste desde el QR o la app instalada; ni tu dirección IP ni tu identidad.
 
 ## 5. Base jurídica
 
@@ -38,8 +38,7 @@ Para conocer qué platos y secciones despiertan más interés se utiliza **PostH
 Los datos no se ceden a terceros salvo obligación legal. Prestan servicios como proveedores tecnológicos:
 
 - QMenut — plataforma de la carta digital.
-- Cloudflare, Inc. — alojamiento y red de distribución de contenidos.
-- PostHog — analítica anónima sin cookies.
+- Cloudflare, Inc. — alojamiento, red de distribución de contenidos y analítica anónima sin cookies.
 - Google LLC — reseñas públicas de Google Maps cuando el establecimiento activa esta función.
 - Proveedor de envío de email — mensajes transaccionales, como códigos de acceso.
 

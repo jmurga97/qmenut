@@ -5,7 +5,7 @@ Admin-only, fully client-side: no backend endpoint, no database row. One QR per 
 ## Código QR
 
 - `apps/admin/src/features/qr/` builds `https://{customDomain}/?utm_source=qr` with the shared `buildQrUrl`, previews it with `qrcode`, downloads PNG or SVG. The branch needs a domain.
-- The web keeps `utm_source` in its validated search and sends PostHog a one-time `qr_visit` plus `from_qr` on `menu_view`.
+- The web keeps `utm_source` in its validated search and sends it as the source of `menu_view`, so analytics knows which visits came from the QR.
 - No per-table codes, no scan tracking (that would need a backend).
 
 ## Carta para imprimir (`menuPrint`, Business)

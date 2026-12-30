@@ -6,6 +6,8 @@ declare namespace Cloudflare {
     CF_VERSION_METADATA?: WorkerVersionMetadata;
     DISABLE_EDGE_CACHE?: string;
     LOYALTY_POLL_MS?: string;
+    /** Production only: the development Worker keeps demo visits out of analytics. */
+    MENU_EVENTS?: AnalyticsEngineDataset;
     TEMPLATE_PREVIEW?: string;
     // Read-only here: apps/api is the only writer.
     TENANT_THEME?: Pick<KVNamespace, "get">;

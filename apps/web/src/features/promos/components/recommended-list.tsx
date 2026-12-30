@@ -34,12 +34,7 @@ export function RecommendedList({ content, onSelectDish, showDishPhotos }: Recom
         });
 
         return (
-          <DishAction
-            key={dish.rowKey}
-            id={dish.rowKey}
-            source="highlights"
-            open={(trigger) => onSelectDish(dish, trigger)}
-          >
+          <DishAction key={dish.rowKey} id={dish.rowKey} open={(trigger) => onSelectDish(dish, trigger)}>
             <button
               className="dish-trigger"
 

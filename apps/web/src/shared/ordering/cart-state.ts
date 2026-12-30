@@ -3,7 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useRouteContext, useSearch } from "@tanstack/react-router";
 import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { useTenantContext } from "~/shared/hooks/use-tenant-context";
 import { createPriceFormatter } from "~/shared/lib/price-formatter";
@@ -99,7 +99,7 @@ export function useCartState() {
   const total = lines.reduce((n, l) => n + (l.price?.lineTotal ?? 0), 0);
   const count = items.reduce((n, l) => n + l.quantity, 0);
   const format = createPriceFormatter(effectiveLocale, menu?.sourceCurrency ?? "EUR");
-  function add(line: Selection, source: string) {
+  function add(line: Selection) {
     const dish = dishes.get(line.dishId);
     const price = dish && priceLine(dish, line);
     if (!price) return;
@@ -114,7 +114,7 @@ export function useCartState() {
     else if (items.length < 30) items.push(line);
     else return;
     saveLocal(key, items);
-    track("cart_item_added", { dish_id: line.dishId, source });
+    track("cart_item_added");
   }
   function change(index: number, quantity: number) {
     saveLocal(
