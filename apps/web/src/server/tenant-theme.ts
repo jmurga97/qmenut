@@ -5,6 +5,8 @@ import {
 } from "@qmenut/ui/theme/tenant-theme-config";
 import { createServerFn } from "@tanstack/react-start";
 
+import { isDevelopmentMenuHost } from "~/lib/env";
+
 import type { QmTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
 import type { TenantContext } from "~/shared/tenant/tenant-context";
 
@@ -47,7 +49,7 @@ export const getTenantContext = createServerFn({ method: "GET" }).handler(async 
   const loyaltyPollMs = Number.isFinite(parsedPollMs) && parsedPollMs > 0 ? parsedPollMs : undefined;
 
   return {
-    allowIndexing: workerEnv?.ALLOW_INDEXING === "true",
+    allowIndexing: workerEnv?.ALLOW_INDEXING === "true" && !isDevelopmentMenuHost(host),
     host,
     loyaltyPollMs,
     templatePreview: import.meta.env.DEV || workerEnv?.TEMPLATE_PREVIEW === "true",

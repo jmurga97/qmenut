@@ -52,6 +52,7 @@ export async function advanceDigestAnchor({
     });
 }
 
+/** Demo restaurants (`*.dev.qmenut.app`) get no digest: their owner accounts have no inbox. */
 export async function createDeliveriesForOwners({
   db,
   period,
@@ -67,16 +68,18 @@ export async function createDeliveriesForOwners({
       AND EXISTS (
         SELECT 1 FROM branches b
         WHERE b.restaurant_id = r.id AND b.plan_code = 'business' AND b.deleted_at IS NULL
+          AND coalesce(b.custom_domain, '') NOT LIKE '%.dev.qmenut.app'
       )
   `);
 
   let inserted = 0;
 
-  for (let index = 0; index < owners.length; index += 18) {
+  // Each row binds 7 parameters and D1 allows 100 per statement.
+  for (let index = 0; index < owners.length; index += 14) {
     const result = await db
       .insert(digestDeliveries)
       .values(
-        owners.slice(index, index + 18).map((owner) => ({
+        owners.slice(index, index + 14).map((owner) => ({
           id: crypto.randomUUID(),
           periodEndDay: period.endDay,
           periodStartDay: period.startDay,

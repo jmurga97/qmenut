@@ -4,7 +4,7 @@ import "@lit-labs/ssr-react/enable-lit-ssr.js";
 import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 
-import { getEnvString } from "~/lib/env";
+import { getEnvString, isDevelopmentMenuHost } from "~/lib/env";
 import { serveWithEdgeCache } from "~/server/edge-cache";
 import { isLocalDevelopmentHost } from "~/server/tenant-host";
 
@@ -72,6 +72,7 @@ export default Sentry.withSentry(
       const url = new URL(request.url);
       // Tenant dev/E2E hosts are `*.localhost` over plain HTTP.
       const isLocal = url.hostname.endsWith(".localhost") || isLocalDevelopmentHost(url.hostname);
+      const allowIndexing = env.ALLOW_INDEXING === "true" && !isDevelopmentMenuHost(url.hostname);
 
       if (url.protocol === "http:" && !isLocal) {
         url.protocol = "https:";
@@ -79,7 +80,7 @@ export default Sentry.withSentry(
       }
 
       if (url.pathname.startsWith("/trpc")) {
-        return applyRobotsPolicy(await proxyTrpcRequest(request, env), env.ALLOW_INDEXING === "true");
+        return applyRobotsPolicy(await proxyTrpcRequest(request, env), allowIndexing);
       }
 
       const response = await serveWithEdgeCache({
@@ -98,7 +99,7 @@ export default Sentry.withSentry(
         });
       }
 
-      return applyRobotsPolicy(response, env.ALLOW_INDEXING === "true");
+      return applyRobotsPolicy(response, allowIndexing);
     },
   },
 );

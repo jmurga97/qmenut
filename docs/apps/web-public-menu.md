@@ -91,6 +91,9 @@ description, canonical URL, Open Graph metadata and image, `og:locale:alternate`
 links, and optional JSON-LD. A route with no tenant loader data emits `noindex` instead of
 advertising an empty tenant.
 
+Demo restaurants use `<slug>.dev.qmenut.app`, in production too, and that address alone keeps them out of
+search engines and the owner digest; every other address is indexable.
+
 Indexing is controlled at Worker-environment level, never in tenant data. `ALLOW_INDEXING`
 is false by default and in development, and true only in production. The Vite build bakes
 the matching root `robots` meta tag into the HTML; the Worker adds `X-Robots-Tag: noindex,
