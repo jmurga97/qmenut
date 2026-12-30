@@ -5,6 +5,8 @@ import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull, ne, notInArray, sql } from "drizzle-orm";
 
+import { sendEmail } from "../../lib/email/email";
+import { clubPassEmail } from "../../lib/email/guest-emails";
 import { signLoyaltyToken } from "../../lib/loyalty/token";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
 
@@ -104,19 +106,8 @@ export async function emailPass(
   const { membership, host, locale, restaurantName, planName } = input;
   try {
     const token = await passToken(env, membership);
-    const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        template: "club-pass",
-        to: membership.email,
-        fromProfile: "qmenut-default",
-        data: { locale, restaurantName, planName, passUrl: `https://${host}${passPath(locale)}#t=${token}` },
-        metadata: { requestId: crypto.randomUUID(), source: "club" },
-      }),
-    });
-    if (!response.ok) Sentry.captureMessage(`Email worker rejected club-pass: ${response.status}`);
+    const passUrl = `https://${host}${passPath(locale)}#t=${token}`;
+    await sendEmail(env, { to: membership.email, ...clubPassEmail({ locale, restaurantName, planName, passUrl }) });
   } catch (error) {
     Sentry.captureException(error, { tags: { module: "club" } });
   }

@@ -203,7 +203,7 @@ describe("pickup ordering state machine and payments", () => {
     expect(acceptedRow?.isAsap).toBe(false);
     expect(acceptedRow?.acceptedAt).not.toBeNull();
     expect(acceptedRow?.paidAt).toBeNull();
-    expect(sentEmails.some((e) => e.template === "order-time-changed")).toBe(true);
+    expect(sentEmails.some((e) => e.subject.startsWith("Tu pedido tiene nueva hora"))).toBe(true);
 
     // Guest can no longer cancel once accepted; staff cannot collect before ready.
     await expectTrpcError({
@@ -220,7 +220,7 @@ describe("pickup ordering state machine and payments", () => {
     const readyRow = await db.select().from(orders).where(eq(orders.id, row1.id)).get();
     expect(readyRow?.status).toBe("ready");
     expect(readyRow?.readyAt).not.toBeNull();
-    expect(sentEmails.some((e) => e.template === "order-ready")).toBe(true);
+    expect(sentEmails.some((e) => e.subject.startsWith("Tu pedido está listo"))).toBe(true);
 
     // Mark collected -> closes order and sets paidAt for in-person payment.
     await staff.admin.ordering.markCollected({ branchId: tenant.branchId, id: row1.id });

@@ -1,11 +1,10 @@
 import { z } from "zod";
 
 import { getMyReferrals, savePayoutDetails, signOut, submitReferral } from "./participant-referrals";
-import { exchangeLink, getOffer, joinProgram, recordVisit, requestAccess } from "./public-referrals";
-import { emailSchema, restaurantInputSchema, venezuelanMobileSchema } from "./referral-domain";
+import { exchangeLink, joinProgram, requestAccess } from "./public-referrals";
+import { emailSchema, PUBLIC_REWARD_CENTS, restaurantInputSchema, venezuelanMobileSchema } from "./referral-domain";
 import { participantProcedure, publicProcedure, router } from "../../trpc/trpc";
 
-const codeSchema = z.string().regex(/^[0-9a-f]{32}$/);
 const nameSchema = z.string().trim().min(2).max(120);
 const idNumberSchema = z
   .string()
@@ -14,8 +13,6 @@ const idNumberSchema = z
   .transform((value) => value.replaceAll(/[^VEJPG\d]/g, ""))
   .pipe(z.string().regex(/^[VEJPG]\d{5,9}$/, "Usa el formato V12345678"));
 
-const offerInputSchema = z.object({ code: codeSchema.nullable() });
-const visitInputSchema = z.object({ code: codeSchema });
 const joinInputSchema = z.object({
   name: nameSchema,
   email: emailSchema,
@@ -35,11 +32,7 @@ const payoutInputSchema = z.object({
 });
 
 export const referralsRouter = router({
-  offer: publicProcedure.input(offerInputSchema).query(({ ctx, input }) => getOffer({ db: ctx.db, code: input.code })),
-  // A mutation, so only a browser that ran the page counts; link scanners only fetch it.
-  visit: publicProcedure
-    .input(visitInputSchema)
-    .mutation(({ ctx, input }) => recordVisit({ db: ctx.db, code: input.code })),
+  offer: publicProcedure.query(() => ({ rewardCents: PUBLIC_REWARD_CENTS })),
   join: publicProcedure.input(joinInputSchema).mutation(({ ctx, input }) => joinProgram({ ...ctx, ...input })),
   requestAccess: publicProcedure
     .input(accessInputSchema)

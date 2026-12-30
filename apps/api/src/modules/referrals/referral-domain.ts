@@ -8,18 +8,10 @@ import { base64UrlEncode } from "../../lib/base64url";
 import type { RuntimeEnv } from "../../config/env/schema";
 import type { DrizzleDb } from "@qmenut/db/client";
 
-/** Anyone outside the invited audience joins at $50. */
+/** Every participant joins at $50 per qualifying restaurant. */
 export const PUBLIC_REWARD_CENTS = 5000;
 /** QMenut Business, $39/month paid annually. */
 export const QUALIFYING_PAYMENT_CENTS = 46_800;
-export const MAX_CAMPAIGN_RECIPIENTS = 50_000;
-/** Current `referral-invite` template version in ming-email-worker; frozen on each batch at launch. */
-export const REFERRAL_TEMPLATE_VERSION = 3;
-
-export function defaultBatch({ assigned }: { assigned: number }) {
-  return { size: Math.max(0, Math.min(150, MAX_CAMPAIGN_RECIPIENTS - assigned)), rewardCents: 3000 };
-}
-
 /** Lowercase, accent- and punctuation-free restaurant name for duplicate warnings. */
 export function restaurantKey(name: string): string {
   return name

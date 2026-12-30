@@ -9,16 +9,16 @@ import {
 import * as Sentry from "@sentry/cloudflare";
 
 import { syncBasicThemeFlag } from "./sync-subscription-state";
+import { planNoticeEmail } from "../../lib/email/account-emails";
+import { sendEmail } from "../../lib/email/email";
 import { bumpPublicContentVersionForBranch } from "../../lib/public-content-version";
 
 import type { RuntimeEnv } from "../../config/env/schema";
+import type { PlanNoticeKind } from "../../lib/email/account-emails";
 import type { SubscriptionListRow } from "@qmenut/db/repositories/trials.repository";
 
 const DAY_MS = 86_400_000;
 export const REMINDER_DAYS = 5;
-const SEND_PATH = "https://email-worker.internal/send?productId=qmenut";
-
-type NoticeKind = "trial-ending" | "trial-ended" | "plan-ending" | "plan-ended";
 
 async function sendNotice({
   env,
@@ -28,30 +28,20 @@ async function sendNotice({
 }: {
   env: RuntimeEnv;
   row: SubscriptionListRow;
-  kind: NoticeKind;
+  kind: PlanNoticeKind;
   /** Whether the public menu stays published on free Basic once the plan ends. */
   menuOnline: boolean;
 }): Promise<void> {
   if (!row.ownerEmail) return;
-  const response = await env.EMAIL_WORKER.fetch(SEND_PATH, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      template: "trial-notice",
-      fromProfile: "qmenut-default",
-      to: row.ownerEmail,
-      data: {
-        kind,
-        restaurantName: row.restaurantName,
-        ownerName: row.ownerName ?? "",
-        daysLeft: REMINDER_DAYS,
-        menuOnline,
-        panelUrl: `${env.ADMIN_APP_URL}/billing`,
-      },
-      metadata: { requestId: crypto.randomUUID(), source: "trial-notice" },
-    }),
+  const notice = planNoticeEmail({
+    kind,
+    restaurantName: row.restaurantName,
+    ownerName: row.ownerName ?? "",
+    daysLeft: REMINDER_DAYS,
+    menuOnline,
+    panelUrl: `${env.ADMIN_APP_URL}/billing`,
   });
-  if (!response.ok) throw new Error(`El worker de correo rechazó ${kind} (${response.status})`);
+  await sendEmail(env, { to: row.ownerEmail, ...notice });
 }
 
 async function finishExpiry({

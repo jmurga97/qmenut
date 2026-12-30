@@ -11,8 +11,6 @@ const AREAS = [
   { id: "intakes", label: "Altas", href: "/intakes" },
   { id: "subscriptions", label: "Restaurantes", href: "/subscriptions" },
   { id: "stands", label: "Soportes", href: "/stands" },
-  { id: "leads", label: "Contactos", href: "/leads" },
-  { id: "campaigns", label: "Envíos", href: "/campaigns" },
   { id: "referrals", label: "Referidos", href: "/referrals" },
   { id: "payouts", label: "Pagos", href: "/payouts" },
   { id: "announcements", label: "Avisos", href: "/announcements" },
@@ -21,9 +19,7 @@ const AREAS = [
 const MOBILE = "(max-width: 56rem)";
 
 function currentArea(pathname: string) {
-  // A batch belongs to its campaign.
-  const path = pathname.startsWith("/batches") ? "/campaigns" : pathname;
-  return AREAS.find((area) => area.href !== "/" && path.startsWith(area.href)) ?? AREAS[0];
+  return AREAS.find((area) => area.href !== "/" && pathname.startsWith(area.href)) ?? AREAS[0];
 }
 
 function LabShell() {

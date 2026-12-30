@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { trpc } from "~/lib/trpc";
-import { count, scheduleDate, usd } from "~/shared/format";
+import { count, date, usd } from "~/shared/format";
 
 import type { ResourceTableColumn } from "@jmurga97/components";
 import type { LabOutputs } from "~/lib/trpc";
@@ -23,7 +23,7 @@ const columns: ResourceTableColumn<Participant>[] = [
   { id: "phone", header: "Teléfono", render: (row) => row.phone },
   { id: "reward", header: "Recompensa", align: "end", render: (row) => usd(row.rewardCents) },
   { id: "referrals", header: "Referidos", align: "end", render: (row) => count(row.referrals) },
-  { id: "joined", header: "Inscrito", render: (row) => scheduleDate(row.joinedAt) },
+  { id: "joined", header: "Inscrito", render: (row) => date(row.joinedAt) },
 ];
 
 export function ParticipantsList() {

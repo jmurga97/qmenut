@@ -10,8 +10,6 @@ import { publishPendingImages } from "@/modules/admin-images/image-finalization"
 import { runAnalyticsDailyJob } from "@/modules/analytics/digest/run-analytics-daily-job";
 import { handleStripeWebhook } from "@/modules/billing/handle-stripe-webhook";
 import { runManualSubscriptionJobs } from "@/modules/billing/manual-subscription-jobs";
-import { runReferralJobs } from "@/modules/lab/campaign-jobs";
-import { handleEmailEvents } from "@/modules/lab/email-events";
 import { handleMessagingEvents } from "@/modules/messaging/handle-messaging-events";
 import { consumePushMessages, runNotificationMaintenance } from "@/modules/notifications/notification-jobs";
 import { runOrderingJobs } from "@/modules/ordering/lifecycle";
@@ -134,7 +132,6 @@ export default Sentry.withSentry(
             runNotificationMaintenance(env),
             runReservationJobs(env),
             runOrderingJobs(env),
-            runReferralJobs(env),
           ]),
         );
       }
@@ -144,8 +141,6 @@ export default Sentry.withSentry(
         await consumePushMessages(batch, parseEnv(rawEnv));
       } else if (batch.queue.startsWith("ming-msg-events-")) {
         await handleMessagingEvents(batch, parseEnv(rawEnv));
-      } else if (batch.queue.startsWith("ming-email-events-")) {
-        await handleEmailEvents(batch, parseEnv(rawEnv));
       }
     },
   },

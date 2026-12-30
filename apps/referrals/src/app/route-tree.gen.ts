@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccesoRouteImport } from './routes/acceso'
 import { Route as MisReferidosRouteImport } from './routes/mis-referidos'
-import { Route as ICodeRouteImport } from './routes/i.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,44 +28,35 @@ const MisReferidosRoute = MisReferidosRouteImport.update({
   path: '/mis-referidos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ICodeRoute = ICodeRouteImport.update({
-  id: '/i/$code',
-  path: '/i/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
   '/mis-referidos': typeof MisReferidosRoute
-  '/i/$code': typeof ICodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
   '/mis-referidos': typeof MisReferidosRoute
-  '/i/$code': typeof ICodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
   '/mis-referidos': typeof MisReferidosRoute
-  '/i/$code': typeof ICodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/acceso' | '/mis-referidos' | '/i/$code'
+  fullPaths: '/' | '/acceso' | '/mis-referidos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/acceso' | '/mis-referidos' | '/i/$code'
-  id: '__root__' | '/' | '/acceso' | '/mis-referidos' | '/i/$code'
+  to: '/' | '/acceso' | '/mis-referidos'
+  id: '__root__' | '/' | '/acceso' | '/mis-referidos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccesoRoute: typeof AccesoRoute
   MisReferidosRoute: typeof MisReferidosRoute
-  ICodeRoute: typeof ICodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,13 +82,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MisReferidosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/i/$code': {
-      id: '/i/$code'
-      path: '/i/$code'
-      fullPath: '/i/$code'
-      preLoaderRoute: typeof ICodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -106,7 +89,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccesoRoute: AccesoRoute,
   MisReferidosRoute: MisReferidosRoute,
-  ICodeRoute: ICodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

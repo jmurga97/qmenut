@@ -8,6 +8,8 @@ import { date, usd } from "~/shared/format";
 import { PAYOUT_STATUS, pickedKey, REFERRAL_STATUS } from "~/shared/labels";
 import { PageHeader } from "~/shared/page";
 
+import { ParticipantsList } from "./participants-list";
+
 import type { ResourceTableColumn } from "@jmurga97/components";
 import type { LabOutputs } from "~/lib/trpc";
 
@@ -103,6 +105,7 @@ export function ReferralsPage() {
           rows={referrals.data ?? []}
         />
       </section>
+      <ParticipantsList />
     </>
   );
 }

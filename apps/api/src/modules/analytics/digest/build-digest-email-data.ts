@@ -1,10 +1,6 @@
 import type { RestaurantAnalyticsPeriod, RestaurantAnalyticsSnapshot } from "../restaurant-analytics.types";
 
-/**
- * Traduce el snapshot al contrato del template `analytics-digest` de ming-email-worker:
- * códigos de métricas/insights y valores estructurados. Nunca HTML ni asunto libre (el
- * asunto lo fija la política del email worker).
- */
+/** Traduce el snapshot a los datos del correo: códigos de métricas y valores; las etiquetas las pone `digest-email.ts`. */
 
 export type DigestMetricCode =
   | "contact_actions"

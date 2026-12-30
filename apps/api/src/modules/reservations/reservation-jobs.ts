@@ -19,7 +19,7 @@ export async function runReservationJobs(env: RuntimeEnv): Promise<void> {
   const db = createDb(env.DB);
 
   await runStep("reminders", async () => {
-    // ponytail: claimed before sending, so a reminder the email worker drops is not retried; add a retry if it matters.
+    // ponytail: claimed before sending, so a reminder that fails to send is not retried; add a retry if it matters.
     const reservationIds = await claimDueReminders({ db });
     await announceReservations({ db, env, reservationIds, event: { kind: "reminder" } });
   });

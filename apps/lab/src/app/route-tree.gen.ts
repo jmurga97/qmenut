@@ -12,13 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnnouncementsRouteImport } from './routes/announcements'
 import { Route as IntakesRouteImport } from './routes/intakes'
-import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as PayoutsRouteImport } from './routes/payouts'
 import { Route as StandsRouteImport } from './routes/stands'
 import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
-import { Route as BatchesBatchIdRouteImport } from './routes/batches.$batchId'
-import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
-import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns.$campaignId'
 import { Route as ReferralsIndexRouteImport } from './routes/referrals.index'
 import { Route as ReferralsReferralIdRouteImport } from './routes/referrals.$referralId'
 
@@ -37,11 +33,6 @@ const IntakesRoute = IntakesRouteImport.update({
   path: '/intakes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LeadsRoute = LeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PayoutsRoute = PayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
@@ -55,21 +46,6 @@ const StandsRoute = StandsRouteImport.update({
 const SubscriptionsRoute = SubscriptionsRouteImport.update({
   id: '/subscriptions',
   path: '/subscriptions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BatchesBatchIdRoute = BatchesBatchIdRouteImport.update({
-  id: '/batches/$batchId',
-  path: '/batches/$batchId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
-  id: '/campaigns/',
-  path: '/campaigns/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
-  id: '/campaigns/$campaignId',
-  path: '/campaigns/$campaignId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferralsIndexRoute = ReferralsIndexRouteImport.update({
@@ -87,28 +63,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/announcements': typeof AnnouncementsRoute
   '/intakes': typeof IntakesRoute
-  '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
   '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
-  '/batches/$batchId': typeof BatchesBatchIdRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/referrals/$referralId': typeof ReferralsReferralIdRoute
-  '/campaigns/': typeof CampaignsIndexRoute
   '/referrals/': typeof ReferralsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/announcements': typeof AnnouncementsRoute
   '/intakes': typeof IntakesRoute
-  '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
   '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
-  '/batches/$batchId': typeof BatchesBatchIdRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/referrals/$referralId': typeof ReferralsReferralIdRoute
-  '/campaigns': typeof CampaignsIndexRoute
   '/referrals': typeof ReferralsIndexRoute
 }
 export interface FileRoutesById {
@@ -116,14 +84,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/announcements': typeof AnnouncementsRoute
   '/intakes': typeof IntakesRoute
-  '/leads': typeof LeadsRoute
   '/payouts': typeof PayoutsRoute
   '/stands': typeof StandsRoute
   '/subscriptions': typeof SubscriptionsRoute
-  '/batches/$batchId': typeof BatchesBatchIdRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/referrals/$referralId': typeof ReferralsReferralIdRoute
-  '/campaigns/': typeof CampaignsIndexRoute
   '/referrals/': typeof ReferralsIndexRoute
 }
 export interface FileRouteTypes {
@@ -132,42 +96,30 @@ export interface FileRouteTypes {
     | '/'
     | '/announcements'
     | '/intakes'
-    | '/leads'
     | '/payouts'
     | '/stands'
     | '/subscriptions'
-    | '/batches/$batchId'
-    | '/campaigns/$campaignId'
     | '/referrals/$referralId'
-    | '/campaigns/'
     | '/referrals/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/announcements'
     | '/intakes'
-    | '/leads'
     | '/payouts'
     | '/stands'
     | '/subscriptions'
-    | '/batches/$batchId'
-    | '/campaigns/$campaignId'
     | '/referrals/$referralId'
-    | '/campaigns'
     | '/referrals'
   id:
     | '__root__'
     | '/'
     | '/announcements'
     | '/intakes'
-    | '/leads'
     | '/payouts'
     | '/stands'
     | '/subscriptions'
-    | '/batches/$batchId'
-    | '/campaigns/$campaignId'
     | '/referrals/$referralId'
-    | '/campaigns/'
     | '/referrals/'
   fileRoutesById: FileRoutesById
 }
@@ -175,14 +127,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnnouncementsRoute: typeof AnnouncementsRoute
   IntakesRoute: typeof IntakesRoute
-  LeadsRoute: typeof LeadsRoute
   PayoutsRoute: typeof PayoutsRoute
   StandsRoute: typeof StandsRoute
   SubscriptionsRoute: typeof SubscriptionsRoute
-  BatchesBatchIdRoute: typeof BatchesBatchIdRoute
-  CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   ReferralsReferralIdRoute: typeof ReferralsReferralIdRoute
-  CampaignsIndexRoute: typeof CampaignsIndexRoute
   ReferralsIndexRoute: typeof ReferralsIndexRoute
 }
 
@@ -209,13 +157,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntakesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/leads': {
-      id: '/leads'
-      path: '/leads'
-      fullPath: '/leads'
-      preLoaderRoute: typeof LeadsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/payouts': {
       id: '/payouts'
       path: '/payouts'
@@ -235,27 +176,6 @@ declare module '@tanstack/react-router' {
       path: '/subscriptions'
       fullPath: '/subscriptions'
       preLoaderRoute: typeof SubscriptionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/batches/$batchId': {
-      id: '/batches/$batchId'
-      path: '/batches/$batchId'
-      fullPath: '/batches/$batchId'
-      preLoaderRoute: typeof BatchesBatchIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/campaigns/': {
-      id: '/campaigns/'
-      path: '/campaigns'
-      fullPath: '/campaigns/'
-      preLoaderRoute: typeof CampaignsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/campaigns/$campaignId': {
-      id: '/campaigns/$campaignId'
-      path: '/campaigns/$campaignId'
-      fullPath: '/campaigns/$campaignId'
-      preLoaderRoute: typeof CampaignsCampaignIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/referrals/': {
@@ -279,14 +199,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnnouncementsRoute: AnnouncementsRoute,
   IntakesRoute: IntakesRoute,
-  LeadsRoute: LeadsRoute,
   PayoutsRoute: PayoutsRoute,
   StandsRoute: StandsRoute,
   SubscriptionsRoute: SubscriptionsRoute,
-  BatchesBatchIdRoute: BatchesBatchIdRoute,
-  CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   ReferralsReferralIdRoute: ReferralsReferralIdRoute,
-  CampaignsIndexRoute: CampaignsIndexRoute,
   ReferralsIndexRoute: ReferralsIndexRoute,
 }
 export const routeTree = rootRouteImport

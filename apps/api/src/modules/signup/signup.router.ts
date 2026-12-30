@@ -7,6 +7,8 @@ import { z } from "zod";
 
 import { createAuth, sendSignupCode } from "../../auth/create-auth";
 import { FOUNDER_SLOTS, founderSlotsLeft } from "../../lib/billing/founders";
+import { signupAlertEmail, welcomeEmail } from "../../lib/email/account-emails";
+import { sendEmail } from "../../lib/email/email";
 import { bumpPublicContentVersion } from "../../lib/theme/tenant-theme-store";
 import { publicProcedure, router } from "../../trpc/trpc";
 import { syncBasicThemeFlag } from "../billing/sync-subscription-state";
@@ -124,18 +126,6 @@ async function assertNotLimited(env: RuntimeEnv, request: Request): Promise<void
   if (!success) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Demasiados intentos. Espera un minuto." });
 }
 
-async function sendEmail(
-  { env, template, to }: { env: RuntimeEnv; template: "trial-welcome" | "signup-alert"; to: string },
-  data: Record<string, unknown>,
-): Promise<void> {
-  const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ template, fromProfile: "qmenut-default", to, data }),
-  });
-  if (!response.ok) throw new Error(`${template} email rejected (${response.status})`);
-}
-
 /** Public, called by the landing at qmenut.app/empezar. Nothing is written until the email code checks out. */
 export const signupRouter = router({
   founders: publicProcedure.query(async ({ ctx }) => ({
@@ -221,29 +211,14 @@ export const signupRouter = router({
     const adminUrl = `${ctx.env.ADMIN_APP_URL}/menu`;
     const webUrl = host.endsWith(".localhost") ? `http://${host}:5173/` : `https://${host}/`;
     const { name: restaurantName, countryCode } = input.restaurant;
+    const { name: ownerName, phone } = input.owner;
+    const { email } = input;
+    const welcome = welcomeEmail({ ownerName, restaurantName, webUrl, adminUrl });
+    const alert = signupAlertEmail({ restaurantName, ownerName, email, phone, countryCode, webUrl });
     ctx.executionCtx.waitUntil(
       Promise.all([
-        sendEmail(
-          { env: ctx.env, template: "trial-welcome", to: input.email },
-          {
-            ownerName: input.owner.name,
-            restaurantName,
-            webUrl,
-            adminUrl,
-            countryCode,
-          },
-        ),
-        sendEmail(
-          { env: ctx.env, template: "signup-alert", to: SIGNUP_ALERT_TO },
-          {
-            restaurantName,
-            ownerName: input.owner.name,
-            email: input.email,
-            phone: input.owner.phone,
-            countryCode,
-            webUrl,
-          },
-        ),
+        sendEmail(ctx.env, { to: email, ...welcome }),
+        sendEmail(ctx.env, { to: SIGNUP_ALERT_TO, ...alert }),
       ]).catch((error: unknown) => Sentry.captureException(error, { tags: { module: "signup-emails" } })),
     );
     // First stop after sign-up: logo, cover photo and contact details.

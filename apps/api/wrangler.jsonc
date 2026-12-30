@@ -23,18 +23,9 @@
       "preview_id": "0f5d31e6c4a94b0f8a2d7c1b3e9f6a01",
     },
   ],
+  // Not `remote`: under `wrangler dev` emails are written to disk and logged, never delivered.
+  "send_email": [{ "name": "SEND_EMAIL", "allowed_sender_addresses": ["noreply@info.qmenut.app"] }],
   "services": [
-    {
-      "binding": "EMAIL_WORKER",
-      "service": "ming-email-worker",
-      "remote": true,
-    },
-    {
-      "binding": "EMAIL_CAMPAIGNS",
-      "service": "ming-email-worker",
-      "entrypoint": "CampaignRpc",
-      "remote": true,
-    },
     {
       "binding": "IMAGE_WORKER",
       "service": "ming-image-worker",
@@ -138,10 +129,9 @@
     "STRIPE_PRICE_BUSINESS": "price_1UTdrtEnGfbzQ006IAt889AX",
     "NODE_ENV": "production",
     "SENTRY_DSN": "",
-    // Local: simulated campaign sending and referral links printed to the API log.
+    // Local: referral links printed to the API log.
     "REFERRAL_DELIVERY": "simulate",
     "REFERRALS_APP_URL": "http://localhost:5176",
-    "CAMPAIGN_PRODUCT_ID": "qmenut-dev",
     // Matches LAB_DEV_STAFF_EMAIL, which only the local `dev` script sets.
     "LAB_STAFF_EMAILS": "lab@qmenut.local",
     // Self-serve demos: `<slug>` + suffix is the demo's host. Cloudflare's always-pass test secret locally.
@@ -175,18 +165,8 @@
           "id": "d85019d6ce874b2abdedeb95a91736a3",
         },
       ],
+      "send_email": [{ "name": "SEND_EMAIL", "allowed_sender_addresses": ["noreply@info.qmenut.app"] }],
       "services": [
-        {
-          "binding": "EMAIL_WORKER",
-          "service": "ming-email-worker",
-          "remote": true,
-        },
-        {
-          "binding": "EMAIL_CAMPAIGNS",
-          "service": "ming-email-worker",
-          "entrypoint": "CampaignRpc",
-          "remote": true,
-        },
         {
           "binding": "IMAGE_WORKER",
           "service": "ming-image-worker",
@@ -282,12 +262,6 @@
             "max_retries": 3,
             "dead_letter_queue": "ming-msg-events-qmenut-dev-dlq",
           },
-          {
-            "queue": "ming-email-events-qmenut-dev",
-            "max_batch_size": 25,
-            "max_retries": 5,
-            "dead_letter_queue": "ming-email-events-qmenut-dev-dlq",
-          },
         ],
       },
       "observability": {
@@ -305,7 +279,6 @@
         "DEV_FIXED_OTP": "true",
         "REFERRAL_DELIVERY": "simulate",
         "REFERRALS_APP_URL": "https://referidos.dev.qmenut.app",
-        "CAMPAIGN_PRODUCT_ID": "qmenut-dev",
         // Cloudflare Access application for lab.dev.qmenut.app; empty keeps Lab closed.
         "ACCESS_TEAM_DOMAIN": "murga-ing.cloudflareaccess.com",
         "ACCESS_LAB_AUD": "a9cb8883a8821bd7bdeaf3e087d1dda978df778845bed1018c4126c966c93152",
@@ -340,18 +313,8 @@
           "id": "48d5fae2045240cfae007bdd790c64f6",
         },
       ],
+      "send_email": [{ "name": "SEND_EMAIL", "allowed_sender_addresses": ["noreply@info.qmenut.app"] }],
       "services": [
-        {
-          "binding": "EMAIL_WORKER",
-          "service": "ming-email-worker",
-          "remote": true,
-        },
-        {
-          "binding": "EMAIL_CAMPAIGNS",
-          "service": "ming-email-worker",
-          "entrypoint": "CampaignRpc",
-          "remote": true,
-        },
         {
           "binding": "IMAGE_WORKER",
           "service": "ming-image-worker",
@@ -447,12 +410,6 @@
             "max_retries": 3,
             "dead_letter_queue": "ming-msg-events-qmenut-dlq",
           },
-          {
-            "queue": "ming-email-events-qmenut",
-            "max_batch_size": 25,
-            "max_retries": 5,
-            "dead_letter_queue": "ming-email-events-qmenut-dlq",
-          },
         ],
       },
       "observability": {
@@ -472,7 +429,6 @@
         "MSG_PRODUCT_ID": "qmenut",
         "REFERRAL_DELIVERY": "live",
         "REFERRALS_APP_URL": "https://referidos.qmenut.app",
-        "CAMPAIGN_PRODUCT_ID": "qmenut",
         // Cloudflare Access application for lab.qmenut.app; empty keeps Lab closed.
         "ACCESS_TEAM_DOMAIN": "murga-ing.cloudflareaccess.com",
         "ACCESS_LAB_AUD": "059620ced34012f2af750af9617fde8d08f7f75f475f29aea90ecab14c1b6e0f",

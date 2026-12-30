@@ -477,17 +477,14 @@ describe("billing and Stripe subscription sync", () => {
     const singleMail = sentEmails.find((e) => e.to === single.owner.email);
     const multiMail = sentEmails.find((e) => e.to === multi.owner.email);
 
-    expect(reminderMail?.template).toBe("trial-notice");
-    expect(reminderMail?.data.kind).toBe("trial-ending");
-    expect(reminderMail?.data.menuOnline).toBe(true);
+    expect(reminderMail?.subject).toBe("Te quedan 5 días de prueba en QMenut");
+    expect(reminderMail?.text).toContain("sigue publicada con el plan Basic gratis");
 
-    expect(singleMail?.template).toBe("trial-notice");
-    expect(singleMail?.data.kind).toBe("trial-ended");
-    expect(singleMail?.data.menuOnline).toBe(true);
+    expect(singleMail?.subject).toBe("Tu prueba de QMenut ha terminado");
+    expect(singleMail?.text).toContain("sigue publicada con el plan Basic gratis");
 
-    expect(multiMail?.template).toBe("trial-notice");
-    expect(multiMail?.data.kind).toBe("plan-ended");
-    expect(multiMail?.data.menuOnline).toBe(false);
+    expect(multiMail?.subject).toBe("Tu plan de QMenut ha vencido");
+    expect(multiMail?.text).toContain("ya no está publicada");
 
     expect(sentEmails.some((e) => e.to === stripeManaged.owner.email)).toBe(false);
   });

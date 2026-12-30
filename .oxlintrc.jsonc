@@ -533,10 +533,5 @@
       ],
       "rules": { "react/no-danger": "off" },
     },
-    {
-      // Joins constant SQL fragments; every value goes through .bind().
-      "files": ["apps/api/src/modules/lab/campaign-audience.ts"],
-      "rules": { "no-restricted-syntax": "off" },
-    },
   ],
 }

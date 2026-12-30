@@ -54,17 +54,17 @@ flowchart LR
 - Top-level Wrangler config = local dev. Named environments **do not inherit** vars, D1, KV, services, queues, rate limits or observability, so each block repeats them and pins `name` (otherwise you get `qmenut-api-production` and broken bindings).
 - Resource IDs live in `apps/*/wrangler.jsonc`. The `TENANT_THEME` `id` must be identical in api and web for each environment.
 - Rate limiters need no provisioning: namespaces `1001–1005` (prod), `2001–2005` (dev).
-- Development keeps `REFERRAL_DELIVERY=simulate`: batches are marked sent and referral links are logged by the API instead of emailed. Production is `live`.
+- Development keeps `REFERRAL_DELIVERY=simulate`: referral links are logged by the API instead of emailed. Production is `live`.
 - Development sets `DEV_FIXED_OTP=true` (OTP `000000`) and `ALLOW_INDEXING=false` (noindex everywhere).
 
 ## Prerequisites
 
 - `qmenut.app` active as a Cloudflare zone; `bun run --cwd apps/api wrangler login` on the target account.
 - In the **same account** (service bindings do not cross accounts):
-  - `ming-email-worker`, with the reservation templates `reservation-booked`, `reservation-reminder`, `reservation-cancelled` (each takes `locale` and `manageUrl`), the `referral-access` template, the `CampaignRpc` entrypoint and its `email-hooks.qmenut.app` webhook route. Deploy it before the API.
   - `ming-image-worker`, with the qmenut policy, buckets, notification, CORS and lifecycle (below).
   - `ming-exchange-rate-worker`.
   - `ming-msg-worker` only for the `/messaging` console (WhatsApp is on hold, [ADR 0003](../adr/0003-whatsapp-through-ming-msg-worker.md)).
+- Cloudflare Email Sending enabled for `info.qmenut.app`: the API sends from `noreply@info.qmenut.app` (`send_email` binding).
 - Stripe test + live accounts, Sentry projects (api, web, admin), a PostHog EU project, optional DeepL key.
 
 ## First-time provisioning
@@ -78,8 +78,6 @@ bun run --cwd apps/api wrangler queues create qmenut-notifications<sfx>
 bun run --cwd apps/api wrangler queues create qmenut-notifications<sfx>-dlq
 bun run --cwd apps/api wrangler queues create ming-msg-events-qmenut<sfx>
 bun run --cwd apps/api wrangler queues create ming-msg-events-qmenut<sfx>-dlq
-bun run --cwd apps/api wrangler queues create ming-email-events-qmenut<sfx>
-bun run --cwd apps/api wrangler queues create ming-email-events-qmenut<sfx>-dlq
 ```
 
 Copy the returned IDs into `apps/api/wrangler.jsonc` (D1, KV) and `apps/web/wrangler.jsonc` (KV). Leave the shared local `preview_id` unchanged.
@@ -168,7 +166,6 @@ Cloudflare Images, so the adapter does not provision their bindings.
 | `admin.qmenut.app`             | `qmenut-admin`                                                 |
 | `lab.qmenut.app`               | `qmenut-lab`, behind Cloudflare Access (below)                 |
 | `referidos.qmenut.app`         | `qmenut-referrals`                                             |
-| `email-hooks.qmenut.app`       | `ming-email-worker`, Instantly webhooks only                   |
 | `qmenut.app`, `www.qmenut.app` | `qmenut-landing`                                               |
 | `media.qmenut.app`             | R2 `qmenut-media` (not a Worker)                               |
 | each `branches.customDomain`   | `qmenut-web` → Settings › Domains & Routes › Add custom domain |
@@ -182,11 +179,10 @@ Workers **Custom Domains do not accept wildcards** (the Domains tab refuses `*`)
 
 1. DNS › Add record: `AAAA` `*` → `100::`, **Proxied**.
 2. Workers & Pages › `qmenut-web` › Domains & Routes › Add route: `*.qmenut.app/*`, zone `qmenut.app`.
-3. Routes win over Custom Domains on the same host, so every other `qmenut.app` host needs a route with **Worker: None** (zone qmenut.app › Workers Routes › Add route): `api.qmenut.app/*`, `admin.qmenut.app/*`, `lab.qmenut.app/*`, `referidos.qmenut.app/*`, `email-hooks.qmenut.app/*`, `media.qmenut.app/*`, `www.qmenut.app/*`, `*.dev.qmenut.app/*`. The most specific route wins, and a route with no Worker falls through to the Custom Domain (or R2) behind it. Add one for every new non-tenant subdomain.
+3. Routes win over Custom Domains on the same host, so every other `qmenut.app` host needs a route with **Worker: None** (zone qmenut.app › Workers Routes › Add route): `api.qmenut.app/*`, `admin.qmenut.app/*`, `lab.qmenut.app/*`, `referidos.qmenut.app/*`, `media.qmenut.app/*`, `www.qmenut.app/*`, `*.dev.qmenut.app/*`. The most specific route wins, and a route with no Worker falls through to the Custom Domain (or R2) behind it. Add one for every new non-tenant subdomain.
 4. Check: `curl https://api.qmenut.app/health` → `{"status":"ok"}`, admin and lab load, a `media.qmenut.app` image loads, and `https://<any-new-slug>.qmenut.app` answers from `qmenut-web` (404 until it exists).
 5. Turnstile › Add widget for `qmenut.app` and `www.qmenut.app` (managed). Site key → `turnstileSiteKey` in `scripts/deploy.ts`; secret → `TURNSTILE_SECRET_KEY`.
 6. Stripe (Spain only; Venezuela pays the team): coupon `amount_off` 16 EUR, `duration: repeating`, 12 months, applies to the Business product → `STRIPE_COUPON_FOUNDER`.
-7. Deploy `ming-email-worker` (templates `trial-welcome`, `trial-notice`) before the API.
 
 The landing's showcase frames the production template tenants (`*.qmenut.app`), served by `qmenut-web` through the wildcard route.
 
@@ -222,18 +218,6 @@ Lab has no login of its own. Per environment:
 
 Locally the API's `dev` script passes `LAB_DEV_STAFF_EMAIL=lab@qmenut.local`, which the top-level `LAB_STAFF_EMAILS` allows. It is ignored when `NODE_ENV` is production.
 
-## Instantly (referral campaigns)
-
-Needs an Instantly plan with API and webhooks (Hyper Growth or above) and sending mailboxes connected in the workspace. From `../ming-email-worker`:
-
-```bash
-bunx wrangler queues create ming-email-events-qmenut
-bunx wrangler secret put INSTANTLY_API_KEY_QMENUT
-bunx wrangler secret put INSTANTLY_WEBHOOK_SECRET
-```
-
-Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly create a webhook for all events to `https://email-hooks.qmenut.app/webhooks/instantly/qmenut` with header `Authorization: Bearer <INSTANTLY_WEBHOOK_SECRET>`. Details: [Referral campaigns](../domains/referrals.md).
-
 ## Stripe
 
 1. Configure the Business recurring price in `STRIPE_PRICE_BUSINESS`, the only paid price.
@@ -248,10 +232,10 @@ Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly
 
 | Schedule     | Env       | Job                                                                                                                                 |
 | ------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders, referral batch preparation and expired referral links    |
+| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders                                                           |
 | `45 4 * * *` | prod      | PostHog → D1 aggregates (last 3 days), 15-day owner digest email; Business-trial and manual-plan reminders (5 days left) and expiry |
 
-The digest is at-least-once (no idempotency in the email worker) and has no unsubscribe yet.
+The digest is at-least-once (no idempotency when sending) and has no unsubscribe yet.
 
 Locally, crons don't fire; hit `/__scheduled?cron=*+*+*+*+*` on a Wrangler started with `--test-scheduled`.
 

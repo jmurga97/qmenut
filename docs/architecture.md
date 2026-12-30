@@ -27,31 +27,31 @@ flowchart LR
   api -->|only writer| kv
   api --> d1[(D1)]
   api --> q[[NOTIFICATIONS_QUEUE]]
+  api -->|SEND_EMAIL| mail[Cloudflare Email]
 
   subgraph ming[Shared ming-* Workers, same account]
-    email[ming-email-worker]
     image[ming-image-worker]
     fx[ming-exchange-rate-worker]
   end
-  api -->|EMAIL_WORKER| email
   api -->|IMAGE_WORKER RPC| image
   api -->|EXCHANGE_RATE_WORKER| fx
   image --> r2[(R2 qmenut-media)]
 ```
 
-| Worker             | Reads / writes                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `qmenut-web`       | One Worker for every tenant domain. Reads `TENANT_THEME` directly, everything else via `API_WORKER`.        |
-| `qmenut-api`       | Only Worker that touches D1 and writes `TENANT_THEME` (`src/lib/theme/tenant-theme-store.ts`).              |
-| `qmenut-admin`     | Static assets with SPA fallback. Calls `api.qmenut.app` cross-origin with cookies.                          |
-| `qmenut-lab`       | Staff SPA behind Cloudflare Access; proxies `/trpc` to the API. [Referral campaigns](domains/referrals.md). |
-| `qmenut-referrals` | Public referral SPA; proxies `/trpc` to the API.                                                            |
-| `qmenut-landing`   | Standalone marketing site. Production only.                                                                 |
+| Worker             | Reads / writes                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `qmenut-web`       | One Worker for every tenant domain. Reads `TENANT_THEME` directly, everything else via `API_WORKER`. |
+| `qmenut-api`       | Only Worker that touches D1 and writes `TENANT_THEME` (`src/lib/theme/tenant-theme-store.ts`).       |
+| `qmenut-admin`     | Static assets with SPA fallback. Calls `api.qmenut.app` cross-origin with cookies.                   |
+| `qmenut-lab`       | Staff SPA behind Cloudflare Access; proxies `/trpc` to the API. [Referrals](domains/referrals.md).   |
+| `qmenut-referrals` | Public referral SPA; proxies `/trpc` to the API.                                                     |
+| `qmenut-landing`   | Standalone marketing site. Production only.                                                          |
 
 Rules:
 
 - **Host is the tenant.** `branches.customDomain` ↔ request `Host`. No path, slug or wildcard. See [Custom domains](domains/custom-domains.md).
 - **Browsers never call the API from a tenant domain cross-origin.** They hit same-origin `/trpc`, which `qmenut-web` proxies through `API_WORKER`.
+- **Emails live in the API.** `src/lib/email/`: `email.ts` (frame, `sendEmail`), `account-emails.ts` (owners, staff), `guest-emails.ts` (diners, es/en).
 - **One KV writer.** Lint (`no-restricted-properties`) rejects `TENANT_THEME` outside the store; web types the binding read-only.
 - **Same KV `preview_id` in api and web.** Locally, web persists into `apps/api/.wrangler/state`, keyed by that ID.
 

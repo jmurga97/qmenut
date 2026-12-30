@@ -17,7 +17,7 @@ const joinSchema = z.object({
 
 type JoinValues = z.input<typeof joinSchema>;
 
-export function JoinForm({ invited }: { invited: boolean }) {
+export function JoinForm() {
   const form = useForm<JoinValues, unknown, z.output<typeof joinSchema>>({
     resolver: zodResolver(joinSchema),
     defaultValues: { name: "", email: "", phone: "", restaurant: EMPTY_RESTAURANT },
@@ -45,13 +45,7 @@ export function JoinForm({ invited }: { invited: boolean }) {
         <fieldset className="ref-fieldset">
           <legend className="ming-section__title">Tus datos</legend>
           <TextField<JoinValues> autoComplete="name" label="Tu nombre" maxLength={120} name="name" />
-          <TextField<JoinValues>
-            autoComplete="email"
-            hint={invited ? "Usa el correo donde recibiste la invitación para conservar tu oferta." : undefined}
-            label="Tu correo"
-            name="email"
-            type="email"
-          />
+          <TextField<JoinValues> autoComplete="email" label="Tu correo" name="email" type="email" />
           <TextField<JoinValues> autoComplete="tel" inputMode="tel" label="Tu celular" name="phone" type="tel" />
         </fieldset>
         <fieldset className="ref-fieldset">

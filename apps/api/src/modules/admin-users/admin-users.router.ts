@@ -9,14 +9,16 @@ import {
 } from "@qmenut/db/repositories/admin-users.repository";
 import { getRestaurantById } from "@qmenut/db/repositories/restaurants.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
+import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { sendUserInviteEmail } from "./send-user-invite-email";
+import { userInviteEmail } from "../../lib/email/account-emails";
+import { sendEmail } from "../../lib/email/email";
 import { featureProcedure, router } from "../../trpc/trpc";
 import { requirePermission } from "../admin-tenant/require-permission";
 
-import type { UserInviteSendResult } from "./send-user-invite-email";
+import type { RuntimeEnv } from "../../config/env/schema";
 
 const manageableRoleSchema = z.enum(["admin", "staff"]);
 const membershipIdSchema = z.object({ membershipId: z.string().trim().min(1) });
@@ -53,7 +55,22 @@ async function getRestaurantName(
   return restaurant.name;
 }
 
-function skipInviteEmailDelivery(recipientEmail: string): UserInviteSendResult {
+interface InviteResult {
+  errorCode: "EMAIL_SEND_FAILED" | null;
+}
+
+/** Never throws: the panel shows a failed invitation and lets the owner send it again. */
+async function sendInvite(env: RuntimeEnv, email: Parameters<typeof sendEmail>[1]): Promise<InviteResult> {
+  try {
+    await sendEmail(env, email);
+    return { errorCode: null };
+  } catch (error) {
+    Sentry.captureException(error, { tags: { module: "user-invite" } });
+    return { errorCode: "EMAIL_SEND_FAILED" };
+  }
+}
+
+function skipInviteEmailDelivery(recipientEmail: string): InviteResult {
   console.log("Envío de invitación omitido fuera de producción", { recipientEmail });
   return { errorCode: null };
 }
@@ -62,7 +79,7 @@ async function sendAndPersistInvite({
   db,
   email,
   emailDeliveryEnabled,
-  emailWorker,
+  env,
   membershipId,
   panelUrl,
   restaurantId,
@@ -72,7 +89,7 @@ async function sendAndPersistInvite({
   db: Parameters<typeof getRestaurantById>[0]["db"];
   email: string;
   emailDeliveryEnabled: boolean;
-  emailWorker: Parameters<typeof sendUserInviteEmail>[0]["emailWorker"];
+  env: RuntimeEnv;
   membershipId: string;
   panelUrl: string;
   restaurantId: string;
@@ -81,13 +98,7 @@ async function sendAndPersistInvite({
 }) {
   const attemptAt = Date.now();
   const result = emailDeliveryEnabled
-    ? await sendUserInviteEmail({
-        emailWorker,
-        panelUrl,
-        recipientEmail: email,
-        restaurantName,
-        userName,
-      })
+    ? await sendInvite(env, { to: email, ...userInviteEmail({ panelUrl, restaurantName, userName }) })
     : skipInviteEmailDelivery(email);
   const persisted = await updateRestaurantUserInviteStatus({
     db,
@@ -137,7 +148,7 @@ export const adminUsersRouter = router({
       db: ctx.db,
       email: created.user.email,
       emailDeliveryEnabled: ctx.env.NODE_ENV === "production",
-      emailWorker: ctx.env.EMAIL_WORKER,
+      env: ctx.env,
       membershipId: created.user.membershipId,
       panelUrl: new URL("/login", ctx.env.ADMIN_APP_URL).href,
       restaurantId: ctx.tenant.restaurantId,
@@ -241,7 +252,7 @@ export const adminUsersRouter = router({
       db: ctx.db,
       email: membership.email,
       emailDeliveryEnabled: ctx.env.NODE_ENV === "production",
-      emailWorker: ctx.env.EMAIL_WORKER,
+      env: ctx.env,
       membershipId: membership.membershipId,
       panelUrl: new URL("/login", ctx.env.ADMIN_APP_URL).href,
       restaurantId: ctx.tenant.restaurantId,

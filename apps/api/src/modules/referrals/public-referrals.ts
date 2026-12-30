@@ -1,6 +1,6 @@
-import { referralAudit, referralParticipants, referralRecipients, referrals, referralTokens } from "@qmenut/db/schema";
+import { referralAudit, referralParticipants, referrals, referralTokens } from "@qmenut/db/schema";
 import { TRPCError } from "@trpc/server";
-import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { SESSION_TTL_MS, setSessionCookie } from "./participant-session";
@@ -29,31 +29,6 @@ const verifyPayloadSchema = z.object({
 });
 
 type Context = Pick<TrpcContext, "db" | "env" | "request" | "resHeaders">;
-
-/** Invitation offer for the landing page. A query that changes nothing: email scanners open links. */
-export async function getOffer({ db, code }: Pick<Context, "db"> & { code: string | null }) {
-  const recipient = code
-    ? await db
-        .select({ rewardCents: referralRecipients.rewardCents })
-        .from(referralRecipients)
-        .where(eq(referralRecipients.id, code))
-        .get()
-    : undefined;
-
-  return { invited: Boolean(recipient), rewardCents: recipient?.rewardCents ?? PUBLIC_REWARD_CENTS };
-}
-
-/** Browser visit to an invitation link, counted apart from Instantly's provider clicks. */
-export async function recordVisit({ db, code }: Pick<Context, "db"> & { code: string }): Promise<void> {
-  const now = Date.now();
-  await db
-    .update(referralRecipients)
-    .set({
-      visitCount: sql`${referralRecipients.visitCount} + 1`,
-      firstVisitAt: sql`coalesce(${referralRecipients.firstVisitAt}, ${now})`,
-    })
-    .where(eq(referralRecipients.id, code));
-}
 
 async function issueLink({
   db,
@@ -110,7 +85,7 @@ export async function requestAccess({ db, env, request, email }: Context & { ema
   return { sent: true };
 }
 
-/** First verified sign-up: invitees keep their invitation's frozen reward, everyone else gets $50. */
+/** Created on the first verified sign-up; the reward never changes afterwards. */
 async function upsertParticipant({
   db,
   email,
@@ -120,18 +95,12 @@ async function upsertParticipant({
   const existing = await db.select().from(referralParticipants).where(eq(referralParticipants.email, email)).get();
   if (existing) return existing;
 
-  const invitation = await db
-    .select({ id: referralRecipients.id, rewardCents: referralRecipients.rewardCents })
-    .from(referralRecipients)
-    .where(eq(referralRecipients.email, email))
-    .get();
   const participant = {
     id: crypto.randomUUID(),
     email,
     name,
     phone,
-    rewardCents: invitation?.rewardCents ?? PUBLIC_REWARD_CENTS,
-    recipientId: invitation?.id ?? null,
+    rewardCents: PUBLIC_REWARD_CENTS,
   };
   // A concurrent verification of the same email loses the race and reads the winner.
   await db.insert(referralParticipants).values(participant).onConflictDoNothing();
