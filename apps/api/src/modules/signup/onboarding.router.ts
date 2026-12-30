@@ -7,10 +7,12 @@ import {
   markIntakeUsed,
   submitIntake,
 } from "@qmenut/db/repositories/onboarding.repository";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { onboardingInviteEmail, onboardingSubmittedEmail } from "../../lib/email/account-emails";
+import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 import { labProcedure, publicProcedure, router } from "../../trpc/trpc";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -41,24 +43,6 @@ async function limit(env: RuntimeEnv, request: Request) {
   const { success } = await env.SIGNUP_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
   if (!success) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Demasiados intentos. Espera un minuto." });
 }
-async function send({
-  env,
-  template,
-  to,
-  data,
-}: {
-  env: RuntimeEnv;
-  template: "onboarding-invite" | "onboarding-submitted";
-  to: string;
-  data: { label: string; url: string };
-}) {
-  const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ template, to, fromProfile: "qmenut-default", data }),
-  });
-  if (!response.ok) throw new Error(`Onboarding email rejected (${response.status})`);
-}
 export const onboardingRouter = router({
   // No rate limit: the token is a random UUID and reading it writes nothing.
   get: publicProcedure.input(idInput).query(async ({ ctx, input }) => {
@@ -74,13 +58,11 @@ export const onboardingRouter = router({
       throw new TRPCError({ code: "BAD_REQUEST", message: "El país no coincide con el enlace" });
     if (!(await submitIntake({ db: ctx.db, id: input.token, dataJson: JSON.stringify(input.data), now: Date.now() })))
       throw new TRPCError({ code: "CONFLICT", message: "Este enlace ya no admite cambios" });
+    const notice = onboardingSubmittedEmail({ label: row.label, url: labUrl(ctx.env) });
     ctx.executionCtx.waitUntil(
-      send({
-        env: ctx.env,
-        template: "onboarding-submitted",
-        to: row.createdBy,
-        data: { label: row.label, url: labUrl(ctx.env) },
-      }).catch((error: unknown) => Sentry.captureException(error, { tags: { module: "onboarding-submitted" } })),
+      sendEmail(ctx.env, { to: row.createdBy, ...notice }).catch((error: unknown) =>
+        captureException(error, { module: "onboarding-submitted" }),
+      ),
     );
     return { ok: true };
   }),
@@ -109,12 +91,8 @@ export const labIntakesRouter = router({
   send: labProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const row = await getIntake(ctx.db, input.token);
     editable(row);
-    await send({
-      env: ctx.env,
-      template: "onboarding-invite",
-      to: row.contactEmail,
-      data: { label: row.label, url: url(ctx.env, row.id) },
-    });
+    const invite = onboardingInviteEmail({ label: row.label, url: url(ctx.env, row.id) });
+    await sendEmail(ctx.env, { to: row.contactEmail, ...invite });
     await markIntakeSent({ db: ctx.db, id: row.id, now: Date.now() });
     return { ok: true };
   }),

@@ -44,10 +44,8 @@ Cloudflare › Workers & Pages › `qmenut-web-dev` › Settings › Domains & R
 
 ### 1.2 Email del pase del Club
 
-El pase llega por email con la plantilla `club-pass` de `ming-email-worker` (rama `feat/club-pass`). Ese Worker
-es **compartido con producción**: despliégalo cuando la rama esté mergeada, y siempre antes que la API. Sin él,
-el alta funciona igual (Stripe redirige al pase), pero "Reenviar mi pase" no envía nada y el fallo queda en
-Sentry.
+El pase lo envía la propia API (`clubPassEmail`). Si el envío falla, el alta funciona igual (Stripe redirige al
+pase) y el fallo queda en Cloudflare Observability. En local no se entrega: Wrangler lo escribe en el log.
 
 ### 1.3 Restaurante
 

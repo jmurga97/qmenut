@@ -198,9 +198,9 @@ function getMigratedTemplate(): Uint8Array {
 }
 
 export interface RecordedEmail {
-  template: string;
   to: string;
-  data: Record<string, unknown>;
+  subject: string;
+  text: string;
 }
 
 export interface TestSession {
@@ -291,14 +291,12 @@ function createTestEnv({
     GEOCODING_LIMITER: createAllowLimiter(),
     PUBLIC_REVIEWS_LIMITER: createAllowLimiter(),
     DB: d1,
-    EMAIL_WORKER: {
-      fetch(_input, init) {
-        if (typeof init?.body === "string") sentEmails.push(JSON.parse(init.body) as RecordedEmail);
-        return Promise.resolve(Response.json({ ok: true }));
+    SEND_EMAIL: asTestDouble<SendEmail>({
+      send(email: RecordedEmail) {
+        sentEmails.push(email);
+        return Promise.resolve({ messageId: "test" });
       },
-    },
-    EMAIL_CAMPAIGNS: undefined,
-    CAMPAIGN_PRODUCT_ID: "qmenut-dev",
+    }),
     REFERRAL_DELIVERY: "simulate",
     REFERRALS_APP_URL: "http://localhost:5176",
     REFERRAL_LIMITER: createAllowLimiter(),
@@ -327,7 +325,6 @@ function createTestEnv({
     STRIPE_WEBHOOK_SECRET: "whsec_test_billing_secret",
     STRIPE_PRICE_BUSINESS: "price_test_business",
     ADMIN_APP_URL: "https://admin.qmenut.app",
-    SENTRY_DSN: undefined,
     GOOGLE_PLACES_API_KEY: undefined,
     NODE_ENV: "test",
     NOTIFICATIONS_QUEUE: createFakeQueue(queuedPushes),

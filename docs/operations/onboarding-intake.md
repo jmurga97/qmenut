@@ -29,7 +29,7 @@ ningún horario: el propietario los cambia desde el panel. En Venezuela el corre
 Para publicar, coloca el `tenant.json` en un directorio de intake de `qmenut-ops` y prepara allí `draft.json` con la
 carta. `bun run onboard <directorio> --local --dry-run` necesita ambos archivos y al menos una categoría con un plato.
 
-Despliegue: email worker, migración D1, API, admin y Lab.
+Despliegue: migración D1, API, admin y Lab.
 
 ## 1. Datos del restaurante
 

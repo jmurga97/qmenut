@@ -1,11 +1,13 @@
 import { getLocalDayAndMinute } from "@qmenut/db/domain/local-time";
 import { clubMemberships, clubPlans, clubRedemptions } from "@qmenut/db/schema/club";
 import { restaurants, restaurantStripeAccounts as accounts } from "@qmenut/db/schema/restaurants";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull, ne, notInArray, sql } from "drizzle-orm";
 
+import { sendEmail } from "../../lib/email/email";
+import { clubPassEmail } from "../../lib/email/guest-emails";
 import { signLoyaltyToken } from "../../lib/loyalty/token";
+import { captureException } from "../../lib/observability";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -104,21 +106,10 @@ export async function emailPass(
   const { membership, host, locale, restaurantName, planName } = input;
   try {
     const token = await passToken(env, membership);
-    const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        template: "club-pass",
-        to: membership.email,
-        fromProfile: "qmenut-default",
-        data: { locale, restaurantName, planName, passUrl: `https://${host}${passPath(locale)}#t=${token}` },
-        metadata: { requestId: crypto.randomUUID(), source: "club" },
-      }),
-    });
-    if (!response.ok) Sentry.captureMessage(`Email worker rejected club-pass: ${response.status}`);
+    const passUrl = `https://${host}${passPath(locale)}#t=${token}`;
+    await sendEmail(env, { to: membership.email, ...clubPassEmail({ locale, restaurantName, planName, passUrl }) });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "club" } });
+    captureException(error, { module: "club" });
   }
 }
 
@@ -178,7 +169,7 @@ export async function join(
       ),
     )
     .get();
-  if (twin) Sentry.captureMessage(`Duplicate club membership ${inserted.id} for ${found.restaurant.id}`);
+  if (twin) console.error(`Duplicate club membership ${inserted.id} for ${found.restaurant.id}`, { module: "club" });
   await emailPass(ctx, {
     membership: inserted,
     host,
@@ -200,7 +191,7 @@ export async function refresh(ctx: ClubContext, { membership, account }: { membe
     );
     return (await syncSubscription(ctx, subscription)) ?? membership;
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "club" } });
+    captureException(error, { module: "club" });
     return membership;
   }
 }

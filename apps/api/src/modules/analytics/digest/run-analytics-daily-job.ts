@@ -1,7 +1,8 @@
 import { createDb } from "@qmenut/db/client";
-import * as Sentry from "@sentry/cloudflare";
 
 import { parseEnv } from "@/config/env";
+import { sendEmail } from "@/lib/email/email";
+import { captureException } from "@/lib/observability";
 
 import { getRestaurantAnalyticsSnapshot } from "../get-restaurant-analytics-snapshot";
 import { syncAnalyticsFromPostHog } from "../sync-analytics";
@@ -14,8 +15,8 @@ import {
   markDeliveryResult,
   readDigestAnchor,
 } from "./digest-deliveries";
+import { digestEmail } from "./digest-email";
 import { lastCompleteDay, nextPendingPeriod } from "./digest-periods";
-import { sendAnalyticsDigestEmail } from "./send-analytics-digest-email";
 
 import type { DigestRecipient } from "./digest-deliveries";
 import type { RestaurantAnalyticsSnapshot } from "../restaurant-analytics.types";
@@ -27,7 +28,7 @@ const SEND_CONCURRENCY = 2;
 
 interface DispatchContext {
   db: DrizzleDb;
-  emailWorker: RuntimeEnv["EMAIL_WORKER"];
+  env: RuntimeEnv;
   failed: number;
   snapshots: Map<string, Promise<RestaurantAnalyticsSnapshot | null>>;
   sent: number;
@@ -57,7 +58,7 @@ async function loadSnapshot(
         to: recipient.periodEndDay,
       });
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "analytics-digest" } });
+      captureException(error, { module: "analytics-digest" });
       return null;
     }
   })();
@@ -94,17 +95,8 @@ async function deliverToRecipient(context: DispatchContext, recipient: DigestRec
       return;
     }
 
-    const result = await sendAnalyticsDigestEmail({
-      data: buildDigestEmailData(snapshot, recipient.restaurantName),
-      emailWorker: context.emailWorker,
-      recipientEmail: recipient.email,
-      requestId: recipient.deliveryId,
-    });
-
-    if (result.errorCode !== null) {
-      await failDelivery({ context, recipient, errorCode: result.errorCode });
-      return;
-    }
+    const email = digestEmail(buildDigestEmailData(snapshot, recipient.restaurantName));
+    await sendEmail(context.env, { to: recipient.email, ...email });
 
     context.sent += 1;
     await markDeliveryResult({
@@ -114,7 +106,7 @@ async function deliverToRecipient(context: DispatchContext, recipient: DigestRec
       sentAtMs: Date.now(),
     });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "analytics-digest" } });
+    captureException(error, { module: "analytics-digest" });
     await failDelivery({ context, recipient, errorCode: "UNEXPECTED_ERROR" });
   }
 }
@@ -130,7 +122,7 @@ async function dispatchRecipients({
 }): Promise<{ failed: number; sent: number }> {
   const context: DispatchContext = {
     db,
-    emailWorker: env.EMAIL_WORKER,
+    env,
     failed: 0,
     sent: 0,
     snapshots: new Map(),

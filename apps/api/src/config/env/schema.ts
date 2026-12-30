@@ -2,10 +2,6 @@
 
 import { z } from "zod";
 
-export interface ServiceWorkerBinding {
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
-}
-
 /** One push of one notification to one device, so a retry never re-sends to devices that already got it. */
 export interface PushMessage {
   notificationId: string;
@@ -64,51 +60,7 @@ export interface MsgWorkerBinding {
   reply(input: { productId: MsgProductId; conversationId: string; text: string }): Promise<unknown>;
 }
 
-export const CAMPAIGN_PRODUCT_IDS = ["qmenut", "qmenut-dev"] as const;
-
-export type CampaignResult<T> =
-  { success: true; data: T } | { success: false; error: { code: string; message: string; retryable: boolean } };
-
-export interface CampaignLead {
-  email: string;
-  name: string | null;
-  recipientId: string;
-  offerUrl: string;
-}
-
-interface CampaignOffer {
-  productId: (typeof CAMPAIGN_PRODUCT_IDS)[number];
-  rewardCents: number;
-  templateVersion: number;
-}
-
-/** ming-email-worker `CampaignRpc`: Instantly campaigns rendered from controlled templates. */
-export interface EmailCampaignsBinding {
-  preview(input: CampaignOffer): Promise<CampaignResult<{ subject: string; html: string }>>;
-  sendTest(input: CampaignOffer & { to: string; offerUrl: string }): Promise<CampaignResult<null>>;
-  createCampaign(input: CampaignOffer & { name: string }): Promise<CampaignResult<{ campaignId: string }>>;
-  addLeads(input: {
-    productId: CampaignOffer["productId"];
-    campaignId: string;
-    leads: CampaignLead[];
-  }): Promise<CampaignResult<{ createdIndexes: number[] }>>;
-  setCampaignState(input: {
-    productId: CampaignOffer["productId"];
-    campaignId: string;
-    state: "active" | "paused";
-  }): Promise<CampaignResult<null>>;
-  suppress(input: { productId: CampaignOffer["productId"]; emails: string[] }): Promise<CampaignResult<null>>;
-}
-
 const nodeEnvSchema = z.enum(["development", "test", "production"]);
-
-function serviceWorkerBindingSchema(binding: string) {
-  return z.custom<ServiceWorkerBinding>(
-    (value) =>
-      typeof value === "object" && value !== null && typeof (value as { fetch?: unknown }).fetch === "function",
-    `El binding de servicio ${binding} debe implementar fetch`,
-  );
-}
 
 const imageWorkerBindingSchema = z.custom<ImageWorkerBinding>(
   (value) =>
@@ -134,14 +86,6 @@ const exchangeRateWorkerBindingSchema = z.custom<ExchangeRateWorkerBinding>(
     value !== null &&
     typeof (value as { getLatestRates?: unknown }).getLatestRates === "function",
   "El binding de servicio EXCHANGE_RATE_WORKER debe implementar getLatestRates",
-);
-
-const emailCampaignsBindingSchema = z.custom<EmailCampaignsBinding>(
-  (value) =>
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { createCampaign?: unknown }).createCampaign === "function",
-  "El binding de servicio EMAIL_CAMPAIGNS debe implementar createCampaign",
 );
 
 const emailListSchema = z
@@ -191,11 +135,11 @@ export const envSchema = z.object({
   DB: z.custom<D1Database>((value) => typeof value === "object" && value !== null, {
     error: "El binding DB es obligatorio",
   }),
-  EMAIL_WORKER: serviceWorkerBindingSchema("EMAIL_WORKER"),
-  // Absent locally on purpose: simulated delivery never calls it, and previews say it is missing.
-  EMAIL_CAMPAIGNS: emailCampaignsBindingSchema.optional(),
-  CAMPAIGN_PRODUCT_ID: z.enum(CAMPAIGN_PRODUCT_IDS).default("qmenut-dev"),
-  // "simulate" marks campaign recipients as sent and logs referral links instead of emailing them.
+  SEND_EMAIL: z.custom<SendEmail>(
+    (value) => typeof value === "object" && value !== null && typeof (value as { send?: unknown }).send === "function",
+    "El binding SEND_EMAIL debe implementar send",
+  ),
+  // "simulate" logs referral links instead of emailing them.
   REFERRAL_DELIVERY: z.enum(["simulate", "live"]).default("simulate"),
   REFERRALS_APP_URL: z.url(),
   REFERRAL_LIMITER: z.custom<RateLimit>(
@@ -256,7 +200,6 @@ export const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
   STRIPE_PRICE_BUSINESS: z.string().min(1),
   ADMIN_APP_URL: z.url(),
-  SENTRY_DSN: z.string().trim().optional(),
   GOOGLE_PLACES_API_KEY: optionalSecret,
   NODE_ENV: nodeEnvSchema.default("development"),
   NOTIFICATIONS_QUEUE: z.custom<Queue<PushMessage>>(

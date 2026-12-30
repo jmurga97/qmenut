@@ -1,17 +1,15 @@
 import { createDb } from "@qmenut/db/client";
-import * as Sentry from "@sentry/cloudflare";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
 import { createAuth } from "@/auth/create-auth";
 import { parseEnv } from "@/config/env";
 import { applyCorsHeaders, createOptionsResponse } from "@/http/cors";
 import { jsonResponse } from "@/http/json";
+import { captureException } from "@/lib/observability";
 import { publishPendingImages } from "@/modules/admin-images/image-finalization";
 import { runAnalyticsDailyJob } from "@/modules/analytics/digest/run-analytics-daily-job";
 import { handleStripeWebhook } from "@/modules/billing/handle-stripe-webhook";
 import { runManualSubscriptionJobs } from "@/modules/billing/manual-subscription-jobs";
-import { runReferralJobs } from "@/modules/lab/campaign-jobs";
-import { handleEmailEvents } from "@/modules/lab/email-events";
 import { handleMessagingEvents } from "@/modules/messaging/handle-messaging-events";
 import { consumePushMessages, runNotificationMaintenance } from "@/modules/notifications/notification-jobs";
 import { runOrderingJobs } from "@/modules/ordering/lifecycle";
@@ -73,8 +71,9 @@ async function handleRequest({
       onError: ({ error, path, type }) => {
         // Expected 4xx-class TRPCErrors (UNAUTHORIZED, NOT_FOUND…) are not incidents.
         if (error.code === "INTERNAL_SERVER_ERROR") {
-          Sentry.captureException(error.cause ?? error, {
-            tags: { trpcPath: path ?? "unknown", trpcType: type },
+          captureException(error.cause ?? error, {
+            trpcPath: path ?? "unknown",
+            trpcType: type,
           });
         }
       },
@@ -84,69 +83,41 @@ async function handleRequest({
   return jsonResponse({ error: "No encontrado" }, { status: 404 });
 }
 
-async function handleScheduledAnalytics(rawEnv: EnvBindings): Promise<void> {
+async function runJob(module: string, job: () => Promise<unknown>): Promise<void> {
   try {
-    await runAnalyticsDailyJob(rawEnv);
+    await job();
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "analytics-cron" } });
+    captureException(error, { module });
   }
 }
 
-export default Sentry.withSentry(
-  (rawEnv: EnvBindings) => ({
-    dsn: rawEnv.SENTRY_DSN || undefined,
-    environment: rawEnv.NODE_ENV ?? "development",
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: {
-        request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-        response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-      },
-      httpBodies: [],
-      urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-      genAI: { inputs: false, outputs: false },
-      databaseQueryData: false,
-      queues: false,
-      graphQL: { document: false, variables: false },
-    },
-    tracesSampleRate: 0,
-  }),
-  {
-    // eslint-disable-next-line max-params -- Cloudflare fetch handler contract.
-    async fetch(request: Request, rawEnv: EnvBindings, executionCtx: ExecutionContext): Promise<Response> {
-      const env = parseEnv(rawEnv);
-      const response = await handleRequest({ request, env, executionCtx });
+export default {
+  // eslint-disable-next-line max-params -- Cloudflare fetch handler contract.
+  async fetch(request: Request, rawEnv: EnvBindings, executionCtx: ExecutionContext): Promise<Response> {
+    const env = parseEnv(rawEnv);
+    const response = await handleRequest({ request, env, executionCtx });
 
-      return applyCorsHeaders({ env, request, response });
-    },
-    // eslint-disable-next-line max-params -- Cloudflare ScheduledHandler contract.
-    scheduled(controller: ScheduledController, rawEnv: EnvBindings, ctx: ExecutionContext): void {
-      // Cron diario de producción: PostHog → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
-      if (controller.cron === "45 4 * * *") {
-        ctx.waitUntil(handleScheduledAnalytics(rawEnv));
-        ctx.waitUntil(runManualSubscriptionJobs(parseEnv(rawEnv)));
-      } else {
-        const env = parseEnv(rawEnv);
-        ctx.waitUntil(
-          Promise.allSettled([
-            publishPendingImages(env),
-            runNotificationMaintenance(env),
-            runReservationJobs(env),
-            runOrderingJobs(env),
-            runReferralJobs(env),
-          ]),
-        );
-      }
-    },
-    async queue(batch: MessageBatch, rawEnv: EnvBindings): Promise<void> {
-      if (batch.queue.startsWith("qmenut-notifications")) {
-        await consumePushMessages(batch, parseEnv(rawEnv));
-      } else if (batch.queue.startsWith("ming-msg-events-")) {
-        await handleMessagingEvents(batch, parseEnv(rawEnv));
-      } else if (batch.queue.startsWith("ming-email-events-")) {
-        await handleEmailEvents(batch, parseEnv(rawEnv));
-      }
-    },
+    return applyCorsHeaders({ env, request, response });
   },
-);
+  // eslint-disable-next-line max-params -- Cloudflare ScheduledHandler contract.
+  scheduled(controller: ScheduledController, rawEnv: EnvBindings, ctx: ExecutionContext): void {
+    // Cron diario de producción: PostHog → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
+    const env = parseEnv(rawEnv);
+    if (controller.cron === "45 4 * * *") {
+      ctx.waitUntil(runJob("analytics-cron", () => runAnalyticsDailyJob(rawEnv)));
+      ctx.waitUntil(runJob("manual-subscriptions", () => runManualSubscriptionJobs(env)));
+    } else {
+      ctx.waitUntil(runJob("image-publication", () => publishPendingImages(env)));
+      ctx.waitUntil(runJob("notifications-maintenance", () => runNotificationMaintenance(env)));
+      ctx.waitUntil(runJob("reservation-jobs", () => runReservationJobs(env)));
+      ctx.waitUntil(runJob("ordering", () => runOrderingJobs(env)));
+    }
+  },
+  async queue(batch: MessageBatch, rawEnv: EnvBindings): Promise<void> {
+    if (batch.queue.startsWith("qmenut-notifications")) {
+      await consumePushMessages(batch, parseEnv(rawEnv));
+    } else if (batch.queue.startsWith("ming-msg-events-")) {
+      await handleMessagingEvents(batch, parseEnv(rawEnv));
+    }
+  },
+};

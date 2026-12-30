@@ -6,9 +6,9 @@ Better Auth, passwordless email OTP, **sign-up disabled**: owners provision acco
 sequenceDiagram
   participant U as Admin login
   participant A as qmenut-api /api/auth/*
-  participant E as ming-email-worker
+  participant E as Cloudflare Email
   U->>A: email
-  A->>E: OTP (EMAIL_WORKER)
+  A->>E: OTP (SEND_EMAIL)
   U->>A: OTP
   A-->>U: session cookie
   alt more than one restaurant

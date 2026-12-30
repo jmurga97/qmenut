@@ -35,24 +35,6 @@
       "port": 5174
     },
     {
-      "name": "lab",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "apps/lab", "dev"],
-      "port": 5175
-    },
-    {
-      "name": "referrals",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "apps/referrals", "dev"],
-      "port": 5176
-    },
-    {
-      "name": "landing",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "apps/landing", "dev"],
-      "port": 4321
-    },
-    {
       "name": "ming-storybook",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "--cwd", "/Users/murgapja/dev/ming-components", "dev"],

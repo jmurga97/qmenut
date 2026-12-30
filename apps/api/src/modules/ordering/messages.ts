@@ -1,9 +1,12 @@
 import { branchOrdering } from "@qmenut/db/repositories/ordering.repository";
-import * as Sentry from "@sentry/cloudflare";
 
+import { sendEmail } from "../../lib/email/email";
+import { orderEmail } from "../../lib/email/guest-emails";
+import { captureException } from "../../lib/observability";
 import { emitNotification, resolveNotifications } from "../notifications/emit-notification";
 
 import type { RuntimeEnv } from "../../config/env/schema";
+import type { OrderEmailKind } from "../../lib/email/guest-emails";
 import type { DrizzleDb } from "@qmenut/db/client";
 import type { Order } from "@qmenut/db/repositories/ordering.repository";
 
@@ -31,6 +34,14 @@ export async function orderToken(env: RuntimeEnv, id: string) {
 }
 export function orderPath(locale: string, token: string) {
   return `/${locale}/pedido/${token}`;
+}
+const emailed = ["received", "time-changed", "ready", "rejected", "expired", "cancelled"] as const;
+const isEmailed = (kind: string): kind is OrderEmailKind => emailed.some((item) => item === kind);
+
+function moneyBack({ paymentOption, refundedAt }: Order) {
+  if (refundedAt) return "refunded";
+  if (paymentOption === "online") return "released";
+  return paymentOption === "reported" ? "reported" : null;
 }
 export async function announce(
   ctx: OrderContext,
@@ -75,32 +86,23 @@ export async function announce(
       });
       return;
     }
-    if (!moved && !["received", "expired", "rejected", "cancelled", "ready"].includes(status)) return;
-    const token = await orderToken(env, subjectId);
-    const data = {
-      branchName: info.branch.name,
-      branchPhone: info.branch.phone,
+    const kind = moved ? "time-changed" : status;
+    if (!isEmailed(kind)) return;
+    const manageUrl = `https://${info.branch.customDomain}${orderPath(order.locale, await orderToken(env, subjectId))}`;
+    const { name: branchName, phone: branchPhone } = info.branch;
+    const { locale, contactEmail: to } = order;
+    const email = orderEmail(kind, {
+      locale,
+      branchName,
+      branchPhone,
       number,
       time,
       total,
-      locale: order.locale,
-      manageUrl: `https://${info.branch.customDomain}${orderPath(order.locale, token)}`,
-    };
-    const template = moved ? "order-time-changed" : `order-${status}`;
-    const response = await env.EMAIL_WORKER.fetch("https://email-worker.internal/send?productId=qmenut", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        template,
-        to: order.contactEmail,
-        fromProfile: "qmenut-default",
-        data,
-        metadata: { requestId: crypto.randomUUID(), source: "ordering" },
-      }),
+      manageUrl,
+      money: moneyBack(order),
     });
-    if (!response.ok) Sentry.captureMessage(`Email worker rejected ${template}: ${response.status}`);
+    await sendEmail(env, { to, ...email });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "ordering" } });
+    captureException(error, { module: "ordering" });
   }
 }

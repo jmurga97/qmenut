@@ -63,7 +63,7 @@ Email `data`: `restaurantName`, `branchName`, `branchPhone`, `date`, `time`, `pa
 
 ## Limitations
 
-- Deploy `ming-email-worker` with the three templates before the API (English for English locales, Spanish otherwise). A rejected email goes to Sentry; the change stands.
-- `EMAIL_WORKER` is remote even locally: a local booking emails a real address. No reservation E2E specs.
+- Emails: `reservationEmail` in `apps/api/src/lib/email/guest-emails.ts` (English for English locales, Spanish otherwise). A rejected email is logged to Cloudflare Observability; the change stands.
+- Locally `SEND_EMAIL` is simulated: Wrangler logs the email instead of delivering it. No reservation E2E specs.
 - Manage links are `https://` on the branch domain, so local bookings' links don't open locally.
 - Capacity is one number per branch and slot. No table maps or meal durations.

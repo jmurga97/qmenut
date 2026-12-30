@@ -1,7 +1,6 @@
 // Must run before React, its JSX runtime, or anything that imports @qmenut/ui components.
 import "@lit-labs/ssr-react/enable-lit-ssr.js";
 
-import * as Sentry from "@sentry/cloudflare";
 import handler from "@tanstack/react-start/server-entry";
 
 import { getEnvString, isDevelopmentMenuHost } from "~/lib/env";
@@ -43,63 +42,38 @@ function applyRobotsPolicy(response: Response, allowIndexing: boolean): Response
   });
 }
 
-export default Sentry.withSentry(
-  (env) =>
-    env.SENTRY_DSN
-      ? {
-          dsn: env.SENTRY_DSN,
-          environment: env.SENTRY_ENVIRONMENT,
-          dataCollection: {
-            userInfo: false,
-            cookies: false,
-            httpHeaders: {
-              request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-              response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-            },
-            httpBodies: [],
-            urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-            genAI: { inputs: false, outputs: false },
-            databaseQueryData: false,
-            queues: false,
-            graphQL: { document: false, variables: false },
-          },
-          tracesSampleRate: 0,
-        }
-      : undefined,
-  {
-    // eslint-disable-next-line max-params -- Cloudflare's ExportedHandler takes request, env and execution context.
-    async fetch(request, env, ctx) {
-      const url = new URL(request.url);
-      // Tenant dev/E2E hosts are `*.localhost` over plain HTTP.
-      const isLocal = url.hostname.endsWith(".localhost") || isLocalDevelopmentHost(url.hostname);
-      const allowIndexing = env.ALLOW_INDEXING === "true" && !isDevelopmentMenuHost(url.hostname);
+export default {
+  // eslint-disable-next-line max-params -- Cloudflare's ExportedHandler takes request, env and execution context.
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    // Tenant dev/E2E hosts are `*.localhost` over plain HTTP.
+    const isLocal = url.hostname.endsWith(".localhost") || isLocalDevelopmentHost(url.hostname);
+    const allowIndexing = env.ALLOW_INDEXING === "true" && !isDevelopmentMenuHost(url.hostname);
 
-      if (url.protocol === "http:" && !isLocal) {
-        url.protocol = "https:";
-        return Response.redirect(url.href, 301);
-      }
+    if (url.protocol === "http:" && !isLocal) {
+      url.protocol = "https:";
+      return Response.redirect(url.href, 301);
+    }
 
-      if (url.pathname.startsWith("/trpc")) {
-        return applyRobotsPolicy(await proxyTrpcRequest(request, env), allowIndexing);
-      }
+    if (url.pathname.startsWith("/trpc")) {
+      return applyRobotsPolicy(await proxyTrpcRequest(request, env), allowIndexing);
+    }
 
-      const response = await serveWithEdgeCache({
-        ctx,
-        request,
-        render: () => handler.fetch(request),
+    const response = await serveWithEdgeCache({
+      ctx,
+      request,
+      render: () => handler.fetch(request),
+    });
+
+    // serveWithEdgeCache always hands back a fresh Response, so its headers are mutable.
+    if (!isLocal) response.headers.set("Strict-Transport-Security", HSTS_HEADER);
+
+    if (response.status >= 500) {
+      console.error(new Error(`SSR responded ${response.status} at ${url.pathname}`), {
+        host: request.headers.get("host") ?? "unknown",
       });
+    }
 
-      // serveWithEdgeCache always hands back a fresh Response, so its headers are mutable.
-      if (!isLocal) response.headers.set("Strict-Transport-Security", HSTS_HEADER);
-
-      // TanStack converts SSR errors into responses before the Worker wrapper sees them.
-      if (response.status >= 500) {
-        Sentry.captureException(new Error(`SSR responded ${response.status} at ${url.pathname}`), {
-          tags: { host: request.headers.get("host") ?? "unknown" },
-        });
-      }
-
-      return applyRobotsPolicy(response, allowIndexing);
-    },
+    return applyRobotsPolicy(response, allowIndexing);
   },
-);
+};

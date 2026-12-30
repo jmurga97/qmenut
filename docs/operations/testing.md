@@ -69,4 +69,4 @@ Every provisioned account uses OTP `000000` while `DEV_FIXED_OTP=true` (local, E
 
 ## Not covered
 
-Real email delivery, remote image processing and payments. `EMAIL_WORKER` and `IMAGE_WORKER` are `remote: true` even locally: bookings email real guests and uploads hit the shared buckets, so don't add upload E2E until there is a local fake.
+Real email delivery, remote image processing and payments. Emails are simulated locally (Wrangler logs them), but `IMAGE_WORKER` is `remote: true`: uploads hit the shared buckets, so don't add upload E2E until there is a local fake.

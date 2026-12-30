@@ -1,7 +1,6 @@
 import "./styles/fonts.css";
 import "@jmurga97/components/styles.css";
 import "./styles/layout.css";
-import * as Sentry from "@sentry/react";
 import { createBrowserHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -33,27 +32,6 @@ import "../features/onboarding/styles.css";
 import "../features/theme/styles.css";
 import "../features/users/styles.css";
 
-if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    environment: import.meta.env.MODE,
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: {
-        request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-        response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-      },
-      httpBodies: [],
-      urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-      genAI: { inputs: false, outputs: false },
-      databaseQueryData: false,
-      queues: false,
-      graphQL: { document: false, variables: false },
-    },
-    tracesSampleRate: 0,
-  });
-}
 captureInstallPrompt();
 const router = createRouter({
   routeTree,

@@ -57,9 +57,6 @@
     "boundaries/files": [
       { "category": "generated", "pattern": "apps/*/src/*.d.ts" },
       { "category": "service-worker", "pattern": "apps/*/public/*.js" },
-      { "category": "script", "pattern": "apps/landing/public/scripts/*.js" },
-      { "category": "astro", "pattern": "apps/landing/src/**" },
-      { "category": "astro-config", "pattern": "apps/landing/astro.config.mjs" },
       { "category": "tooling", "pattern": "apps/*/scripts/**" },
     ],
     "boundaries/legacy-templates": false,
@@ -168,11 +165,6 @@
           {
             "from": { "element": { "type": "package" } },
             "allow": { "to": { "element": { "type": "package" } } },
-          },
-          // landing: its pages, layouts, components and lib import each other.
-          {
-            "from": { "file": { "categories": ["astro"] } },
-            "allow": { "to": { "file": { "categories": ["astro"] } } },
           },
           // tests, tooling and scripts may reach anything known.
           {
@@ -402,14 +394,13 @@
     "**/.wrangler/**",
     "**/node_modules/**",
     "**/worker-configuration.d.ts",
-    "**/.astro/**",
     "**/*.config.js",
     "**/*.config.ts",
     "apps/*/src/app/route-tree.gen.ts",
   ],
   "overrides": [
     {
-      "files": ["apps/{admin,web,lab,referrals}/src/**/*.{ts,tsx}"],
+      "files": ["apps/{admin,web}/src/**/*.{ts,tsx}"],
       "jsPlugins": ["@tanstack/eslint-plugin-query", "@tanstack/eslint-plugin-router"],
       "rules": {
         "@tanstack/query/exhaustive-deps": "error",
@@ -485,18 +476,6 @@
       },
     },
     {
-      // Astro frontmatter returns responses at the top level and renders everything in one function.
-      "files": ["**/*.astro"],
-      "rules": {
-        "import/newline-after-import": "off",
-        "max-lines-per-function": "off",
-        "max-params": "off",
-        "unicorn/no-nested-ternary": "off", // Asks for parentheses that Prettier removes.
-        "unicorn/prefer-module": "off",
-        "x-import/order": "off",
-      },
-    },
-    {
       // Plain JavaScript: nothing to type-check.
       "files": ["**/*.{js,mjs}"],
       "rules": {
@@ -532,11 +511,6 @@
         "apps/web/src/shared/public-menu/menu-dish-modal-content.tsx",
       ],
       "rules": { "react/no-danger": "off" },
-    },
-    {
-      // Joins constant SQL fragments; every value goes through .bind().
-      "files": ["apps/api/src/modules/lab/campaign-audience.ts"],
-      "rules": { "no-restricted-syntax": "off" },
     },
   ],
 }

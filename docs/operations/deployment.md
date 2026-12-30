@@ -1,6 +1,6 @@
 # Deployment
 
-Product commands run from this repo; tenant and remote-DB commands run from the sibling `../qmenut-ops`.
+Product commands (`api`, `web`, `admin`) run from this repo; operational apps (`lab`, `referrals`, `landing`), tenant, and remote-DB commands run from the sibling `../qmenut-ops`.
 
 > Run Wrangler as `bun run --cwd apps/<app> wrangler …`. It is installed only inside each app, pinned in its `package.json`. From the repo root, `bunx wrangler` can't find it, downloads `wrangler@latest` instead, and crashes (`Cannot find module 'blake3-wasm'`); its `--cwd` flag applies too late to help.
 
@@ -18,14 +18,14 @@ bun run deploy --production
 flowchart LR
   plan[Changed apps<br/>since deployed/env tag] --> git[Git state<br/>prod only] --> pre[Preflight<br/>qmenut-ops config check] --> gen[Types + route trees<br/>wrangler types · tsr] --> lint[Lint] --> check[Type check] --> unit[Unit tests] --> build[Build changed apps once<br/>target env vars] --> e2e[E2E<br/>reuses web build · dev: @critical · prod: full]
   e2e --> mig[D1 migrations<br/>Time Travel bookmark +<br/>row-count guard]
-  mig --> deploy[Deploy pre-built changed apps<br/>api · web · admin · lab · referrals · landing prod only] --> tag[Move deployed/env tag to HEAD]
+  mig --> deploy[Deploy pre-built changed apps<br/>api · web · admin] --> tag[Move deployed/env tag to HEAD]
 ```
 
 - This is the only way to ship: no Worker is connected to Workers Builds and there is no CI, so a push never deploys. Keep it that way: a push-triggered deploy skips lint, tests and D1 migrations.
 - The environment flag is mandatory. The first failing step stops everything.
 - Only apps whose code changed since the last successful deploy of that environment are deployed. The base is the local tag `deployed/<env>`, moved to `HEAD` on success. `apps/<app>/**` deploys that app; `packages/<pkg>/**` deploys the apps that depend on it; `docs/`, `e2e/`, hooks and lint config deploy nothing; any other root file (`bun.lock`, `scripts/deploy.ts`, `tsconfig.json`…) deploys everything. No tag (first run, other machine) → everything. Nothing changed → exits before the tests.
 - `--plan` prints which apps would deploy and exits. `--all` deploys everything.
-- E2E runs only when api, web or admin deploy (lab, referrals and landing have no E2E coverage).
+- `lab`, `referrals`, and `landing` deploy from `../qmenut-ops` with `bun run deploy --development|--production`.
 
 ### Git flow
 
@@ -37,7 +37,7 @@ flowchart LR
 - Production deploys only from a clean `main` equal to `origin/main`, and runs the full E2E suite (~8 min). Development runs only the `@critical` stories.
 - Git hooks: `pre-commit` lints, `pre-push` type-checks.
 - Production migrations are auto-confirmed (`--production` is the acknowledgement). `--allow-data-loss` and `--auto-rollback` are forwarded to the migration wrapper. `--skip-e2e` skips the Playwright step (unit tests still run).
-- Build-time variables (`VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`, `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY`) live in the map at the top of `scripts/deploy.ts`. Each changed app is compiled once with its target environment variables before E2E and D1 migrations; `deploy` only uploads the pre-built `dist/` artifacts.
+- Build-time variables (`VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP`) live in the map at the top of `scripts/deploy.ts` (landing's `PUBLIC_API_URL` and `PUBLIC_TURNSTILE_SITE_KEY` live in `../qmenut-ops/scripts/deploy.ts`). Each changed app is compiled once with its target environment variables before E2E and D1 migrations; `deploy` only uploads the pre-built `dist/` artifacts.
 
 ## Environments
 
@@ -54,18 +54,18 @@ flowchart LR
 - Top-level Wrangler config = local dev. Named environments **do not inherit** vars, D1, KV, services, queues, rate limits or observability, so each block repeats them and pins `name` (otherwise you get `qmenut-api-production` and broken bindings).
 - Resource IDs live in `apps/*/wrangler.jsonc`. The `TENANT_THEME` `id` must be identical in api and web for each environment.
 - Rate limiters need no provisioning: namespaces `1001–1005` (prod), `2001–2005` (dev).
-- Development keeps `REFERRAL_DELIVERY=simulate`: batches are marked sent and referral links are logged by the API instead of emailed. Production is `live`.
+- Development keeps `REFERRAL_DELIVERY=simulate`: referral links are logged by the API instead of emailed. Production is `live`.
 - Development sets `DEV_FIXED_OTP=true` (OTP `000000`) and `ALLOW_INDEXING=false` (noindex everywhere).
 
 ## Prerequisites
 
 - `qmenut.app` active as a Cloudflare zone; `bun run --cwd apps/api wrangler login` on the target account.
 - In the **same account** (service bindings do not cross accounts):
-  - `ming-email-worker`, with the reservation templates `reservation-booked`, `reservation-reminder`, `reservation-cancelled` (each takes `locale` and `manageUrl`), the `referral-access` template, the `CampaignRpc` entrypoint and its `email-hooks.qmenut.app` webhook route. Deploy it before the API.
   - `ming-image-worker`, with the qmenut policy, buckets, notification, CORS and lifecycle (below).
   - `ming-exchange-rate-worker`.
   - `ming-msg-worker` only for the `/messaging` console (WhatsApp is on hold, [ADR 0003](../adr/0003-whatsapp-through-ming-msg-worker.md)).
-- Stripe test + live accounts, Sentry projects (api, web, admin), a PostHog EU project, optional DeepL key.
+- Cloudflare Email Sending enabled for `info.qmenut.app`: the API sends from `noreply@info.qmenut.app` (`send_email` binding).
+- Stripe test + live accounts, a PostHog EU project, optional DeepL key. Errors go to Workers Logs and Issues.
 
 ## First-time provisioning
 
@@ -78,8 +78,6 @@ bun run --cwd apps/api wrangler queues create qmenut-notifications<sfx>
 bun run --cwd apps/api wrangler queues create qmenut-notifications<sfx>-dlq
 bun run --cwd apps/api wrangler queues create ming-msg-events-qmenut<sfx>
 bun run --cwd apps/api wrangler queues create ming-msg-events-qmenut<sfx>-dlq
-bun run --cwd apps/api wrangler queues create ming-email-events-qmenut<sfx>
-bun run --cwd apps/api wrangler queues create ming-email-events-qmenut<sfx>-dlq
 ```
 
 Copy the returned IDs into `apps/api/wrangler.jsonc` (D1, KV) and `apps/web/wrangler.jsonc` (KV). Leave the shared local `preview_id` unchanged.
@@ -127,13 +125,13 @@ bun -e 'const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"
 
 Compiled into bundles; changing one means rebuild + redeploy.
 
-| App     | Variables                                                                                                                                                                                                                                                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web     | `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), theme-preview parent origin, and PostHog/Sentry host filtering are resolved at runtime so one build serves E2E, development, and production. |
-| Admin   | `VITE_API_BASE_URL`, `VITE_SENTRY_DSN`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                                                                                       |
-| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                                                                                                                           |
+| App     | Variables                                                                                                                                                                                                                                                                                                            |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web     | `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`. **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), theme-preview parent origin, and PostHog host filtering are resolved at runtime so one build serves E2E, development, and production. |
+| Admin   | `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                                                                                |
+| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                                                                                                 |
 
-Runtime `SENTRY_DSN` for api and web lives in each `wrangler.jsonc` environment.
+Errors: the API logs handled ones with `captureException` (`apps/api/src/lib/observability.ts`); Workers Issues also records uncaught exceptions and 5xx responses of `api` and `web` in production. Details last 7 days. Alerts come from an Issues automation created in the Cloudflare dashboard. Browser errors are not reported.
 
 ### Web Worker quirk
 
@@ -149,12 +147,12 @@ bun run --cwd apps/web wrangler deploy --config dist/server/wrangler.production.
 
 Do not pass `--env` to the deploy. The explicit empty `VITE_API_BASE_URL` and `VITE_ADMIN_ORIGIN` override a local `apps/web/.env`.
 
-The Astro landing uses the same build-time environment selection. Its generated config is
-`apps/landing/dist/server/wrangler.json`:
+The Astro landing (in `../qmenut-ops/apps/landing`) uses the same build-time environment selection. Its generated config is
+`../qmenut-ops/apps/landing/dist/server/wrangler.json`:
 
 ```bash
-CLOUDFLARE_ENV=production bun run --cwd apps/landing build
-bun run --cwd apps/landing wrangler deploy
+CLOUDFLARE_ENV=production bun run --cwd ../qmenut-ops/apps/landing build
+bun run --cwd ../qmenut-ops/apps/landing wrangler deploy
 ```
 
 Do not pass `--env` to the landing deploy after building. The landing does not use Astro sessions or
@@ -168,7 +166,6 @@ Cloudflare Images, so the adapter does not provision their bindings.
 | `admin.qmenut.app`             | `qmenut-admin`                                                 |
 | `lab.qmenut.app`               | `qmenut-lab`, behind Cloudflare Access (below)                 |
 | `referidos.qmenut.app`         | `qmenut-referrals`                                             |
-| `email-hooks.qmenut.app`       | `ming-email-worker`, Instantly webhooks only                   |
 | `qmenut.app`, `www.qmenut.app` | `qmenut-landing`                                               |
 | `media.qmenut.app`             | R2 `qmenut-media` (not a Worker)                               |
 | each `branches.customDomain`   | `qmenut-web` → Settings › Domains & Routes › Add custom domain |
@@ -182,11 +179,10 @@ Workers **Custom Domains do not accept wildcards** (the Domains tab refuses `*`)
 
 1. DNS › Add record: `AAAA` `*` → `100::`, **Proxied**.
 2. Workers & Pages › `qmenut-web` › Domains & Routes › Add route: `*.qmenut.app/*`, zone `qmenut.app`.
-3. Routes win over Custom Domains on the same host, so every other `qmenut.app` host needs a route with **Worker: None** (zone qmenut.app › Workers Routes › Add route): `api.qmenut.app/*`, `admin.qmenut.app/*`, `lab.qmenut.app/*`, `referidos.qmenut.app/*`, `email-hooks.qmenut.app/*`, `media.qmenut.app/*`, `www.qmenut.app/*`, `*.dev.qmenut.app/*`. The most specific route wins, and a route with no Worker falls through to the Custom Domain (or R2) behind it. Add one for every new non-tenant subdomain.
+3. Routes win over Custom Domains on the same host, so every other `qmenut.app` host needs a route with **Worker: None** (zone qmenut.app › Workers Routes › Add route): `api.qmenut.app/*`, `admin.qmenut.app/*`, `lab.qmenut.app/*`, `referidos.qmenut.app/*`, `media.qmenut.app/*`, `www.qmenut.app/*`, `*.dev.qmenut.app/*`. The most specific route wins, and a route with no Worker falls through to the Custom Domain (or R2) behind it. Add one for every new non-tenant subdomain.
 4. Check: `curl https://api.qmenut.app/health` → `{"status":"ok"}`, admin and lab load, a `media.qmenut.app` image loads, and `https://<any-new-slug>.qmenut.app` answers from `qmenut-web` (404 until it exists).
 5. Turnstile › Add widget for `qmenut.app` and `www.qmenut.app` (managed). Site key → `turnstileSiteKey` in `scripts/deploy.ts`; secret → `TURNSTILE_SECRET_KEY`.
 6. Stripe (Spain only; Venezuela pays the team): coupon `amount_off` 16 EUR, `duration: repeating`, 12 months, applies to the Business product → `STRIPE_COUPON_FOUNDER`.
-7. Deploy `ming-email-worker` (templates `trial-welcome`, `trial-notice`) before the API.
 
 The landing's showcase frames the demo tenants (`<slug>.dev.qmenut.app`), each a custom domain.
 
@@ -222,18 +218,6 @@ Lab has no login of its own. Per environment:
 
 Locally the API's `dev` script passes `LAB_DEV_STAFF_EMAIL=lab@qmenut.local`, which the top-level `LAB_STAFF_EMAILS` allows. It is ignored when `NODE_ENV` is production.
 
-## Instantly (referral campaigns)
-
-Needs an Instantly plan with API and webhooks (Hyper Growth or above) and sending mailboxes connected in the workspace. From `../ming-email-worker`:
-
-```bash
-bunx wrangler queues create ming-email-events-qmenut
-bunx wrangler secret put INSTANTLY_API_KEY_QMENUT
-bunx wrangler secret put INSTANTLY_WEBHOOK_SECRET
-```
-
-Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly create a webhook for all events to `https://email-hooks.qmenut.app/webhooks/instantly/qmenut` with header `Authorization: Bearer <INSTANTLY_WEBHOOK_SECRET>`. Details: [Referral campaigns](../domains/referrals.md).
-
 ## Stripe
 
 1. Configure the Business recurring price in `STRIPE_PRICE_BUSINESS`, the only paid price.
@@ -248,10 +232,10 @@ Put the mailboxes in `INSTANTLY_ACCOUNTS_QMENUT` (`wrangler.toml`). In Instantly
 
 | Schedule     | Env       | Job                                                                                                                                 |
 | ------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders, referral batch preparation and expired referral links    |
+| `* * * * *`  | dev, prod | Image publication outbox, notification maintenance, reservation reminders                                                           |
 | `45 4 * * *` | prod      | PostHog → D1 aggregates (last 3 days), 15-day owner digest email; Business-trial and manual-plan reminders (5 days left) and expiry |
 
-The digest is at-least-once (no idempotency in the email worker) and has no unsubscribe yet.
+The digest is at-least-once (no idempotency when sending) and has no unsubscribe yet.
 
 Locally, crons don't fire; hit `/__scheduled?cron=*+*+*+*+*` on a Wrangler started with `--test-scheduled`.
 

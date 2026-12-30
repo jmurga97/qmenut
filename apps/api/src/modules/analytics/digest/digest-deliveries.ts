@@ -11,7 +11,7 @@ import type { DrizzleDb } from "@qmenut/db/client";
 
 const DELIVERY_LEASE_MS = 30 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
-const TRANSIENT_ERROR_CODES = ["EMAIL_WORKER_UNREACHABLE", "SNAPSHOT_UNAVAILABLE", "UNEXPECTED_ERROR"] as const;
+const TRANSIENT_ERROR_CODES = ["SNAPSHOT_UNAVAILABLE", "UNEXPECTED_ERROR"] as const;
 
 export interface DigestRecipient {
   deliveryId: string;

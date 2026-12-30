@@ -17,19 +17,11 @@
     "lint": "bun fmt --check && bun lint --max-warnings=0",
     "lint:fixtures": "bun scripts/lint-fixtures.ts",
     "deploy": "bun run dev:kill && bun scripts/deploy.ts",
-    "dev:kill": "lsof -ti tcp:4011,4321,5173,5174,5175,5176,8787 -sTCP:LISTEN | xargs kill 2>/dev/null; true",
+    "dev:kill": "lsof -ti tcp:4011,5173,5174,8787 -sTCP:LISTEN | xargs kill 2>/dev/null; true",
     "db:generate": "bun run --cwd apps/api db:generate --",
     "prepare": "git config core.hooksPath .githooks"
   },
   "packageManager": "bun@1.5.0",
-  "overrides": {
-    "@astrojs/cloudflare": {
-      "wrangler": "4.156.0"
-    },
-    "unifont": {
-      "undici": "8.12.2"
-    }
-  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@happy-dom/global-registrator": "^21.0.4",
@@ -40,7 +32,6 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-lit": "^2.3.1",
     "eslint-plugin-wc": "^3.1.0",
-    "prettier": "^3.9.10",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier": "^3.9.10"
   }
 }

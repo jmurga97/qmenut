@@ -1,8 +1,8 @@
 import { createDb } from "@qmenut/db/client";
 import { anonymizeOldReservations, claimDueReminders } from "@qmenut/db/repositories/reservations.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { announceReservations } from "./reservation-messages";
+import { captureException } from "../../lib/observability";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 
@@ -10,7 +10,7 @@ async function runStep(step: string, run: () => Promise<unknown>): Promise<void>
   try {
     await run();
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "reservation-jobs", step } });
+    captureException(error, { module: "reservation-jobs", step });
   }
 }
 
@@ -19,7 +19,7 @@ export async function runReservationJobs(env: RuntimeEnv): Promise<void> {
   const db = createDb(env.DB);
 
   await runStep("reminders", async () => {
-    // ponytail: claimed before sending, so a reminder the email worker drops is not retried; add a retry if it matters.
+    // ponytail: claimed before sending, so a reminder that fails to send is not retried; add a retry if it matters.
     const reservationIds = await claimDueReminders({ db });
     await announceReservations({ db, env, reservationIds, event: { kind: "reminder" } });
   });
