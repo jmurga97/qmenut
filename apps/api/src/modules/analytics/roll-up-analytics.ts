@@ -62,7 +62,8 @@ interface DailyCounter {
 /** The daily counters a group of events adds to: the event itself plus its breakdowns. */
 function countersOf(row: EventRow, known: Awaited<ReturnType<typeof knownValues>>): DailyCounter[] {
   const branch = known.branches.get(row.host);
-  if (!branch || !known.items.has(row.item)) return [];
+  const count = Math.round(Number(row.total));
+  if (!branch || !known.items.has(row.item) || !Number.isFinite(count) || count <= 0) return [];
 
   // ponytail: hourly buckets, so zones at :30 or :45 land up to 45 minutes off; bucket by 15 minutes if we sell there.
   const { date, minute } = getLocalDayAndMinute({ nowMs: Number(row.bucket) * 1000, timeZone: branch.timeZone });
@@ -73,14 +74,16 @@ function countersOf(row: EventRow, known: Awaited<ReturnType<typeof knownValues>
     if (row.source === "qr") metrics.push(["menu_view.qr", ""]);
     if (row.mode === "standalone") metrics.push(["menu_view.standalone", ""]);
   }
-  if (row.event === "dish_opened" && row.source !== "section") metrics.push(["dish_opened.featured", ""]);
+  if (row.event === "dish_opened" && (row.source === "featured" || row.source === "highlights")) {
+    metrics.push(["dish_opened.featured", ""]);
+  }
 
   return metrics.map(([metric, key]) => ({
     branch: branch.id,
     day: date,
     metric,
     key,
-    count: Number(row.total),
+    count,
   }));
 }
 

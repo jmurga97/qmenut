@@ -124,11 +124,11 @@ bun -e 'const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"
 
 Compiled into bundles; changing one means rebuild + redeploy.
 
-| App     | Variables                                                                                                                                                                                                                                               |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web     | **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), and theme-preview parent origin are resolved at runtime so one build serves E2E, development, and production.     |
-| Admin   | `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                                   |
-| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `../qmenut-ops/scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                       |
+| App     | Variables                                                                                                                                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web     | **Never** `VITE_API_BASE_URL` (browser uses same-origin `/trpc`). Indexing (`ALLOW_INDEXING`), template preview (`TEMPLATE_PREVIEW`), and theme-preview parent origin are resolved at runtime so one build serves E2E, development, and production. |
+| Admin   | `VITE_API_BASE_URL`, `VITE_DEV_FIXED_OTP` (dev only).                                                                                                                                                                                               |
+| Landing | `PUBLIC_API_URL`, `PUBLIC_TURNSTILE_SITE_KEY` (production site key in `../qmenut-ops/scripts/deploy.ts`; the landing deploy refuses an empty one).                                                                                                  |
 
 Errors: the API logs handled ones with `captureException` (`apps/api/src/lib/observability.ts`); Workers Issues also records uncaught exceptions and 5xx responses of `api` and `web` in production. Details last 7 days. Alerts come from an Issues automation created in the Cloudflare dashboard. Browser errors are not reported.
 

@@ -1,4 +1,5 @@
 import { MENU_EVENTS } from "~/lib/analytics";
+import { isDevelopmentMenuHost } from "~/lib/env";
 import { resolveRequestTenantHost } from "~/server/tenant-host";
 
 const MAX_BODY_LENGTH = 1024;
@@ -28,6 +29,9 @@ export async function recordMenuEvent(request: Request, dataset: AnalyticsEngine
   const blobs = parseMenuEvent(await request.text());
   if (!blobs) return new Response(null, { status: 400 });
 
-  dataset?.writeDataPoint({ indexes: [resolveRequestTenantHost(request).slice(0, 96)], blobs });
+  const host = resolveRequestTenantHost(request);
+  if (isDevelopmentMenuHost(host)) return new Response(null, { status: 204 });
+
+  dataset?.writeDataPoint({ indexes: [host.slice(0, 96)], blobs });
   return new Response(null, { status: 204 });
 }
