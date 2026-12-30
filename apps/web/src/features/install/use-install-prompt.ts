@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 
-import type { InstallMode } from "~/lib/analytics/event-catalog";
-
-export type { InstallMode };
+/** How the install card asks: the browser's own prompt, or written steps on iOS. */
+export type InstallMode = "hidden" | "ios-instructions" | "prompt";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -218,7 +217,7 @@ export function useInstallPrompt(): UseInstallPromptResult {
     }
 
     promptState.shownTracked = true;
-    track("pwa_install_card_shown", { mode });
+    track("pwa_install_card_shown");
   }, [mode]);
 
   const dismiss = useCallback(() => {

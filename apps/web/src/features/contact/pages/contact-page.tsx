@@ -1,6 +1,6 @@
 import { ContactPanel } from "~/features/contact/components/contact-panel";
 import { useContactContent } from "~/features/contact/hooks/use-contact-content";
-import { useTrackPageView } from "~/lib/analytics/use-analytics";
+import { useTrackPageView } from "~/lib/analytics";
 
 import type { ReactNode } from "react";
 

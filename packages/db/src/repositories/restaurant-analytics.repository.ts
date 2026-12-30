@@ -3,11 +3,8 @@ import { sql } from "drizzle-orm";
 import type { DrizzleDb } from "../client";
 
 /**
- * Lecturas agregadas para `getRestaurantAnalyticsSnapshot`: el comportamiento anónimo
- * proviene de las tablas materializadas de PostHog, mientras que la fidelización y los
- * premios se calculan directamente
- * sobre las tablas transaccionales de D1, que siguen siendo la fuente autoritativa de
- * altas, sellos y canjes.
+ * Lecturas para `getRestaurantAnalyticsSnapshot`: la actividad anónima sale de `analytics_daily`; pedidos,
+ * fidelización y premios se calculan sobre sus tablas transaccionales, que son la fuente autoritativa.
  */
 
 export interface RestaurantAnalyticsPeriodInput {
@@ -15,70 +12,6 @@ export interface RestaurantAnalyticsPeriodInput {
   fromDay: string;
   restaurantId: string;
   toDay: string;
-}
-
-export interface TrafficSummary {
-  loads: number;
-  ephemeralVisits: number;
-  qrLoads: number;
-  standaloneLoads: number;
-}
-
-export interface LanguageShare {
-  code: string;
-  loads: number;
-}
-
-export interface BranchShare {
-  branchId: string;
-  loads: number;
-  name: string | null;
-}
-
-export interface HourLoad {
-  hour: number;
-  loads: number;
-}
-
-export interface TopDish {
-  dishId: string;
-  name: string;
-  opens: number;
-  visitsWithOpen: number;
-}
-
-export interface DishSummary {
-  totalOpens: number;
-  topDishes: TopDish[];
-}
-
-export interface SourceSplit {
-  featuredOpens: number;
-  sectionOpens: number;
-}
-
-export interface CategoryTotals {
-  reachedCount: number;
-  selectedCount: number;
-  maxDepthPosition: number | null;
-}
-
-export interface TopPromotion {
-  openCount: number;
-  promotionId: string;
-  promotionName: string | null;
-}
-
-export interface PromotionSummary {
-  topPromotions: TopPromotion[];
-  totalOpens: number;
-}
-
-export interface ChannelTotals {
-  map: number;
-  phone: number;
-  social: number;
-  whatsapp: number;
 }
 
 function toNumber(value: unknown): number {
@@ -97,212 +30,97 @@ function toNullableNumber(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export async function getTrafficSummary({
+export interface ActivityRow {
+  branchId: string;
+  branchName: string;
+  metric: string;
+  key: string;
+  /** Dish or promotion name; null when it is not one of this restaurant's. */
+  label: string | null;
+  count: number;
+}
+
+/** Every anonymous metric of the period in one read; the snapshot picks and adds up what it shows. */
+export function listActivity({
   db,
   fromDay,
   restaurantId,
   toDay,
-}: RestaurantAnalyticsPeriodInput): Promise<TrafficSummary> {
-  const [totals] = await db.all<{ loads: number; visits: number }>(sql`
-    SELECT SUM(mv.views) AS loads, SUM(mv.visits) AS visits
-    FROM menu_view_daily mv
-    JOIN branches b ON b.id = mv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND mv.day BETWEEN ${fromDay} AND ${toDay}
+}: RestaurantAnalyticsPeriodInput): Promise<ActivityRow[]> {
+  return db.all<ActivityRow>(sql`
+    SELECT a.branch_id AS branchId, b.name AS branchName, a.metric, a.key,
+           COALESCE(d.name, p.name) AS label, SUM(a.count) AS count
+    FROM analytics_daily a
+    JOIN branches b ON b.id = a.branch_id
+    LEFT JOIN dishes d ON a.metric = 'dish_opened' AND d.id = a.key AND d.restaurant_id = b.restaurant_id
+    LEFT JOIN promotions p ON a.metric = 'promo_opened' AND p.id = a.key AND p.restaurant_id = b.restaurant_id
+    WHERE b.restaurant_id = ${restaurantId} AND a.day BETWEEN ${fromDay} AND ${toDay}
+    GROUP BY a.branch_id, a.metric, a.key
   `);
-  const [qr] = await db.all<{ loads: number }>(sql`
-    SELECT SUM(mv.views) AS loads
-    FROM menu_view_daily mv
-    JOIN branches b ON b.id = mv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND mv.day BETWEEN ${fromDay} AND ${toDay} AND mv.source = 'qr'
-  `);
-  const [standalone] = await db.all<{ loads: number }>(sql`
-    SELECT SUM(mv.views) AS loads
-    FROM menu_view_daily mv
-    JOIN branches b ON b.id = mv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND mv.day BETWEEN ${fromDay} AND ${toDay} AND mv.display_mode = 'standalone'
-  `);
+}
+
+export interface PickupPeriodRows {
+  /** Orders the restaurant received, by outcome and payment option. */
+  groups: { status: string; paymentOption: string; orders: number; total: number }[];
+  /** Orders per UTC hour (epoch hours); the caller moves them to the restaurant's clock. */
+  hours: { hour: number; orders: number }[];
+  topDishes: { id: string; name: string; quantity: number }[];
+  medianMinutesToAccept: number | null;
+  buyers: number;
+  returningBuyers: number;
+}
+
+/** Null when no branch has ordering access. Unpaid checkouts never reached the restaurant, so they don't count. */
+export async function getPickupRows(input: RestaurantAnalyticsPeriodInput): Promise<PickupPeriodRows | null> {
+  const { db, fromDay, restaurantId, toDay } = input;
+  const access = await db.all(
+    sql`SELECT 1 FROM branch_ordering_settings WHERE restaurant_id = ${restaurantId} AND access_granted = 1 LIMIT 1`,
+  );
+  if (access.length === 0) return null;
+
+  const received = sql`o.restaurant_id = ${restaurantId} AND o.fulfillment = 'pickup'
+    AND o.status <> 'awaiting_payment' AND o.local_day BETWEEN ${fromDay} AND ${toDay}`;
+  const [groups, hours, topDishes, [accept], [buyers]] = await Promise.all([
+    db.all<PickupPeriodRows["groups"][number]>(sql`
+      SELECT o.status, o.payment_option AS paymentOption, COUNT(*) AS orders, SUM(o.total) AS total
+      FROM orders o WHERE ${received} GROUP BY o.status, o.payment_option
+    `),
+    db.all<PickupPeriodRows["hours"][number]>(sql`
+      SELECT o.created_at / 3600000 AS hour, COUNT(*) AS orders FROM orders o WHERE ${received} GROUP BY 1
+    `),
+    db.all<PickupPeriodRows["topDishes"][number]>(sql`
+      SELECT COALESCE(l.dish_id, l.name) AS id, MAX(l.name) AS name, SUM(l.quantity) AS quantity
+      FROM orders o JOIN order_lines l ON l.order_id = o.id
+      WHERE ${received} GROUP BY 1 ORDER BY quantity DESC, name LIMIT 5
+    `),
+    // An order expires ten minutes after the restaurant receives it, which for online payments is later than created_at.
+    db.all<{ minutes: number | null }>(sql`
+      WITH waits AS (
+        SELECT (o.accepted_at - o.expires_at) / 60000.0 + 10 AS minutes FROM orders o
+        WHERE ${received} AND o.accepted_at IS NOT NULL AND o.expires_at IS NOT NULL
+      ), ranked AS (
+        SELECT minutes, ROW_NUMBER() OVER (ORDER BY minutes) AS rn, COUNT(*) OVER () AS total FROM waits
+      )
+      SELECT AVG(minutes) AS minutes FROM ranked WHERE rn IN ((total + 1) / 2, (total + 2) / 2)
+    `),
+    db.all<{ buyers: number; returning: number | null }>(sql`
+      SELECT COUNT(*) AS buyers, SUM(EXISTS (
+        SELECT 1 FROM orders e
+        WHERE e.restaurant_id = ${restaurantId} AND e.contact_email = guests.contact_email
+          AND e.status <> 'awaiting_payment' AND e.local_day < ${fromDay}
+      )) AS "returning"
+      FROM (SELECT DISTINCT o.contact_email FROM orders o WHERE ${received}) guests
+    `),
+  ]);
 
   return {
-    loads: toNumber(totals?.loads),
-    ephemeralVisits: toNumber(totals?.visits),
-    qrLoads: toNumber(qr?.loads),
-    standaloneLoads: toNumber(standalone?.loads),
+    groups,
+    hours,
+    topDishes,
+    medianMinutesToAccept: toNullableNumber(accept?.minutes),
+    buyers: toNumber(buyers?.buyers),
+    returningBuyers: toNumber(buyers?.returning),
   };
-}
-
-export async function getLoadsByLanguage(input: RestaurantAnalyticsPeriodInput): Promise<LanguageShare[]> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ language_code: string; loads: number }>(sql`
-    SELECT mv.language_code, SUM(mv.views) AS loads
-    FROM menu_view_daily mv
-    JOIN branches b ON b.id = mv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND mv.day BETWEEN ${fromDay} AND ${toDay}
-    GROUP BY mv.language_code
-    ORDER BY loads DESC
-  `);
-
-  return rows.map((row) => ({ code: row.language_code, loads: toNumber(row.loads) }));
-}
-
-export async function getLoadsByBranch(input: RestaurantAnalyticsPeriodInput): Promise<BranchShare[]> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ branch_id: string; loads: number; name: string }>(sql`
-    SELECT mv.branch_id, b.name, SUM(mv.views) AS loads
-    FROM menu_view_daily mv
-    JOIN branches b ON b.id = mv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND mv.day BETWEEN ${fromDay} AND ${toDay}
-    GROUP BY mv.branch_id, b.name
-    ORDER BY loads DESC
-  `);
-
-  return rows.map((row) => ({ branchId: row.branch_id, loads: toNumber(row.loads), name: row.name }));
-}
-
-export async function getHourlyLoads(input: RestaurantAnalyticsPeriodInput): Promise<HourLoad[]> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ hour: number; loads: number }>(sql`
-    SELECT h.hour, SUM(h.loads) AS loads
-    FROM hourly_activity_daily h
-    JOIN branches b ON b.id = h.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND h.day BETWEEN ${fromDay} AND ${toDay}
-    GROUP BY h.hour
-    ORDER BY h.hour
-  `);
-
-  return rows.map((row) => ({ hour: Number(row.hour), loads: toNumber(row.loads) }));
-}
-
-export async function getDishSummary(input: RestaurantAnalyticsPeriodInput, limit: number): Promise<DishSummary> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{
-    dish_id: string;
-    name: string;
-    opens: number;
-    total_opens: number;
-    visits_with_open: number;
-  }>(sql`
-    WITH dish_totals AS (
-      SELECT dv.dish_id, d.name, SUM(dv.views) AS opens, SUM(dv.visits_with_open) AS visits_with_open
-      FROM dish_view_daily dv
-      JOIN branches b ON b.id = dv.branch_id
-      JOIN dishes d ON d.id = dv.dish_id
-      WHERE b.restaurant_id = ${restaurantId} AND dv.day BETWEEN ${fromDay} AND ${toDay}
-      GROUP BY dv.dish_id, d.name
-    )
-    SELECT dish_id, name, opens, visits_with_open, SUM(opens) OVER () AS total_opens
-    FROM dish_totals
-    ORDER BY opens DESC
-    LIMIT ${limit}
-  `);
-
-  return {
-    totalOpens: toNumber(rows[0]?.total_opens),
-    topDishes: rows.map((row) => ({
-      dishId: row.dish_id,
-      name: row.name,
-      opens: toNumber(row.opens),
-      visitsWithOpen: toNumber(row.visits_with_open),
-    })),
-  };
-}
-
-export async function getDishSourceSplit(input: RestaurantAnalyticsPeriodInput): Promise<SourceSplit> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ source: string; opens: number }>(sql`
-    SELECT dv.source, SUM(dv.views) AS opens
-    FROM dish_view_daily dv
-    JOIN branches b ON b.id = dv.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND dv.day BETWEEN ${fromDay} AND ${toDay}
-      AND dv.source IN ('featured', 'section')
-    GROUP BY dv.source
-  `);
-
-  const featured = rows.find((row) => row.source === "featured");
-
-  return {
-    featuredOpens: toNumber(featured?.opens),
-    sectionOpens: rows
-      .filter((row) => row.source !== "featured")
-      .reduce((total, row) => total + toNumber(row.opens), 0),
-  };
-}
-
-export async function getCategoryTotals(input: RestaurantAnalyticsPeriodInput): Promise<CategoryTotals> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const [row] = await db.all<{ reached: number; selected: number; max_depth: number | null }>(sql`
-    SELECT SUM(c.reached_count) AS reached, SUM(c.selected_count) AS selected, MAX(c.max_position) AS max_depth
-    FROM category_activity_daily c
-    JOIN branches b ON b.id = c.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND c.day BETWEEN ${fromDay} AND ${toDay}
-  `);
-
-  return {
-    reachedCount: toNumber(row?.reached),
-    selectedCount: toNumber(row?.selected),
-    maxDepthPosition: toNullableNumber(row?.max_depth),
-  };
-}
-
-export async function getPromotionSummary(
-  input: RestaurantAnalyticsPeriodInput,
-  limit: number,
-): Promise<PromotionSummary> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{
-    promotion_id: string;
-    promotion_name: string | null;
-    open_count: number;
-    total_opens: number;
-  }>(sql`
-    WITH promotion_totals AS (
-      SELECT p.promotion_id, MAX(p.promotion_name) AS promotion_name, SUM(p.open_count) AS open_count
-      FROM promotion_open_daily p
-      WHERE p.restaurant_id = ${restaurantId} AND p.day BETWEEN ${fromDay} AND ${toDay}
-      GROUP BY p.promotion_id
-    )
-    SELECT promotion_id, promotion_name, open_count, SUM(open_count) OVER () AS total_opens
-    FROM promotion_totals
-    ORDER BY open_count DESC
-    LIMIT ${limit}
-  `);
-
-  return {
-    topPromotions: rows.map((row) => ({
-      openCount: toNumber(row.open_count),
-      promotionId: row.promotion_id,
-      promotionName: row.promotion_name,
-    })),
-    totalOpens: toNumber(rows[0]?.total_opens),
-  };
-}
-
-export async function getContactChannelTotals(input: RestaurantAnalyticsPeriodInput): Promise<ChannelTotals> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ channel: string; actions: number }>(sql`
-    SELECT ca.channel, SUM(ca.action_count) AS actions
-    FROM contact_action_daily ca
-    JOIN branches b ON b.id = ca.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND ca.day BETWEEN ${fromDay} AND ${toDay}
-    GROUP BY ca.channel
-  `);
-
-  const find = (channel: string): number => toNumber(rows.find((row) => row.channel === channel)?.actions);
-
-  return { map: find("map"), phone: find("phone"), social: find("social"), whatsapp: find("whatsapp") };
-}
-
-/** Contadores planos evento→total (contact_view, pwa_*, offline_*, qr_visit…). */
-export async function getEventCounterTotals(input: RestaurantAnalyticsPeriodInput): Promise<Map<string, number>> {
-  const { db, fromDay, restaurantId, toDay } = input;
-  const rows = await db.all<{ event_code: string; count: number }>(sql`
-    SELECT e.event_code, SUM(e.count) AS count
-    FROM event_counter_daily e
-    JOIN branches b ON b.id = e.branch_id
-    WHERE b.restaurant_id = ${restaurantId} AND e.day BETWEEN ${fromDay} AND ${toDay}
-    GROUP BY e.event_code
-  `);
-
-  return new Map(rows.map((row) => [row.event_code, toNumber(row.count)]));
 }
 
 export interface LoyaltyPeriodMetrics {

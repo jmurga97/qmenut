@@ -218,6 +218,27 @@
       "when": 1797935025648,
       "tag": "0030_stands",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1798618474662,
+      "tag": "0031_analytics_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798618475106,
+      "tag": "0032_backfill_analytics_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1798618488260,
+      "tag": "0033_drop_posthog_aggregates",
+      "breakpoints": true
     }
   ]
 }

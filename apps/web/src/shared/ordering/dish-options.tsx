@@ -41,7 +41,7 @@ export function DishOptions({ dish, close }: { dish: PublicMenuDish; close: () =
   };
   function submit() {
     if (price) {
-      cart.add(line, "modal");
+      cart.add(line);
       close();
       return;
     }

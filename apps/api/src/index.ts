@@ -122,7 +122,7 @@ export default Sentry.withSentry(
     },
     // eslint-disable-next-line max-params -- Cloudflare ScheduledHandler contract.
     scheduled(controller: ScheduledController, rawEnv: EnvBindings, ctx: ExecutionContext): void {
-      // Cron diario de producción: PostHog → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
+      // Cron diario de producción: Analytics Engine → D1 y digest quincenal; recordatorios y fin de demos y planes manuales.
       if (controller.cron === "45 4 * * *") {
         ctx.waitUntil(handleScheduledAnalytics(rawEnv));
         ctx.waitUntil(runManualSubscriptionJobs(parseEnv(rawEnv)));

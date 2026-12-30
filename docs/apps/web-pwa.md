@@ -40,9 +40,8 @@ The contact page renders an install card when installation is possible:
 - Dismissal is stored in `sessionStorage`, so it lasts for the current browser session.
 
 The prompt event is captured before React hydration, because browsers may dispatch it
-before the contact route mounts. Installation and card interactions keep the existing
-PostHog PWA events. All analytics events also include
-`display_mode: browser | standalone`.
+before the contact route mounts. Installation and card interactions send `pwa_*`
+events. Every analytics event also carries the display mode (`browser | standalone`).
 
 ## Offline behavior
 

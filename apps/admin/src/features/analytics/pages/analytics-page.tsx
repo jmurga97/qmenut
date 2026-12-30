@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 
 import { AnalyticsBarList } from "~/features/analytics/components/analytics-bar-list";
 import { AnalyticsMetric } from "~/features/analytics/components/analytics-metric";
+import { AnalyticsPickupPanel } from "~/features/analytics/components/analytics-pickup-panel";
+import { DetailStat, InlineStat, PeakHours } from "~/features/analytics/components/analytics-stats";
 import { useAnalyticsController } from "~/features/analytics/hooks/use-analytics-controller";
 import {
   formatAnalyticsDateRange,
@@ -33,29 +35,6 @@ const CONTACT_CHANNELS = [
 
 function formatLanguage(code: string): string {
   return code === "all" ? i18n.t("analytics___Todos") : code.toUpperCase();
-}
-
-function formatHour(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00`;
-}
-
-function DetailStat({ label, note, value }: { label: string; note?: string; value: string }) {
-  return (
-    <div className={"analytics-detail-stat"}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {note ? <small>{note}</small> : null}
-    </div>
-  );
-}
-
-function InlineStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={"analytics-inline-stat"}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
 }
 
 function AnalyticsInsightsContent({ snapshot }: { snapshot: AnalyticsSnapshot }) {
@@ -152,9 +131,9 @@ function AnalyticsTrafficPanel({ current }: { current: AnalyticsSnapshot["curren
         <h3>{i18n.t("analytics___Idiomas")}</h3>
         <AnalyticsBarList
           items={current.languages.map((language) => ({
-            id: language.code,
-            label: formatLanguage(language.code),
-            value: language.loads,
+            id: language.id,
+            label: formatLanguage(language.id),
+            value: language.count,
           }))}
         />
       </div>
@@ -162,29 +141,13 @@ function AnalyticsTrafficPanel({ current }: { current: AnalyticsSnapshot["curren
         <h3>{i18n.t("analytics___Sucursales")}</h3>
         <AnalyticsBarList
           items={current.branches.map((branch) => ({
-            id: branch.branchId,
+            id: branch.id,
             label: branch.name ?? i18n.t("analytics___Sucursal sin nombre"),
-            value: branch.loads,
+            value: branch.count,
           }))}
         />
       </div>
-      <div className={"analytics-subsection"}>
-        <h3>{i18n.t("analytics___Horas punta")}</h3>
-        {current.peakHours.length === 0 ? (
-          <p className={"analytics-empty-detail"}>{i18n.t("analytics___No hay horas punta disponibles todavía.")}</p>
-        ) : (
-          <ul className={"analytics-chip-list"}>
-            {current.peakHours.map((peak) => (
-              <li key={peak.hour}>
-                <strong>{formatHour(peak.hour)}</strong>
-                <span>
-                  {formatNumber(peak.loads)} {i18n.t("analytics___cargas")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <PeakHours hours={current.peakHours} unit={i18n.t("analytics___cargas")} />
     </section>
   );
 }
@@ -216,10 +179,10 @@ function AnalyticsMenuPanel({ current }: { current: AnalyticsSnapshot["current"]
         <AnalyticsBarList
           emptyLabel={i18n.t("analytics___Las aperturas de platos aparecerán aquí.")}
           items={current.menu.topDishes.slice(0, 5).map((dish) => ({
-            id: dish.dishId,
-            label: dish.name,
+            id: dish.id,
+            label: dish.name ?? "—",
             meta: i18n.t("analytics___{{count}} por carga", { count: formatMultiplier(dish.openRatePerLoad) }),
-            value: dish.opens,
+            value: dish.count,
           }))}
         />
       </div>
@@ -240,9 +203,9 @@ function AnalyticsMenuPanel({ current }: { current: AnalyticsSnapshot["current"]
         <AnalyticsBarList
           emptyLabel={i18n.t("analytics___Las aperturas de promociones aparecerán aquí.")}
           items={current.menu.topPromotions.slice(0, 3).map((promotion) => ({
-            id: promotion.promotionId,
-            label: promotion.promotionName ?? i18n.t("analytics___Promoción sin nombre"),
-            value: promotion.openCount,
+            id: promotion.id,
+            label: promotion.name ?? i18n.t("analytics___Promoción sin nombre"),
+            value: promotion.count,
           }))}
         />
       </div>
@@ -306,6 +269,14 @@ export function AnalyticsPage() {
         </section>
 
         <div className={"analytics-grid"}>
+          {current.pickup ? (
+            <AnalyticsPickupPanel
+              currency={tenant.restaurant.sourceCurrency}
+              pickup={current.pickup}
+              snapshot={snapshot}
+            />
+          ) : null}
+
           <AnalyticsTrafficPanel current={current} />
 
           <AnalyticsMenuPanel current={current} />

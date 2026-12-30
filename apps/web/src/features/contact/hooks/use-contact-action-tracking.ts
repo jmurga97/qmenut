@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 
 import type { FragmentInstance, RefObject } from "react";
 
@@ -82,7 +82,7 @@ export function useContactActionTracking(hostRef: RefObject<FragmentInstance | n
       const channel = contactChannel(anchor.getAttribute("href") ?? "");
 
       if (channel) {
-        track("contact_action_tapped", { channel });
+        track("contact_action_tapped", { item: channel });
       }
     }
 

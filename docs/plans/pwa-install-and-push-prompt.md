@@ -129,6 +129,6 @@ Ranked by value for effort:
 4. **Richer install dialog on Chrome/Android.** Add `description`, `id: "/"` and two
    `screenshots` to `public/manifest.webmanifest`. Chrome then shows an app-store-style
    install sheet instead of the bare one-line dialog. Manifest-only change plus images.
-5. **Measure it.** `standaloneShare` already exists in analytics; send a PostHog event on
+5. **Measure it.** `standaloneShare` already exists in analytics; send an analytics event on
    `appinstalled` and on push turn-on from the dialog vs. the page, to know whether the
    prompt earns its interruption.

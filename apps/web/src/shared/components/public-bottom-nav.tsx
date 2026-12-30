@@ -4,7 +4,7 @@ import { Calendar, Gift, Phone, ShoppingBag, Sparkles, Tag, UtensilsCrossed } fr
 import { Link, useNavigate, useRouter, useRouterState, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 import { useCart } from "~/shared/ordering/cart-state";
 
 const NAV_ICON_SIZE = 19;

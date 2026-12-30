@@ -1,10 +1,10 @@
 import type { PublicImageVariant } from "@qmenut/db/models/image";
 import type { QmFeaturedValue } from "@qmenut/ui/components/qm-featured/react";
 import type { ReactNode } from "react";
-import type { DishOpenSource } from "~/lib/analytics/event-catalog";
 import type { AllergenCode } from "~/shared/public-menu/allergens";
 
-export type { DishOpenSource };
+/** Block of the menu a dish was opened from. */
+export type DishOpenSource = "featured" | "highlights" | "section";
 
 export interface MenuDishExtraViewModel {
   name: string;

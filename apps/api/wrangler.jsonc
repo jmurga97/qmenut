@@ -134,7 +134,6 @@
     "BETTER_AUTH_URL": "http://localhost:8787",
     "ADMIN_APP_URL": "http://localhost:5174",
     "DEEPL_API_URL": "https://api-free.deepl.com",
-    "POSTHOG_API_HOST": "https://eu.posthog.com",
     "STRIPE_PRICE_BUSINESS": "price_1UTdrtEnGfbzQ006IAt889AX",
     "NODE_ENV": "production",
     "SENTRY_DSN": "",
@@ -326,6 +325,8 @@
       "triggers": {
         "crons": ["45 4 * * *", "* * * * *"],
       },
+      // Reads what apps/web writes to the qmenut_events dataset; no API token involved.
+      "analytics": { "binding": "ANALYTICS_SQL" },
       "d1_databases": [
         {
           "binding": "DB",
@@ -464,7 +465,6 @@
         "BETTER_AUTH_URL": "https://api.qmenut.app",
         "ADMIN_APP_URL": "https://admin.qmenut.app",
         "DEEPL_API_URL": "https://api-free.deepl.com",
-        "POSTHOG_API_HOST": "https://eu.posthog.com",
         "STRIPE_PRICE_BUSINESS": "price_1UTdzTEnGfbzQ006CLj9ITVk",
         "NODE_ENV": "production",
         "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",

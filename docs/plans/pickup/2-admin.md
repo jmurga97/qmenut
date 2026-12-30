@@ -55,14 +55,11 @@ Sales (D1, real orders; shown apart from business signals):
 | Resultado                        | Collected, rejected, expired, cancelled, not collected (share of Pedidos). |
 | Tiempo hasta aceptar             | Median `accepted_at − received`.                                           |
 | Compradores nuevos / que repiten | By email: first order in the period vs earlier orders.                     |
-| Pedidos por 100 visitas          | Pedidos / `menu_view_daily.visits` × 100.                                  |
+| Pedidos por 100 visitas          | Pedidos / `menu_view` × 100.                                               |
 
-Funnel (PostHog, anonymous, visits = distinct sessions): menu visit → `cart_item_added` →
-`cart_opened` → `checkout_started` → `order_sent`. The PostHog sync writes the daily per-branch
-session counts into `event_counter_daily` under codes `funnel.cart`, `funnel.cart_opened`,
-`funnel.checkout`, `funnel.sent` (no new table). Every step comes from PostHog, so ad-blocked
-sessions drop out of all steps alike; the admin labels it "Embudo (estimado)" next to the exact
-D1 sales. Update [Analytics](../../domains/analytics.md) with the new metrics.
+Funnel (Workers Analytics Engine, anonymous, once per page load): menu visit → `cart_item_added` →
+`cart_opened` → `checkout_started`, then the exact orders from D1. The admin labels it "Embudo
+(estimado)". Built: see [Analytics](../../domains/analytics.md).
 
 ## Notifications
 
@@ -92,7 +89,7 @@ granted. That is the whole commercial gate.
 3. Inbox with polling, actions, pause, sound.
 4. Notification texts and push links.
 5. Buyers page.
-6. Analytics block, PostHog sync for funnel codes, docs.
+6. Analytics block, funnel events, docs.
 
 ## Verification
 

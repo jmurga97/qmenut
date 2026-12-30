@@ -7,8 +7,7 @@ import "~/features/promos/styles.css";
 import { PromosList } from "~/features/promos/components/promos-list";
 import { RecommendedList } from "~/features/promos/components/recommended-list";
 import { useHighlightsContent } from "~/features/promos/hooks/use-highlights-content";
-import { track } from "~/lib/analytics/posthog";
-import { useTrackPageView } from "~/lib/analytics/use-analytics";
+import { track, useTrackPageView } from "~/lib/analytics";
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { getPhotoLayout } from "~/shared/lib/photo-layout";
 import { responsivePhotoSource } from "~/shared/lib/photo-url";
@@ -27,7 +26,7 @@ export function HighlightsPage() {
   useTrackPageView("highlights_view");
 
   function handleSelectDish(dish: MenuDishViewModel, trigger: HTMLButtonElement) {
-    track("dish_opened", { dish_id: dish.rowKey, dish_name: dish.name, source: "highlights" });
+    track("dish_opened", { item: dish.rowKey, source: "highlights" });
     dishParam.open(dish, trigger);
   }
 

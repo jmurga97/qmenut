@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { menuSectionElementId } from "~/features/menu/components/menu-section-id";
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 
 import type { RefObject } from "react";
 import type { MenuSectionViewModel } from "~/shared/public-menu/menu-view-model";
@@ -84,16 +84,7 @@ export function MenuCategoryNav({ scrollContainerRef, sections }: MenuCategoryNa
       if (activeIndex <= deepestIndexRef.current) return;
 
       deepestIndexRef.current = activeIndex;
-      const section = sections.find((candidate) => candidate.id === nextId);
-
-      if (!section) return;
-
-      track("menu_category_reached", {
-        category: section.label,
-        category_id: section.id,
-        position: activeIndex + 1,
-        total: sections.length,
-      });
+      track("menu_category_reached");
     };
 
     const scheduleActiveCategoryUpdate = () => {
@@ -130,7 +121,7 @@ export function MenuCategoryNav({ scrollContainerRef, sections }: MenuCategoryNa
           value={section.id}
           active={section.id === activeId}
           onQmSelect={() => {
-            track("menu_category_selected", { category: section.label, category_id: section.id });
+            track("menu_category_selected");
             scrollToMenuSection(index);
           }}
         >

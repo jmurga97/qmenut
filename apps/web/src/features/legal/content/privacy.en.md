@@ -22,7 +22,7 @@ The **QMenut** platform ({{operatorLegalName}}, tax ID {{operatorLegalTaxId}}) p
 
 ## 4. Cookie-free analytics
 
-To understand which dishes and sections attract the most interest, **PostHog** (PostHog EU, with data hosted in the European Union) is used anonymously: without cookies, without analytic storage on your device, and without identifying you across visits. Each page load uses a random, short-lived identifier kept only in memory; recorded events are not associated with your identity.
+To understand which dishes and sections attract the most interest, this website counts anonymous actions (for example, that a dish was opened) with **Cloudflare Workers Analytics Engine**: without cookies, without analytic storage on your device, and without any visitor identifier. Each action is stored only with the dish, promotion or button, the language, and whether you came from the QR code or the installed app; never your IP address or identity.
 
 ## 5. Legal basis
 
@@ -36,8 +36,7 @@ To understand which dishes and sections attract the most interest, **PostHog** (
 Data is not disclosed to third parties except where legally required. The following providers act as processors:
 
 - QMenut — digital-menu platform.
-- Cloudflare, Inc. — hosting and content delivery network.
-- PostHog EU — anonymous, cookie-free analytics (data hosted in the EU).
+- Cloudflare, Inc. — hosting, content delivery network, and anonymous, cookie-free analytics.
 - Google LLC — provider of public Google Maps reviews when the establishment enables this feature.
 - Email delivery provider — transactional messages (e.g. access codes).
 

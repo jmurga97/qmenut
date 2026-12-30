@@ -4,7 +4,7 @@ import * as Sentry from "@sentry/cloudflare";
 import { parseEnv } from "@/config/env";
 
 import { getRestaurantAnalyticsSnapshot } from "../get-restaurant-analytics-snapshot";
-import { syncAnalyticsFromPostHog } from "../sync-analytics";
+import { rollUpAnalytics } from "../roll-up-analytics";
 import { buildDigestEmailData } from "./build-digest-email-data";
 import {
   advanceDigestAnchor,
@@ -176,14 +176,19 @@ export async function dispatchDueDigest({
   return { ...result, periodEndDay };
 }
 
-/** Sincroniza agregados y procesa todos los reintentos elegibles en cada Cron Trigger diario. */
+/** Agrega los eventos de la carta y procesa todos los reintentos elegibles en cada Cron Trigger diario. */
 export async function runAnalyticsDailyJob(rawEnv: EnvBindings): Promise<void> {
-  const sync = await syncAnalyticsFromPostHog(rawEnv);
   const env = parseEnv(rawEnv);
+  const nowMs = Date.now();
+  // Un digest nuevo necesita datos completos: si la agregación falla, solo se reintentan entregas existentes.
+  let scheduleNewPeriod = true;
 
-  if (sync.status === "failed") {
-    console.error(`[analytics] sincronización fallida (${sync.errorCode}); se reintentan entregas existentes`);
+  try {
+    await rollUpAnalytics({ analytics: env.ANALYTICS_SQL, db: createDb(env.DB), nowMs });
+  } catch (error) {
+    Sentry.captureException(error, { tags: { module: "analytics-rollup" } });
+    scheduleNewPeriod = false;
   }
 
-  await dispatchDueDigest({ env, nowMs: Date.now(), scheduleNewPeriod: sync.status === "success" });
+  await dispatchDueDigest({ env, nowMs, scheduleNewPeriod });
 }

@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import { MenuCategoryNav } from "~/features/menu/components/menu-content/menu-category-nav";
 import { MenuFeatured } from "~/features/menu/components/menu-content/menu-featured";
 import { MenuSection } from "~/features/menu/components/menu-content/menu-section";
-import { track } from "~/lib/analytics/posthog";
-import { useTrackPageView } from "~/lib/analytics/use-analytics";
+import { track, useTrackPageView } from "~/lib/analytics";
 import { usePublicRouteLayout } from "~/shared/components/public-route-layout/public-route-layout-context";
 import { useMenuContent } from "~/shared/public-menu/menu-content-context";
 import { MenuDishModal } from "~/shared/public-menu/menu-dish-modal";
@@ -22,16 +21,14 @@ export function MenuPage() {
   const dishes = content ? [content.featured, ...content.sections.flatMap((section) => section.dishes)] : null;
   const dishParam = useDishParam(dishes?.filter((dish) => dish !== null) ?? null);
 
-  useTrackPageView("menu_view", {
-    from_qr: utmSource === "qr",
-  });
+  useTrackPageView("menu_view", utmSource === "qr" ? "qr" : undefined);
 
   if (!tenant || !content) {
     return null;
   }
 
   function handleSelectDish({ dish, source, trigger }: SelectDishInput) {
-    track("dish_opened", { dish_id: dish.rowKey, dish_name: dish.name, source });
+    track("dish_opened", { item: dish.rowKey, source });
     dishParam.open(dish, trigger);
   }
 

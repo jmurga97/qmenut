@@ -124,4 +124,4 @@ the simulated page (no Stripe network calls in CI).
 - Partial refunds, disputes and payouts live in the restaurant's Stripe dashboard.
 - Card holds last about 7 days, so same-day pickup is safe; scheduling further ahead would need
   capture at checkout instead.
-- The PostHog → D1 sync runs only in production, so the funnel stays empty on dev.
+- Menu events are recorded only in production, so the funnel stays empty on dev.

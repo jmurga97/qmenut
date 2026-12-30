@@ -1,18 +1,17 @@
-import type {
-  BranchShare,
-  ChannelTotals,
-  HourLoad,
-  LanguageShare,
-  TopDish,
-  TopPromotion,
-} from "@qmenut/db/repositories/restaurant-analytics.repository";
+/** Modelo del snapshot que comparten la página de analítica del admin y el resumen quincenal. */
 
-/** Modelo interno del resumen quincenal; el futuro endpoint de admin reutilizará esto. */
+export interface RankedItem {
+  id: string;
+  name: string | null;
+  count: number;
+}
 
-export interface DishEngagement extends TopDish {
+export interface DishEngagement extends RankedItem {
   /** Aperturas del plato divididas por cargas de carta del periodo. */
   openRatePerLoad: number;
 }
+
+export const CONTACT_CHANNELS = ["map", "phone", "social", "whatsapp"] as const;
 
 export interface MenuEngagement {
   topDishes: DishEngagement[];
@@ -22,18 +21,14 @@ export interface MenuEngagement {
   featuredOpens: number;
   sectionOpens: number;
   categoriesReached: number;
-  categoriesSelected: number;
-  maxDepthPosition: number | null;
   promotionOpensTotal: number;
-  topPromotions: TopPromotion[];
+  topPromotions: RankedItem[];
 }
 
 export interface ContactPwaUsage {
-  contactActions: ChannelTotals;
+  contactActions: Record<(typeof CONTACT_CHANNELS)[number], number>;
   contactActionsTotal: number;
   pwaInstalls: number;
-  pwaPromptAccepted: number;
-  pwaPromptDismissed: number;
 }
 
 export interface LoyaltyView {
@@ -60,18 +55,37 @@ export interface RewardsView {
   stampsBalanceTotal: number;
 }
 
+export interface PickupView {
+  orders: number;
+  /** Suma de los pedidos entregados, en unidades menores. */
+  sales: number;
+  salesByPayment: RankedItem[];
+  averageTicket: number | null;
+  ordersPerLoad: number | null;
+  medianMinutesToAccept: number | null;
+  outcomes: Record<"collected" | "notCollected" | "cancelled" | "rejected" | "expired", number>;
+  buyers: number;
+  /** Compradores del periodo que ya habían pedido antes. */
+  returningBuyers: number;
+  topDishes: RankedItem[];
+  peakHours: RankedItem[];
+  /** Embudo anónimo: visitas que llegaron a cada paso. El último paso, los pedidos, es `orders`. */
+  funnel: { added: number; openedCart: number; submitted: number };
+}
+
 export interface RestaurantAnalyticsPeriod {
   loads: number;
-  ephemeralVisits: number;
   qrLoadShare: number;
   standaloneShare: number;
-  languages: LanguageShare[];
-  branches: BranchShare[];
-  peakHours: HourLoad[];
+  languages: RankedItem[];
+  branches: RankedItem[];
+  peakHours: RankedItem[];
   menu: MenuEngagement;
   contactPwa: ContactPwaUsage;
   loyalty: LoyaltyView;
   rewards: RewardsView;
+  /** Null si ninguna sucursal tiene pedidos activados. */
+  pickup: PickupView | null;
 }
 
 export type MetricTrend =

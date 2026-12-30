@@ -18,7 +18,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { track } from "~/lib/analytics/posthog";
+import { track } from "~/lib/analytics";
 import { useAppTrpc } from "~/shared/hooks/use-app-trpc";
 import { Quantity } from "~/shared/ordering/cart";
 import { handedOver, isRecord, saveLocal, useCart, useLocal, useSavedOrders } from "~/shared/ordering/cart-state";
@@ -324,7 +324,6 @@ export function Checkout() {
     saved.save({ token, number: number ?? undefined, pickupAt });
     saveLocal(historyKey, history);
     if (checkoutUrl) return goToCheckout({ url: checkoutUrl, key, handed: { token, items: cart.items } });
-    track("order_sent", { payment_option: option });
     saveLocal(key, []);
     void navigate({ to: "/{-$locale}/pedido/$token", params: { locale, token }, replace: true });
   }
@@ -339,7 +338,7 @@ export function Checkout() {
     const contact = { name: field("name"), phone: field("phone"), email: field("email") };
     const history = data.has("remember") ? { contact } : null;
     setMessage("");
-    track("checkout_started", { payment_option: option });
+    track("checkout_started");
     place.mutate(
       {
         host,
