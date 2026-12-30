@@ -47,12 +47,12 @@ The Instantly email campaigns were removed on 2026-12-30. Their tables (`referra
 - Participant links: 32 random bytes in the URL fragment, SHA-256 stored, single use (`used_at` set atomically), verify 24 h, access 1 h. The page exchanges a link only on a tap, because email scanners open links. Sessions are an HttpOnly cookie on the referrals host for 30 days.
 - `REFERRAL_DELIVERY=simulate` (local, dev): access links are printed to the API log. Live, the API emails them (`referralAccessEmail`).
 
-## Frontend
+## Frontend (`../qmenut-ops`)
 
-| App                                                  | Routes                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `apps/lab` (`lab.qmenut.app`, port 5175)             | `/` overview · `/referrals`, `/referrals/$id` · `/payouts` · `/announcements`          |
-| `apps/referrals` (`referidos.qmenut.app`, port 5176) | `/` public offer · `/acceso` link exchange and request · `/mis-referidos` private page |
+| App                                                                | Routes                                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `../qmenut-ops/apps/lab` (`lab.qmenut.app`, port 5175)             | `/` overview · `/referrals`, `/referrals/$id` · `/payouts` · `/announcements`          |
+| `../qmenut-ops/apps/referrals` (`referidos.qmenut.app`, port 5176) | `/` public offer · `/acceso` link exchange and request · `/mis-referidos` private page |
 
 Both are Vite SPAs whose Worker serves the assets and proxies `/trpc` to the API through a service binding (Vite's proxy locally), so no API origin or CORS is involved.
 
@@ -63,8 +63,8 @@ Lab `/referrals` also lists the verified participants.
 ```bash
 bun run --cwd apps/api db:migrate:local
 bun run --cwd apps/api dev
-bun run --cwd apps/lab dev
-bun run --cwd apps/referrals dev
+bun run --cwd ../qmenut-ops/apps/lab dev
+bun run --cwd ../qmenut-ops/apps/referrals dev
 ```
 
 Lab opens as `lab@qmenut.local`. Verify and access links appear in the API log as `[referrals] simulated email`.

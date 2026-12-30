@@ -1,8 +1,8 @@
 import { createDb } from "@qmenut/db/client";
-import * as Sentry from "@sentry/cloudflare";
 
 import { parseEnv } from "@/config/env";
 import { sendEmail } from "@/lib/email/email";
+import { captureException } from "@/lib/observability";
 
 import { getRestaurantAnalyticsSnapshot } from "../get-restaurant-analytics-snapshot";
 import { syncAnalyticsFromPostHog } from "../sync-analytics";
@@ -58,7 +58,7 @@ async function loadSnapshot(
         to: recipient.periodEndDay,
       });
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "analytics-digest" } });
+      captureException(error, { module: "analytics-digest" });
       return null;
     }
   })();
@@ -106,7 +106,7 @@ async function deliverToRecipient(context: DispatchContext, recipient: DigestRec
       sentAtMs: Date.now(),
     });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "analytics-digest" } });
+    captureException(error, { module: "analytics-digest" });
     await failDelivery({ context, recipient, errorCode: "UNEXPECTED_ERROR" });
   }
 }

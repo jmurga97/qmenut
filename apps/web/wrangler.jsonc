@@ -31,8 +31,6 @@
     // Local `vite dev` uses this top-level env; the 24h HTML edge cache persists to
     // apps/api/.wrangler/state and would otherwise hide every UI edit until it expires.
     "DISABLE_EDGE_CACHE": "true",
-    "SENTRY_DSN": "",
-    "SENTRY_ENVIRONMENT": "local",
   },
   "observability": {
     "enabled": true,
@@ -61,8 +59,6 @@
       "vars": {
         "ALLOW_INDEXING": "false",
         "DISABLE_EDGE_CACHE": "true",
-        "SENTRY_DSN": "https://69120b8a5d45193dac3ca3acb95fce42@o4511851717394432.ingest.de.sentry.io/4511869342777424",
-        "SENTRY_ENVIRONMENT": "development",
         "TEMPLATE_PREVIEW": "true",
       },
       "observability": {
@@ -88,11 +84,12 @@
       ],
       "vars": {
         "ALLOW_INDEXING": "true",
-        "SENTRY_DSN": "https://69120b8a5d45193dac3ca3acb95fce42@o4511851717394432.ingest.de.sentry.io/4511869342777424",
-        "SENTRY_ENVIRONMENT": "production",
       },
       "observability": {
         "enabled": true,
+        // Emails and tokens can travel in query strings.
+        "redact_query_string": true,
+        "issues": { "enabled": true },
       },
       "version_metadata": {
         "binding": "CF_VERSION_METADATA",

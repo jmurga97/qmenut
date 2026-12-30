@@ -1,9 +1,9 @@
 import { createDb } from "@qmenut/db/client";
 import { analyticsSyncState, branches, dishes, restaurants } from "@qmenut/db/schema";
-import * as Sentry from "@sentry/cloudflare";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { parseEnv } from "@/config/env";
+import { captureException } from "@/lib/observability";
 
 import {
   fetchCategoryActivity,
@@ -286,18 +286,14 @@ export async function syncAnalyticsFromPostHog(rawEnv: EnvBindings): Promise<Syn
     await markSuccess({ db, completedAt: nowMs, lastDay: yesterday });
 
     if (skipped > 0) {
-      Sentry.captureMessage("Analytics sync skipped invalid aggregate rows", {
-        level: "warning",
-        extra: { skipped },
-        tags: { module: "analytics-sync" },
-      });
+      console.log("Analytics sync skipped invalid aggregate rows", { skipped, module: "analytics-sync" });
     }
 
     return { status: "success", mode, days, skippedInvalidEvents: skipped };
   } catch (error) {
     const errorCode = error instanceof PostHogQueryError ? error.code : "UNEXPECTED_ERROR";
 
-    Sentry.captureException(error, { tags: { errorCode, module: "analytics-sync" } });
+    captureException(error, { errorCode, module: "analytics-sync" });
     await markFailure({ db, errorCode, failedAt: nowMs });
 
     return { status: "failed", mode, days, errorCode, skippedInvalidEvents: 0 };

@@ -9,12 +9,12 @@ import {
 } from "@qmenut/db/repositories/admin-users.repository";
 import { getRestaurantById } from "@qmenut/db/repositories/restaurants.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { userInviteEmail } from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 import { featureProcedure, router } from "../../trpc/trpc";
 import { requirePermission } from "../admin-tenant/require-permission";
 
@@ -65,7 +65,7 @@ async function sendInvite(env: RuntimeEnv, email: Parameters<typeof sendEmail>[1
     await sendEmail(env, email);
     return { errorCode: null };
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "user-invite" } });
+    captureException(error, { module: "user-invite" });
     return { errorCode: "EMAIL_SEND_FAILED" };
   }
 }

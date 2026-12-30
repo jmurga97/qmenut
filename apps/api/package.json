@@ -28,7 +28,6 @@
     "@qmenut/db": "workspace:*",
     "@qmenut/permissions": "workspace:*",
     "@qmenut/ui": "workspace:*",
-    "@sentry/cloudflare": "^11.10.0",
     "@trpc/server": "11.22.1",
     "drizzle-orm": "0.45.4",
     "stripe": "23.1.0",

@@ -19,17 +19,13 @@ expose a restaurant-selected VES display rate.
 The production entry point is `apps/web/src/app/server.ts`, which implements the
 Cloudflare `fetch(request, env, ctx)` contract in this order:
 
-1. `Sentry.withSentry` creates request-scoped Sentry instrumentation.
-2. `/trpc` is proxied to the `API_WORKER` service binding. When the binding is absent, the
+1. `/trpc` is proxied to the `API_WORKER` service binding. When the binding is absent, the
    local HTTP API is used instead.
-3. `serveWithEdgeCache` handles eligible public routes.
-4. TanStack Start's `handler.fetch` renders the response.
+2. `serveWithEdgeCache` handles eligible public routes.
+3. TanStack Start's `handler.fetch` renders the response.
 
-Keep this order. The comment in `server.ts` is deliberate: TanStack converts many
-rendering exceptions into 5xx responses before the outer Worker wrapper can observe the
-exception, so the entry point also captures returned 5xx responses.
-
-The Worker itself is wrapped with `Sentry.withSentry`.
+Keep this order. TanStack converts many rendering exceptions into 5xx responses; Workers Issues
+records every 5xx the Worker returns, so the entry point doesn't log them itself.
 
 `@lit-labs/ssr-react/enable-lit-ssr.js` must remain the first import in both the server
 and the client entry points. The server build uses its Node export to patch React element

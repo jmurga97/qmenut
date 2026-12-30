@@ -128,7 +128,6 @@
     "POSTHOG_API_HOST": "https://eu.posthog.com",
     "STRIPE_PRICE_BUSINESS": "price_1UTdrtEnGfbzQ006IAt889AX",
     "NODE_ENV": "production",
-    "SENTRY_DSN": "",
     // Local: referral links printed to the API log.
     "REFERRAL_DELIVERY": "simulate",
     "REFERRALS_APP_URL": "http://localhost:5176",
@@ -283,7 +282,6 @@
         "ACCESS_TEAM_DOMAIN": "murga-ing.cloudflareaccess.com",
         "ACCESS_LAB_AUD": "a9cb8883a8821bd7bdeaf3e087d1dda978df778845bed1018c4126c966c93152",
         "LAB_STAFF_EMAILS": "juanmurga97@gmail.com,murgapja@pm.me,mariagabrielaroncal@gmail.com",
-        "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",
       },
     },
     "production": {
@@ -414,6 +412,9 @@
       },
       "observability": {
         "enabled": true,
+        // Emails and tokens can travel in query strings.
+        "redact_query_string": true,
+        "issues": { "enabled": true },
       },
       "vars": {
         "ALLOWED_ORIGINS": "https://admin.qmenut.app,https://qmenut.app,https://www.qmenut.app",
@@ -424,7 +425,6 @@
         "POSTHOG_API_HOST": "https://eu.posthog.com",
         "STRIPE_PRICE_BUSINESS": "price_1UTdzTEnGfbzQ006CLj9ITVk",
         "NODE_ENV": "production",
-        "SENTRY_DSN": "https://b201dd7421ecf64b6b7c2f073bae0cf0@o4511851717394432.ingest.de.sentry.io/4511956009943120",
         "DEV_FIXED_OTP": "false",
         "MSG_PRODUCT_ID": "qmenut",
         "REFERRAL_DELIVERY": "live",

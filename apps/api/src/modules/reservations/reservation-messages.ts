@@ -1,9 +1,9 @@
 import { formatMinute } from "@qmenut/db/domain/local-time";
 import { listReservationMessages } from "@qmenut/db/repositories/reservations.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { sendEmail } from "../../lib/email/email";
 import { reservationEmail } from "../../lib/email/guest-emails";
+import { captureException } from "../../lib/observability";
 import { emitNotification } from "../notifications/emit-notification";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -50,7 +50,7 @@ async function emailGuest({
     });
     await sendEmail(env, { to: message.guestEmail, ...email });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "reservation-messages", kind } });
+    captureException(error, { module: "reservation-messages", kind });
   }
 }
 
@@ -113,6 +113,6 @@ export async function announceReservations({
       await Promise.all(messages.map((message) => announce({ db, env, message, event })));
     }
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "reservation-messages", kind: event.kind } });
+    captureException(error, { module: "reservation-messages", kind: event.kind });
   }
 }

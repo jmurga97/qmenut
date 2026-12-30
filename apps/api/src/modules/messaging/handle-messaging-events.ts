@@ -1,7 +1,8 @@
 import { createDb } from "@qmenut/db/client";
 import { insertMessagingEvent } from "@qmenut/db/repositories/messaging-events.repository";
-import * as Sentry from "@sentry/cloudflare";
 import { z } from "zod";
+
+import { captureException } from "../../lib/observability";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 import type { NewMessagingEvent } from "@qmenut/db/repositories/messaging-events.repository";
@@ -58,7 +59,7 @@ export async function handleMessagingEvents(batch: MessageBatch, env: RuntimeEnv
     const event = parseEvent(message.body);
 
     if (!event) {
-      Sentry.captureMessage("Evento de mensajería no válido", { tags: { module: "messaging-events" } });
+      console.error("Evento de mensajería no válido", { module: "messaging-events" });
       message.ack();
       continue;
     }
@@ -67,7 +68,7 @@ export async function handleMessagingEvents(batch: MessageBatch, env: RuntimeEnv
       await insertMessagingEvent({ db, event: toRow(event) });
       message.ack();
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "messaging-events" } });
+      captureException(error, { module: "messaging-events" });
       message.retry({ delaySeconds: 30 });
     }
   }

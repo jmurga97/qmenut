@@ -9,7 +9,7 @@ Open items before public launch. Delete a line when it is done.
 
 ## Before public traffic
 
-- [ ] **Security headers.** `apps/web/public/_headers` only sets asset caching. Add CSP, `X-Content-Type-Options`, `Referrer-Policy`, HSTS for the Sentry, PostHog, font and image origins in use.
+- [ ] **Security headers.** `apps/web/public/_headers` only sets asset caching. Add CSP, `X-Content-Type-Options`, `Referrer-Policy`, HSTS for the PostHog, font and image origins in use.
 - [ ] **Open Graph fallback.** Tenants without a branch photo all share `og-default.png`.
 - [ ] **Backups.** Write down the D1 Time Travel / export policy and schedule a tested export + restore of `TENANT_THEME` KV.
 - [ ] **Timezone at intake.** The tenant script defaults to `Europe/Madrid`; intake and admin must require the real zone outside Spain.

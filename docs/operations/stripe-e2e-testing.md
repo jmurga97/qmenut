@@ -45,7 +45,7 @@ Cloudflare › Workers & Pages › `qmenut-web-dev` › Settings › Domains & R
 ### 1.2 Email del pase del Club
 
 El pase lo envía la propia API (`clubPassEmail`). Si el envío falla, el alta funciona igual (Stripe redirige al
-pase) y el fallo queda en Sentry. En local no se entrega: Wrangler lo escribe en el log.
+pase) y el fallo queda en Cloudflare Observability. En local no se entrega: Wrangler lo escribe en el log.
 
 ### 1.3 Restaurante
 

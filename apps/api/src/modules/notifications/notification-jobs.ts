@@ -6,11 +6,11 @@ import {
   deletePushDeviceById,
   getPushDelivery,
 } from "@qmenut/db/repositories/notifications.repository";
-import * as Sentry from "@sentry/cloudflare";
 import { z } from "zod";
 
 import { getNotificationEvent, getVapidKeys } from "./events";
 import { REDEMPTION_TTL_MS } from "../../lib/loyalty/token";
+import { captureException } from "../../lib/observability";
 import { sendWebPush } from "../../lib/web-push";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -80,7 +80,7 @@ async function deliverPush({
     return;
   } else if (result.status >= 400) {
     // A rejected VAPID key or payload fails the same way on every retry.
-    Sentry.captureMessage(`Push rejected with ${result.status}`, { tags: { module: "notifications-push" } });
+    console.error(`Push rejected with ${result.status}`, { module: "notifications-push" });
   }
 
   message.ack();
@@ -94,7 +94,7 @@ export async function consumePushMessages(batch: MessageBatch, env: RuntimeEnv):
     try {
       await deliverPush({ db, vapid, message });
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "notifications-push" } });
+      captureException(error, { module: "notifications-push" });
       message.retry({ delaySeconds: DEFAULT_RETRY_SECONDS });
     }
   }
@@ -112,6 +112,6 @@ export async function runNotificationMaintenance(env: RuntimeEnv): Promise<void>
     await expireStaleRedemptions({ db, olderThanMs: REDEMPTION_TTL_MS });
     await acceptOverdueStampRequests({ db });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "notifications-maintenance" } });
+    captureException(error, { module: "notifications-maintenance" });
   }
 }

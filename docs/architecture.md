@@ -13,9 +13,12 @@ flowchart LR
   subgraph qmenut
     web["apps/web<br/>qmenut-web<br/>SSR, Host → tenant"]
     admin["apps/admin<br/>qmenut-admin<br/>static SPA"]
+    api["apps/api<br/>qmenut-api<br/>tRPC · auth · webhooks"]
+  end
+
+  subgraph qmenut_ops[qmenut-ops]
     lab["apps/lab<br/>qmenut-lab<br/>staff SPA, Access"]
     referrals["apps/referrals<br/>qmenut-referrals<br/>public SPA"]
-    api["apps/api<br/>qmenut-api<br/>tRPC · auth · webhooks"]
     landing["apps/landing<br/>qmenut-landing<br/>Astro SSR"]
   end
 
@@ -38,14 +41,14 @@ flowchart LR
   image --> r2[(R2 qmenut-media)]
 ```
 
-| Worker             | Reads / writes                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `qmenut-web`       | One Worker for every tenant domain. Reads `TENANT_THEME` directly, everything else via `API_WORKER`. |
-| `qmenut-api`       | Only Worker that touches D1 and writes `TENANT_THEME` (`src/lib/theme/tenant-theme-store.ts`).       |
-| `qmenut-admin`     | Static assets with SPA fallback. Calls `api.qmenut.app` cross-origin with cookies.                   |
-| `qmenut-lab`       | Staff SPA behind Cloudflare Access; proxies `/trpc` to the API. [Referrals](domains/referrals.md).   |
-| `qmenut-referrals` | Public referral SPA; proxies `/trpc` to the API.                                                     |
-| `qmenut-landing`   | Standalone marketing site. Production only.                                                          |
+| Worker             | Reads / writes                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `qmenut-web`       | One Worker for every tenant domain. Reads `TENANT_THEME` directly, everything else via `API_WORKER`.                   |
+| `qmenut-api`       | Only Worker that touches D1 and writes `TENANT_THEME` (`src/lib/theme/tenant-theme-store.ts`).                         |
+| `qmenut-admin`     | Static assets with SPA fallback. Calls `api.qmenut.app` cross-origin with cookies.                                     |
+| `qmenut-lab`       | In `../qmenut-ops`. Staff SPA behind Cloudflare Access; proxies `/trpc` to the API. [Referrals](domains/referrals.md). |
+| `qmenut-referrals` | In `../qmenut-ops`. Public referral SPA; proxies `/trpc` to the API.                                                   |
+| `qmenut-landing`   | In `../qmenut-ops`. Standalone marketing site. Production only.                                                        |
 
 Rules:
 
@@ -57,7 +60,7 @@ Rules:
 
 ## API Worker
 
-`apps/api/src/index.ts` exports three handlers, wrapped in `Sentry.withSentry`:
+`apps/api/src/index.ts` exports three handlers:
 
 ```mermaid
 flowchart TD
@@ -159,8 +162,8 @@ flowchart TD
 | Concern    | Tool                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
 | Packages   | Bun workspaces, `bun.lock`. No npm/pnpm/yarn.                                                        |
-| Tasks      | `bun run --filter '*'`: `dev`, `build`, `check` (`bun check` + `db:check`; landing `astro check`).   |
-| Format     | `bun fmt` (`prettier.config.js`, `.prettierignore`). It hands `.astro` files to Prettier.            |
+| Tasks      | `bun run --filter '*'`: `dev`, `build`, `check` (`bun check` + `db:check`).                          |
+| Format     | `bun fmt` (`prettier.config.js`, `.prettierignore`).                                                 |
 | Lint       | `bun lint`, type-aware, no warnings (`.oxlintrc.jsonc`). Negative fixtures: `bun run lint:fixtures`. |
 | Unit tests | `bun run test` (`apps` and `packages`).                                                              |
 | E2E        | Playwright in `e2e/`. No CI. See [Testing](operations/testing.md).                                   |
@@ -174,9 +177,9 @@ flowchart TD
 | 5173 | Web (Vite dev)              |
 | 4011 | Web (production build, E2E) |
 | 5174 | Admin                       |
-| 5175 | Lab                         |
-| 5176 | Referrals                   |
-| 4321 | Landing                     |
+| 5175 | Lab (`../qmenut-ops`)       |
+| 5176 | Referrals (`../qmenut-ops`) |
+| 4321 | Landing (`../qmenut-ops`)   |
 
 ## Key files
 

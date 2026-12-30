@@ -1,8 +1,8 @@
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 
 import { referralAccessEmail } from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 
@@ -23,7 +23,7 @@ export async function sendAccessLink({ env, to, purpose, url }: AccessLinkInput)
   try {
     await sendEmail(env, { to, ...referralAccessEmail({ purpose, url }) });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "referrals" } });
+    captureException(error, { module: "referrals" });
     throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "No pudimos enviar el correo. Inténtalo de nuevo." });
   }
 }

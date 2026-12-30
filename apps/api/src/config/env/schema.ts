@@ -200,7 +200,6 @@ export const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
   STRIPE_PRICE_BUSINESS: z.string().min(1),
   ADMIN_APP_URL: z.url(),
-  SENTRY_DSN: z.string().trim().optional(),
   GOOGLE_PLACES_API_KEY: optionalSecret,
   NODE_ENV: nodeEnvSchema.default("development"),
   NOTIFICATIONS_QUEUE: z.custom<Queue<PushMessage>>(

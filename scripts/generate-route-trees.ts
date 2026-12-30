@@ -39,16 +39,16 @@ const TARGETS: readonly RouterAppTarget[] = [
       target: "react",
     },
   },
-  ...(["admin", "lab", "referrals"] as const).map((app) => ({
+  {
     anchorPackage: "@tanstack/router-plugin/package.json",
-    appDir: join(rootDirectory, "apps", app),
+    appDir: join(rootDirectory, "apps/admin"),
     config: {
       autoCodeSplitting: true,
       generatedRouteTree: "./src/app/route-tree.gen.ts",
       routesDirectory: "./src/app/routes",
       target: "react",
     },
-  })),
+  },
 ];
 
 function loadRouterGenerator(target: RouterAppTarget): RouterGeneratorModule {

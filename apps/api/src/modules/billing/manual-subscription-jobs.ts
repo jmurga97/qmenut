@@ -6,11 +6,11 @@ import {
   listManualSubscriptionsEnding,
   listPendingExpiryNotices,
 } from "@qmenut/db/repositories/trials.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { syncBasicThemeFlag } from "./sync-subscription-state";
 import { planNoticeEmail } from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 import { bumpPublicContentVersionForBranch } from "../../lib/public-content-version";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -91,7 +91,7 @@ export async function runManualSubscriptionJobs(env: RuntimeEnv): Promise<void> 
     try {
       await job();
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "manual-subscriptions" } });
+      captureException(error, { module: "manual-subscriptions" });
     }
   }
 
@@ -99,7 +99,7 @@ export async function runManualSubscriptionJobs(env: RuntimeEnv): Promise<void> 
     try {
       await finishExpiry({ env, db, row });
     } catch (error) {
-      Sentry.captureException(error, { tags: { module: "manual-subscriptions" } });
+      captureException(error, { module: "manual-subscriptions" });
     }
   }
 }

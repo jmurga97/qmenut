@@ -3,9 +3,9 @@ import {
   listPushTargetIds,
   markNotificationsHandled,
 } from "@qmenut/db/repositories/notifications.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { getVapidKeys, NOTIFICATION_EVENTS } from "./events";
+import { captureException } from "../../lib/observability";
 
 import type { NotificationType } from "./events";
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -42,7 +42,7 @@ export async function emitNotification({ db, env, event }: EmitNotificationInput
       );
     }
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "notifications", type: event.type } });
+    captureException(error, { module: "notifications", type: event.type });
   }
 }
 
@@ -51,6 +51,6 @@ export async function resolveNotifications(input: Parameters<typeof markNotifica
   try {
     await markNotificationsHandled(input);
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "notifications", type: input.type } });
+    captureException(error, { module: "notifications", type: input.type });
   }
 }

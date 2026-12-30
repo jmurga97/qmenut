@@ -1,11 +1,11 @@
 import { createDb } from "@qmenut/db/client";
 import { branchOrderingSettings as settings, orders } from "@qmenut/db/schema/ordering";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { and, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 
 import { announce } from "./messages";
 import { settle, sweepCheckout } from "./stripe-checkout";
+import { captureException } from "../../lib/observability";
 
 import type { OrderContext } from "./messages";
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -146,7 +146,7 @@ async function processDue(ctx: OrderContext, order: Order) {
     else if (order.status === "awaiting_payment") await sweepCheckout(ctx, order);
     else await transition(ctx, { order, action: "expire" });
   } catch (error) {
-    if (!(error instanceof TRPCError && error.code === "CONFLICT")) Sentry.captureException(error);
+    if (!(error instanceof TRPCError && error.code === "CONFLICT")) captureException(error, { module: "ordering" });
   }
 }
 export function runOrderingJobs(env: RuntimeEnv) {

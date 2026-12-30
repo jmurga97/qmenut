@@ -7,12 +7,12 @@ import {
   markIntakeUsed,
   submitIntake,
 } from "@qmenut/db/repositories/onboarding.repository";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { onboardingInviteEmail, onboardingSubmittedEmail } from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 import { labProcedure, publicProcedure, router } from "../../trpc/trpc";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -61,7 +61,7 @@ export const onboardingRouter = router({
     const notice = onboardingSubmittedEmail({ label: row.label, url: labUrl(ctx.env) });
     ctx.executionCtx.waitUntil(
       sendEmail(ctx.env, { to: row.createdBy, ...notice }).catch((error: unknown) =>
-        Sentry.captureException(error, { tags: { module: "onboarding-submitted" } }),
+        captureException(error, { module: "onboarding-submitted" }),
       ),
     );
     return { ok: true };

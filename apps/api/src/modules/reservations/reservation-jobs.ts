@@ -1,8 +1,8 @@
 import { createDb } from "@qmenut/db/client";
 import { anonymizeOldReservations, claimDueReminders } from "@qmenut/db/repositories/reservations.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { announceReservations } from "./reservation-messages";
+import { captureException } from "../../lib/observability";
 
 import type { RuntimeEnv } from "../../config/env/schema";
 
@@ -10,7 +10,7 @@ async function runStep(step: string, run: () => Promise<unknown>): Promise<void>
   try {
     await run();
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "reservation-jobs", step } });
+    captureException(error, { module: "reservation-jobs", step });
   }
 }
 

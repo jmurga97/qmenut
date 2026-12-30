@@ -1,8 +1,8 @@
 import { branchOrdering } from "@qmenut/db/repositories/ordering.repository";
-import * as Sentry from "@sentry/cloudflare";
 
 import { sendEmail } from "../../lib/email/email";
 import { orderEmail } from "../../lib/email/guest-emails";
+import { captureException } from "../../lib/observability";
 import { emitNotification, resolveNotifications } from "../notifications/emit-notification";
 
 import type { RuntimeEnv } from "../../config/env/schema";
@@ -103,6 +103,6 @@ export async function announce(
     });
     await sendEmail(env, { to, ...email });
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "ordering" } });
+    captureException(error, { module: "ordering" });
   }
 }

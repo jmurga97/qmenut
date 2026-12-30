@@ -3,11 +3,11 @@ import { upsertImageVariantsStatements } from "@qmenut/db/repositories/image-var
 import { branchPhotos, branches } from "@qmenut/db/schema/branches";
 import { imageAssignments } from "@qmenut/db/schema/images";
 import { categories, dishes } from "@qmenut/db/schema/menu";
-import * as Sentry from "@sentry/cloudflare";
 import { and, eq, exists, isNull, lte, not, or, sql } from "drizzle-orm";
 
 import { buildImageVariantCatalogEntries } from "./image-variant-catalog";
 import { getImageUpload } from "./image-worker.client";
+import { captureException } from "../../lib/observability";
 import { bumpPublicContentVersion } from "../../lib/theme/tenant-theme-store";
 
 import type { VerifiedImageManifest } from "./image-worker.client";
@@ -201,7 +201,7 @@ export async function publishPendingImages(env: RuntimeEnv): Promise<void> {
   );
   for (const result of results) {
     if (result.status === "rejected") {
-      Sentry.captureException(result.reason, { tags: { module: "image-publication" } });
+      captureException(result.reason, { module: "image-publication" });
     }
   }
 }

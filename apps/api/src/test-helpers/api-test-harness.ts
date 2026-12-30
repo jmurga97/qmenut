@@ -325,7 +325,6 @@ function createTestEnv({
     STRIPE_WEBHOOK_SECRET: "whsec_test_billing_secret",
     STRIPE_PRICE_BUSINESS: "price_test_business",
     ADMIN_APP_URL: "https://admin.qmenut.app",
-    SENTRY_DSN: undefined,
     GOOGLE_PLACES_API_KEY: undefined,
     NODE_ENV: "test",
     NOTIFICATIONS_QUEUE: createFakeQueue(queuedPushes),

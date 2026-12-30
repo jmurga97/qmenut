@@ -1,7 +1,6 @@
 import { normalizeTenantHost } from "@qmenut/db/domain/tenant";
 import { createSignupTenant, hasAnyMembership, isHostTaken } from "@qmenut/db/repositories/trials.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -9,6 +8,7 @@ import { createAuth, sendSignupCode } from "../../auth/create-auth";
 import { FOUNDER_SLOTS, founderSlotsLeft } from "../../lib/billing/founders";
 import { signupAlertEmail, welcomeEmail } from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
+import { captureException } from "../../lib/observability";
 import { bumpPublicContentVersion } from "../../lib/theme/tenant-theme-store";
 import { publicProcedure, router } from "../../trpc/trpc";
 import { syncBasicThemeFlag } from "../billing/sync-subscription-state";
@@ -219,7 +219,7 @@ export const signupRouter = router({
       Promise.all([
         sendEmail(ctx.env, { to: email, ...welcome }),
         sendEmail(ctx.env, { to: SIGNUP_ALERT_TO, ...alert }),
-      ]).catch((error: unknown) => Sentry.captureException(error, { tags: { module: "signup-emails" } })),
+      ]).catch((error: unknown) => captureException(error, { module: "signup-emails" })),
     );
     // First stop after sign-up: logo, cover photo and contact details.
     return { host, adminUrl: `${ctx.env.ADMIN_APP_URL}/branch?bienvenida=1` };

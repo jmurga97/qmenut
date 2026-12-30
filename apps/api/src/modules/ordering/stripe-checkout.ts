@@ -1,10 +1,10 @@
 import { nextNumber } from "@qmenut/db/repositories/ordering.repository";
 import { orders } from "@qmenut/db/schema/ordering";
-import * as Sentry from "@sentry/cloudflare";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 
 import { announce, orderPath } from "./messages";
+import { captureException } from "../../lib/observability";
 import { StripeProvider } from "../../lib/stripe/stripe-provider";
 
 import type { OrderContext } from "./messages";
@@ -125,7 +125,7 @@ export async function refreshCheckout(ctx: OrderContext, { order, token }: { ord
     const open = fresh?.status === "awaiting_payment" && session?.status === "open";
     return { order: fresh, checkoutUrl: open ? session.url : null };
   } catch (error) {
-    Sentry.captureException(error, { tags: { module: "ordering" } });
+    captureException(error, { module: "ordering" });
     return { order, checkoutUrl: null };
   }
 }
