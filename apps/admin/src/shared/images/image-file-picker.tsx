@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useId, useRef, useState } from "react";
 
 import { i18n } from "~/lib/i18n";

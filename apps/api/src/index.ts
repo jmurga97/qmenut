@@ -6,11 +6,11 @@ import { parseEnv } from "@/config/env";
 import { applyCorsHeaders, createOptionsResponse } from "@/http/cors";
 import { jsonResponse } from "@/http/json";
 import { captureException } from "@/lib/observability";
-import { publishPendingImages } from "@/modules/admin-images/image-finalization";
+import { handleLocalMediaRequest } from "@/modules/admin-images/serve-local-media.http";
+import { handleImageUpload } from "@/modules/admin-images/upload-image.http";
 import { runAnalyticsDailyJob } from "@/modules/analytics/digest/run-analytics-daily-job";
 import { handleStripeWebhook } from "@/modules/billing/handle-stripe-webhook";
 import { runManualSubscriptionJobs } from "@/modules/billing/manual-subscription-jobs";
-import { handleMessagingEvents } from "@/modules/messaging/handle-messaging-events";
 import { consumePushMessages, runNotificationMaintenance } from "@/modules/notifications/notification-jobs";
 import { runOrderingJobs } from "@/modules/ordering/lifecycle";
 import { connectWebhook } from "@/modules/payments/connect-webhook";
@@ -20,10 +20,10 @@ import { appRouter } from "@/trpc/router";
 
 import type { EnvBindings, RuntimeEnv } from "@/config/env/schema";
 
-export { ImageMaintenanceRpc } from "@/modules/admin-images/image-maintenance.rpc";
-
 const TRPC_ENDPOINT = "/trpc";
 const AUTH_PREFIX = "/api/auth";
+const IMAGE_UPLOAD_PREFIX = "/api/images/upload/";
+const LOCAL_MEDIA_PREFIX = "/media/";
 const STRIPE_WEBHOOK_PATH = "/webhooks/stripe";
 
 async function handleRequest({
@@ -49,6 +49,15 @@ async function handleRequest({
     return connectWebhook({ request, env, db: createDb(env.DB) });
   if (url.pathname === STRIPE_WEBHOOK_PATH && request.method === "POST") {
     return handleStripeWebhook({ request, env, db: createDb(env.DB) });
+  }
+
+  if (url.pathname.startsWith(IMAGE_UPLOAD_PREFIX) && request.method === "PUT") {
+    const uploadId = url.pathname.slice(IMAGE_UPLOAD_PREFIX.length);
+    return handleImageUpload({ request, env, db: createDb(env.DB), uploadId });
+  }
+
+  if (env.NODE_ENV !== "production" && url.pathname.startsWith(LOCAL_MEDIA_PREFIX) && request.method === "GET") {
+    return handleLocalMediaRequest({ env, pathname: url.pathname });
   }
 
   if (url.pathname.startsWith(AUTH_PREFIX)) {
@@ -107,7 +116,6 @@ export default {
       ctx.waitUntil(runJob("analytics-cron", () => runAnalyticsDailyJob(rawEnv)));
       ctx.waitUntil(runJob("manual-subscriptions", () => runManualSubscriptionJobs(env)));
     } else {
-      ctx.waitUntil(runJob("image-publication", () => publishPendingImages(env)));
       ctx.waitUntil(runJob("notifications-maintenance", () => runNotificationMaintenance(env)));
       ctx.waitUntil(runJob("reservation-jobs", () => runReservationJobs(env)));
       ctx.waitUntil(runJob("ordering", () => runOrderingJobs(env)));
@@ -116,8 +124,6 @@ export default {
   async queue(batch: MessageBatch, rawEnv: EnvBindings): Promise<void> {
     if (batch.queue.startsWith("qmenut-notifications")) {
       await consumePushMessages(batch, parseEnv(rawEnv));
-    } else if (batch.queue.startsWith("ming-msg-events-")) {
-      await handleMessagingEvents(batch, parseEnv(rawEnv));
     }
   },
 };

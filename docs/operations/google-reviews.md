@@ -10,10 +10,9 @@ menu cache, SSR data, or the service-worker cache.
 2. Create an API key, or reuse the one that already powers branch address autocomplete —
    both features share `GOOGLE_PLACES_API_KEY`.
 3. Restrict the key's API targets to **Places API (New)** only.
-4. Store it as `GOOGLE_PLACES_API_KEY` in each Worker environment:
+4. Store it as `GOOGLE_PLACES_API_KEY` on the production API Worker:
 
    ```bash
-   bun run --cwd apps/api wrangler secret put GOOGLE_PLACES_API_KEY --env development
    bun run --cwd apps/api wrangler secret put GOOGLE_PLACES_API_KEY --env production
    ```
 

@@ -1,4 +1,4 @@
-import { Badge } from "@jmurga97/components";
+import { Badge } from "@qmenut/components";
 import {
   createThemePreviewUpdateMessage,
   isThemePreviewReadyMessage,

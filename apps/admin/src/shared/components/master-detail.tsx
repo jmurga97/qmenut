@@ -1,4 +1,4 @@
-import { ConfirmAction } from "@jmurga97/components";
+import { ConfirmAction } from "@qmenut/components";
 import { Outlet, useBlocker, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 

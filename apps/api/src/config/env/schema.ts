@@ -8,76 +8,20 @@ export interface PushMessage {
   deviceId: string;
 }
 
-type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
-
-interface CreateImageWorkerUploadInput {
-  productId: string;
-  idempotencyKey: string;
-  upload: {
-    presetId: string;
-    externalId: string;
-    filename: string;
-    contentType: ImageContentType;
-    sizeBytes: number;
-    metadata: { source: string };
-  };
-}
-
-interface GetImageWorkerUploadInput {
-  productId: string;
-  uploadId: string;
-}
-
-export interface ImageWorkerBinding {
-  retryUpload(input: GetImageWorkerUploadInput): Promise<unknown>;
-  backfillVariants(input: {
-    productId: "qmenut";
-    presetId: "qmenut-menu-image" | "qmenut-branch-photo" | "qmenut-logo";
-    cursor: string | null;
-    limit: number;
-  }): Promise<unknown>;
-  createUpload(input: CreateImageWorkerUploadInput): Promise<unknown>;
-  getUpload(input: GetImageWorkerUploadInput): Promise<unknown>;
-}
-
 export interface ExchangeRateWorkerBinding {
   getLatestRates(input: { currencies?: Array<"USD" | "EUR"> }): Promise<unknown>;
 }
 
-export const MSG_PRODUCT_IDS = ["qmenut", "qmenut-dev"] as const;
-
-export type MsgProductId = (typeof MSG_PRODUCT_IDS)[number];
-
-export interface MsgWorkerBinding {
-  send(input: {
-    productId: MsgProductId;
-    idempotencyKey: string;
-    templateId: string;
-    to: string;
-    ref: string;
-    data: Record<string, string>;
-  }): Promise<unknown>;
-  reply(input: { productId: MsgProductId; conversationId: string; text: string }): Promise<unknown>;
-}
-
 const nodeEnvSchema = z.enum(["development", "test", "production"]);
 
-const imageWorkerBindingSchema = z.custom<ImageWorkerBinding>(
+const mediaBucketSchema = z.custom<R2Bucket>(
   (value) =>
     typeof value === "object" &&
     value !== null &&
-    typeof (value as { createUpload?: unknown }).createUpload === "function" &&
-    typeof (value as { getUpload?: unknown }).getUpload === "function",
-  "El binding de servicio IMAGE_WORKER debe implementar createUpload y getUpload",
-);
-
-const msgWorkerBindingSchema = z.custom<MsgWorkerBinding>(
-  (value) =>
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { send?: unknown }).send === "function" &&
-    typeof (value as { reply?: unknown }).reply === "function",
-  "El binding de servicio MSG_WORKER debe implementar send y reply",
+    typeof (value as { get?: unknown }).get === "function" &&
+    typeof (value as { head?: unknown }).head === "function" &&
+    typeof (value as { put?: unknown }).put === "function",
+  "El binding MEDIA_BUCKET debe implementar get, head y put",
 );
 
 const exchangeRateWorkerBindingSchema = z.custom<ExchangeRateWorkerBinding>(
@@ -153,11 +97,12 @@ export const envSchema = z.object({
   LAB_STAFF_EMAILS: emailListSchema,
   // Local wrangler dev only (passed with --var); ignored when NODE_ENV is production.
   LAB_DEV_STAFF_EMAIL: optionalSecret,
-  IMAGE_WORKER: imageWorkerBindingSchema,
+  MEDIA_BUCKET: mediaBucketSchema,
+  MEDIA_PUBLIC_URL: z
+    .url()
+    .default("https://media.qmenut.app")
+    .transform((value) => value.replace(/\/+$/, "")),
   EXCHANGE_RATE_WORKER: exchangeRateWorkerBindingSchema.optional(),
-  // Absent in local wrangler dev on purpose: messaging features log and skip without it.
-  MSG_WORKER: msgWorkerBindingSchema.optional(),
-  MSG_PRODUCT_ID: z.enum(MSG_PRODUCT_IDS).default("qmenut-dev"),
   TENANT_THEME: z.custom<KVNamespace>(
     (value) => typeof value === "object" && value !== null && typeof (value as { put?: unknown }).put === "function",
     "El binding TENANT_THEME debe implementar put",

@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BellIcon } from "lucide-react";

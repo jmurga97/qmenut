@@ -1,5 +1,5 @@
 import { Select } from "@base-ui/react/select";
-import { Field } from "@jmurga97/components";
+import { Field } from "@qmenut/components";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { Fragment } from "react";
 import { useController, useFormContext } from "react-hook-form";

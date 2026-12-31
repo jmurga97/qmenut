@@ -4,7 +4,7 @@ Staff inbox plus Web Push. Features emit events; this module decides who sees th
 
 ```mermaid
 flowchart LR
-  f["feature<br/>(loyalty, reservations)"] -->|emitNotification| n[("notifications<br/>+ recipients")]
+  f["feature<br/>(loyalty, ordering, reservations)"] -->|emitNotification| n[("notifications<br/>+ recipients")]
   n --> q[["NOTIFICATIONS_QUEUE<br/>1 msg per device following the branch"]]
   q --> c["consumePushMessages<br/>skip handled/expired · recheck membership"]
   c -->|"VAPID + aes128gcm"| p[push service]
@@ -20,9 +20,12 @@ flowchart LR
 | ----------------------- | ----------------------- | ------------- |
 | `loyalty.redemption`    | until validated/expired | `each`        |
 | `loyalty.stampRequest`  | until answered          | `branchCount` |
+| `order.received`        | until answered          | `each`        |
+| `order.cancelled`       | no                      | `each`        |
+| `ordering.paused`       | no                      | `each`        |
 | `reservation.booked`    | no                      | `each`        |
 | `reservation.cancelled` | no                      | `each`        |
-| announcement            | no                      | `never`       |
+| `announcement`          | no                      | `never`       |
 
 - `each`: one push per event, dropped once handled. `never`: inbox only. `branchCount`: one replaceable push per branch with the unhandled count (same `tag` and `Topic`; topic hashed to RFC 8030's 32 chars), skipped at 0.
 - `(type, subject_id)` is unique, so emitting twice is a no-op. `type` has no SQL check.

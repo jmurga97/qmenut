@@ -1,4 +1,4 @@
-import { cn } from "@jmurga97/components";
+import { cn } from "@qmenut/components";
 
 export interface MetricProps {
   className?: string;

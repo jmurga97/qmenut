@@ -1,4 +1,4 @@
-import { AppShell, Select } from "@jmurga97/components";
+import { AppShell, Select } from "@qmenut/components";
 import { canMember, isInternalSupportEmail } from "@qmenut/permissions";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
@@ -14,7 +14,6 @@ import { i18n } from "~/lib/i18n";
 import { trpc } from "~/lib/trpc";
 import { getTenantQueryOptions, isFeatureEnabled } from "~/shared/api";
 import { PlanLockedState } from "~/shared/components/state/plan-locked-state";
-import { ImageActivityToasts } from "~/shared/images/image-activity";
 import { buildPublicMenuUrl } from "~/shared/services/public-menu-url";
 import { resolveSelectedBranch, useBranchStore } from "~/shared/stores/branch-store";
 import {
@@ -27,7 +26,7 @@ import {
 
 import { AdminSidebar } from "./admin-sidebar";
 
-import type { NavListItem } from "@jmurga97/components";
+import type { NavListItem } from "@qmenut/components";
 import type { Permission, PlanFeature } from "@qmenut/permissions";
 
 interface Section {
@@ -36,7 +35,6 @@ interface Section {
   path: string;
   permission?: Permission;
   feature?: PlanFeature;
-  internalOnly?: boolean;
 }
 
 const SECTIONS = [
@@ -84,7 +82,6 @@ const SECTIONS = [
     path: "/billing",
     permission: "billing.manage",
   },
-  { id: "messaging", label: i18n.t("shell___Mensajería"), path: "/messaging", internalOnly: true },
 ] as const satisfies readonly Section[];
 
 function getCurrentSection(pathname: string): Section | undefined {
@@ -92,17 +89,15 @@ function getCurrentSection(pathname: string): Section | undefined {
 }
 
 interface NavigationInput {
-  isInternalSupport: boolean;
   pathname: string;
   member: Parameters<typeof canMember>[0];
   isLocked: (section: Section) => boolean;
 }
 
-function getNavigationItems({ isInternalSupport, pathname, member, isLocked }: NavigationInput): NavListItem[] {
+function getNavigationItems({ pathname, member, isLocked }: NavigationInput): NavListItem[] {
   return SECTIONS.filter((section) => section.id !== "analytics" || FEATURES.analytics)
     .filter((section) => section.id !== "reservations" || FEATURES.reservations)
     .filter((section) => !("permission" in section) || canMember(member, section.permission))
-    .filter((section) => !("internalOnly" in section) || isInternalSupport)
     .map((section) => ({
       current: section.path === "/" ? pathname === "/" : pathname.startsWith(section.path),
       // Locked sections stay visible so owners can see what Business adds.
@@ -186,7 +181,6 @@ export function AdminShell() {
           branches={tenant.branches}
           email={session?.user.email ?? ""}
           items={getNavigationItems({
-            isInternalSupport,
             pathname: location.pathname,
             member,
             isLocked,
@@ -212,7 +206,6 @@ export function AdminShell() {
       showNavigationLabel={i18n.t("shell___Mostrar navegación")}
     >
       <div className="admin-main-slot">
-        {selectedBranch ? <ImageActivityToasts branchId={selectedBranch.id} /> : null}
         {canMember(member, "billing.manage") ? <TrialBanner /> : null}
         {currentSection && isLocked(currentSection) ? <PlanLockedState /> : <Outlet />}
       </div>

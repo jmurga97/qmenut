@@ -1,7 +1,9 @@
 # Admin dashboard
 
-`apps/admin` is the restaurant owner's dashboard. Owners use it to manage the menu, the
-branch, promotions, languages and translations, the theme, QR codes, loyalty, and billing.
+`apps/admin` is the restaurant owner's dashboard. Owners and staff use it to manage the
+menu, promotions, pickup orders, the branch, languages and translations, the theme, QR
+codes and printable menus, loyalty and club, reservations, notifications, analytics,
+users, and billing.
 
 This page is partial. It states the purpose, the structure, and the key files, but does
 not yet contain a full walkthrough.
@@ -16,10 +18,13 @@ calls the API over tRPC at `/trpc` with session cookies, using
 
 ## Structure
 
-- Routes, in `apps/admin/src/app/routes/`. `login.tsx`, then `_auth.tsx`, which is the
-  authentication guard and the shell, and then one `_auth.*` route per feature: `index`,
-  `menu.*`, `branch`, `promotions.*`, `languages.*`, `theme`, `qr`, `loyalty.*`, and
-  `billing`. `route-tree.gen.ts` is generated; do not edit it by hand.
+- Routes, in `apps/admin/src/app/routes/`. `login.tsx`, `select-restaurant.tsx`, and
+  `alta.$token.tsx` (public restaurant intake), then `_auth.tsx`, which is the
+  authentication guard and the shell, and one `_auth.*` route per feature: `index`,
+  `analytics`, `menu.*` (categories, dishes, extras, promotions, print/QR), `pedidos.*`,
+  `branch.*`, `languages.*`, `theme`, `loyalty.*` (venue operations, club, program,
+  insights), `reservations.*`, `notifications`, `billing`, and `users`.
+  `route-tree.gen.ts` is generated; do not edit it by hand.
 - Features, in `apps/admin/src/features/<domain>/`. Each feature contains `pages/`, a
   controller hook, `api.ts` for tRPC calls, `mappers.ts`, and `types.ts`.
 - Stores, in `apps/admin/src/app/store/`. `branch-store.ts`, `shell-store.ts`, and

@@ -91,6 +91,7 @@ export async function getPublicMenu({
     findPublicMenu({
       applySchedules: can("menu.schedules"),
       db,
+      mediaPublicUrl: env?.MEDIA_PUBLIC_URL,
       nowMs,
       tenant,
       locale: effective,

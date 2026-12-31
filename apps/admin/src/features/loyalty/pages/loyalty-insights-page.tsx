@@ -1,4 +1,4 @@
-import { Button, Checkbox, OverviewPanel, SearchField } from "@jmurga97/components";
+import { Button, Checkbox, OverviewPanel, SearchField } from "@qmenut/components";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { Suspense } from "react";
 

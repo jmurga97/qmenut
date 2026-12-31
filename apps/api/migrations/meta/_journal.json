@@ -239,6 +239,20 @@
       "when": 1798618488260,
       "tag": "0033_drop_posthog_aggregates",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1798627662663,
+      "tag": "0034_direct_r2_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1798628185957,
+      "tag": "0035_drop_messaging_events",
+      "breakpoints": true
     }
   ]
 }

@@ -2,8 +2,6 @@ const UNSPLASH_IMAGE_HOST = "images.unsplash.com";
 const RESPONSIVE_WIDTHS = [160, 430, 860] as const;
 
 export interface ConfirmedPhotoVariant {
-  format: string;
-  height: number;
   url: string;
   width: number;
 }

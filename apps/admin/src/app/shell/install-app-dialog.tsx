@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 
 import { i18n } from "~/lib/i18n";
 import { getInstallSteps } from "~/shared/hooks/use-install-prompt";

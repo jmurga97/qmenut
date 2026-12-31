@@ -9,8 +9,11 @@ monthly fee. The two never mix. The monthly fee stays on qmenut's own Stripe acc
 
 ## Status
 
-Onboarding only. An owner can connect a Stripe account from the Billing page, and the
-admin shows its status. Nothing charges diners yet; pickup ordering is the first consumer ([plans](../plans/pickup/0-order-model.md)).
+Complete for Spain (`ESP`). An owner connects a Stripe account from the Billing page;
+once `connected`, it powers online card payments for **pickup ordering**
+(`apps/api/src/modules/ordering/stripe-checkout.ts`) and **Club subscriptions**
+(`apps/api/src/modules/club/club.ts`). Connected-account events arrive at
+`POST /webhooks/stripe-connect` (`apps/api/src/modules/payments/connect-webhook.ts`).
 
 ## Model
 
@@ -62,7 +65,7 @@ Restaurants store an ISO alpha-3 country code; Stripe takes alpha-2. `stripeCoun
 Venezuela among them, the card is hidden and `connect` is refused. Add a country there
 when a tenant market is supported by Stripe.
 
-## Charging a diner (for delivery)
+## Charging a diner (ordering & Club)
 
 ```ts
 const account = await getRestaurantStripeAccount({ db, restaurantId });
@@ -72,14 +75,14 @@ if (account?.status !== "connected") {
 await stripe.checkout.sessions.create(params, { stripeAccount: account.stripeAccountId });
 ```
 
-Delivery adds the Connect webhook alongside its checkout:
+The Connect webhook (`apps/api/src/modules/payments/connect-webhook.ts`):
 
 - Path `POST /webhooks/stripe-connect`, registered in Stripe as an endpoint that listens
-  to connected accounts. `event.account` names the restaurant's account.
-- One platform secret, `STRIPE_CONNECT_WEBHOOK_SECRET`, set once per environment.
-- Events: `checkout.session.completed` (the order is paid), `account.updated`, and
-  `account.application.deauthorized`. Once `account.updated` keeps the status current,
-  remove the sync on read from `get-payments-account.ts`.
+  to **Events on Connected accounts**. `event.account` names the restaurant's account.
+- One platform secret, `STRIPE_CONNECT_WEBHOOK_SECRET`, set once on the production API Worker.
+- Handles `checkout.session.completed`, `checkout.session.expired` (pickup orders and Club
+  joins), `customer.subscription.updated`, `customer.subscription.deleted` (Club renewals
+  and cancellations), `account.updated`, and `account.application.deauthorized`.
 
 ## Key files
 
@@ -88,10 +91,13 @@ Delivery adds the Connect webhook alongside its checkout:
 | Router           | `apps/api/src/modules/payments/payments.router.ts`        |
 | Connect and link | `apps/api/src/modules/payments/connect-stripe-account.ts` |
 | Status sync      | `apps/api/src/modules/payments/get-payments-account.ts`   |
+| Connect webhook  | `apps/api/src/modules/payments/connect-webhook.ts`        |
 | Repository       | `packages/db/src/repositories/payments.repository.ts`     |
 | Admin card       | `apps/admin/src/features/billing/pages/billing-page.tsx`  |
 
 ## Setup
 
-Connect must be enabled once per Stripe mode before `accounts.create` works. See Step 8
-of [Deployment](../operations/deployment.md).
+Connect must be enabled once on the Stripe account (plus the connected-accounts webhook
+endpoint and `STRIPE_CONNECT_WEBHOOK_SECRET`) before online payments work. See
+[Deployment › Stripe](../operations/deployment.md#stripe) and
+[Stripe E2E testing](../operations/stripe-e2e-testing.md).

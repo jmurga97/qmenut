@@ -23,8 +23,8 @@ interface TransferItem {
   group: ImageDraftGroup;
 }
 
-function preparedUpload(uploadId: string): PreparedImage {
-  return { imageUrl: null, uploadId, imageChange: { kind: "upload", uploadId } };
+function preparedUpload(uploadId: string, imageUrl: string): PreparedImage {
+  return { imageUrl, uploadId, imageChange: { kind: "upload", uploadId } };
 }
 
 async function transferOne(input: {
@@ -41,7 +41,7 @@ async function transferOne(input: {
       uploadId: draft.uploadId,
       imageChange: { kind: draft.changed ? "remove" : "keep" },
     };
-  if (draft.transferred && draft.uploadId) return preparedUpload(draft.uploadId);
+  if (draft.transferred && draft.uploadId && draft.imageUrl) return preparedUpload(draft.uploadId, draft.imageUrl);
   if (!isAcceptedImageType(file.type)) throw new Error(i18n.t("images___Selecciona una imagen JPEG, PNG o WebP."));
   group.updateDraft(draft.id, { status: "uploading", error: undefined });
   const upload = await trpcClient.admin.images.createUpload.mutate(
@@ -56,9 +56,7 @@ async function transferOne(input: {
     { signal: input.signal },
   );
   input.signal.throwIfAborted();
-  group.updateDraft(draft.id, { uploadId: upload.uploadId });
-  if (upload.status === "failed")
-    throw new Error(i18n.t("images___No se pudo preparar la imagen. Selecciona otra imagen."));
+  group.updateDraft(draft.id, { uploadId: upload.uploadId, imageUrl: upload.publicUrl });
   if (upload.status === "awaiting_upload") {
     if (!upload.upload)
       throw new Error(i18n.t("images___No se pudo obtener la URL de subida. Pulsa Guardar para reintentar."));
@@ -67,7 +65,7 @@ async function transferOne(input: {
   }
   input.onProgress(file.size);
   group.updateDraft(draft.id, { transferred: true, status: "succeeded", error: undefined });
-  return preparedUpload(upload.uploadId);
+  return preparedUpload(upload.uploadId, upload.publicUrl);
 }
 
 export async function transferImageDrafts(input: TransferInput): Promise<PreparedImage[]> {

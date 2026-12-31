@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { imageChangeSchema, pendingPhotoSchema } from "../admin-images/image-assignment";
+import { imageChangeSchema, pendingPhotoSchema } from "../admin-images/image-input.schema";
 
 const nullableText = z
   .string()
@@ -14,8 +14,11 @@ const nullableEmail = nullableText.refine(
   "Email no válido",
 );
 
-const nullableHttpsUrl = nullableText.refine(
-  (value) => value === null || (z.url().safeParse(value).success && value.startsWith("https://")),
+const nullableMediaUrl = nullableText.refine(
+  (value) =>
+    value === null ||
+    (z.url().safeParse(value).success &&
+      (value.startsWith("https://") || value.startsWith("http://localhost:") || value.startsWith("http://127.0.0.1:"))),
   "La URL debe empezar por https://",
 );
 
@@ -33,7 +36,7 @@ const branchInfoSchema = z
     phone: nullableText,
     whatsapp: nullableText,
     socialLinksJson: nullableText,
-    logoUrl: nullableHttpsUrl,
+    logoUrl: nullableMediaUrl,
     logoUploadId: z.uuid().optional(),
   })
   .superRefine((value, context) => {

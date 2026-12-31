@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useState } from "react";
 
 import { PushDeviceControl } from "~/features/notifications/components/push-device-control";

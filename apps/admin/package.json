@@ -11,9 +11,9 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.0",
-    "@jmurga97/components": "2.0.4",
     "@qmenut/api": "workspace:*",
     "@qmenut/auth": "workspace:*",
+    "@qmenut/components": "workspace:*",
     "@qmenut/db": "workspace:*",
     "@qmenut/permissions": "workspace:*",
     "@qmenut/ui": "workspace:*",

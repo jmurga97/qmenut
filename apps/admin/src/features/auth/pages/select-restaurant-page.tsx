@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 

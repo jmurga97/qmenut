@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useId } from "react";
 
 import { useVenueCode } from "~/features/loyalty/hooks/use-venue-code";

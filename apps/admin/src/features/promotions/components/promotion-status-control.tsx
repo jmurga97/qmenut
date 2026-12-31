@@ -1,4 +1,4 @@
-import { Badge, Switch } from "@jmurga97/components";
+import { Badge, Switch } from "@qmenut/components";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { i18n } from "~/lib/i18n";

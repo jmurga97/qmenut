@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Switch } from "@jmurga97/components";
+import { Button, Switch } from "@qmenut/components";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { FormProvider, useController, useForm } from "react-hook-form";

@@ -1,5 +1,5 @@
-import { Badge, ConfirmAction, DropdownMenu } from "@jmurga97/components";
-import { buttonVariants } from "@jmurga97/components/button";
+import { Badge, ConfirmAction, DropdownMenu } from "@qmenut/components";
+import { buttonVariants } from "@qmenut/components/button";
 import { EllipsisIcon } from "lucide-react";
 import { Suspense, useState } from "react";
 import { FormProvider } from "react-hook-form";

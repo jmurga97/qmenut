@@ -1,4 +1,4 @@
-import { Field, Textarea } from "@jmurga97/components";
+import { Field, Textarea } from "@qmenut/components";
 import { useFormContext } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";

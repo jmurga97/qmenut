@@ -1,4 +1,4 @@
-import { Button, Checkbox, Field, Input } from "@jmurga97/components";
+import { Button, Checkbox, Field, Input } from "@qmenut/components";
 import { reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

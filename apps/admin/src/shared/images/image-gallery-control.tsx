@@ -1,4 +1,4 @@
-import { Badge, Button } from "@jmurga97/components";
+import { Badge, Button } from "@qmenut/components";
 import { GripVerticalIcon, ImageIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";

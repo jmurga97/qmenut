@@ -1,6 +1,6 @@
 // Source Worker config for the public menu web app. The build outputs one environment-agnostic
-// bundle plus flat deploy configs under dist/server/wrangler.{local,development,production}.json
-// (and wrangler.json for CLOUDFLARE_ENV), so one build runs in E2E and deploys to both Workers.
+// bundle plus flat deploy configs under dist/server/wrangler.{local,production}.json
+// (and wrangler.json for CLOUDFLARE_ENV), so one build runs in E2E and deploys to production.
 //
 // There is one deployed qmenut-web worker. Each tenant domain is attached to it as a Cloudflare
 // custom domain, and the request Host header resolves the tenant.
@@ -41,33 +41,6 @@
   // Wrangler named environments do not inherit KV, service bindings, vars, or observability.
   // Keep name unchanged so custom domains and the API_WORKER binding keep their worker names.
   "env": {
-    "development": {
-      "name": "qmenut-web-dev",
-      "workers_dev": false,
-      "kv_namespaces": [
-        {
-          "binding": "TENANT_THEME",
-          "id": "d85019d6ce874b2abdedeb95a91736a3",
-        },
-      ],
-      "services": [
-        {
-          "binding": "API_WORKER",
-          "service": "qmenut-api-dev",
-        },
-      ],
-      "vars": {
-        "ALLOW_INDEXING": "false",
-        "DISABLE_EDGE_CACHE": "true",
-        "TEMPLATE_PREVIEW": "true",
-      },
-      "observability": {
-        "enabled": true,
-      },
-      "version_metadata": {
-        "binding": "CF_VERSION_METADATA",
-      },
-    },
     "production": {
       "name": "qmenut-web",
       "kv_namespaces": [

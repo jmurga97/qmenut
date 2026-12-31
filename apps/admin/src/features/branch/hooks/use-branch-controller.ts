@@ -58,7 +58,6 @@ export function useBranchController(branchId: string) {
       };
       const operationId = imageSave.operationIdFor({ ...data, imageChanges });
       await save.mutateAsync({ ...data, imageChanges, operationId });
-      void queryClient.invalidateQueries({ queryKey: trpc.admin.images.assignments.pathKey() });
       logo.accept();
       gallery.accept();
     }, uploads.clear);

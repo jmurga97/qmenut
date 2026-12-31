@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { buildQmThemeVars } from "@qmenut/ui/theme/apply-theme";
 import { useMemo, useState } from "react";
 

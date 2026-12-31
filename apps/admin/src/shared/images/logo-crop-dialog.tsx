@@ -1,6 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Button } from "@jmurga97/components";
-import { buttonVariants } from "@jmurga97/components/button";
+import { Button } from "@qmenut/components";
+import { buttonVariants } from "@qmenut/components/button";
 import { useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";

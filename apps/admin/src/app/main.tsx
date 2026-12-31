@@ -1,5 +1,5 @@
 import "./styles/fonts.css";
-import "@jmurga97/components/styles.css";
+import "@qmenut/components/styles.css";
 import "./styles/layout.css";
 import { createBrowserHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";

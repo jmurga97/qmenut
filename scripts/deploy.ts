@@ -1,53 +1,23 @@
-// Orquestador de deploy, único camino a Cloudflare (sin Workers Builds ni CI):
+// Orquestador de deploy a producción, único camino a Cloudflare (sin Workers Builds ni CI):
 // git → preflight → codegen → lint → type check → unit tests → build (apps cambiadas, 1x) → E2E → migraciones D1 → deploy.
 //
-//   bun run deploy --development
 //   bun run deploy --production [--allow-data-loss] [--auto-rollback] [--skip-e2e] [--all] [--plan]
 //
-// Solo despliega las apps cuyo código cambió desde el último deploy correcto de ese entorno
-// (tag local deployed/<entorno>). Sin tag, o con --all, despliega todo. --plan solo muestra qué desplegaría.
+// Solo despliega las apps cuyo código cambió desde el último deploy correcto (tag local
+// deployed/production). Sin tag, o con --all, despliega todo. --plan solo muestra qué desplegaría.
 //
-// El flag de entorno es obligatorio (no hay default). El primer paso que falla detiene todo.
-// Production sale solo de main limpio e igual a origin/main, y corre la E2E completa;
-// development corre solo las historias @critical.
-// En production las migraciones se auto-confirman: escribir --production ya es la confirmación
-// que el wrapper de migraciones exige.
+// El primer paso que falla detiene todo. Production sale solo de main limpio e igual a origin/main,
+// y corre la E2E completa. Escribir --production auto-confirma las migraciones D1.
 
+import { readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
 import { $ } from "bun";
 
-type Environment = "development" | "production";
-
-interface EnvironmentConfig {
-  apiBaseUrl: string;
-  devFixedOtp: string;
-}
-
-const ENVIRONMENT_CONFIGS: Record<Environment, EnvironmentConfig> = {
-  development: {
-    apiBaseUrl: "https://api.dev.qmenut.app",
-    devFixedOtp: "000000",
-  },
-  production: {
-    apiBaseUrl: "https://api.qmenut.app",
-    devFixedOtp: "",
-  },
-};
-
-const KNOWN_FLAGS = new Set([
-  "--development",
-  "--production",
-  "--allow-data-loss",
-  "--auto-rollback",
-  "--skip-e2e",
-  "--all",
-  "--plan",
-]);
+const KNOWN_FLAGS = new Set(["--production", "--allow-data-loss", "--auto-rollback", "--skip-e2e", "--all", "--plan"]);
 const MIGRATION_FLAGS = new Set(["--allow-data-loss", "--auto-rollback"]);
 
 const rootDirectory = resolve(import.meta.dir, "..");
-const opsDirectory = resolve(rootDirectory, "../qmenut-ops");
 
 function fail(message: string): never {
   console.error(message);
@@ -56,7 +26,6 @@ function fail(message: string): never {
 
 function parseArguments(arguments_: string[]): {
   deployAll: boolean;
-  environment: Environment;
   migrationFlags: string[];
   planOnly: boolean;
   skipE2e: boolean;
@@ -64,20 +33,28 @@ function parseArguments(arguments_: string[]): {
   const unknown = arguments_.filter((argument) => !KNOWN_FLAGS.has(argument));
   if (unknown.length > 0) fail(`Argumentos desconocidos: ${unknown.join(", ")}`);
 
-  const selected = arguments_.filter((argument) => argument === "--development" || argument === "--production");
-  if (selected.length !== 1) {
-    fail(
-      "Usage: bun run deploy --development | --production [--allow-data-loss] [--auto-rollback] [--skip-e2e] [--all] [--plan]",
-    );
+  const planOnly = arguments_.includes("--plan");
+  if (!planOnly && !arguments_.includes("--production")) {
+    fail("Usage: bun run deploy --production [--allow-data-loss] [--auto-rollback] [--skip-e2e] [--all] [--plan]");
   }
 
   return {
     deployAll: arguments_.includes("--all"),
-    environment: selected[0] === "--development" ? "development" : "production",
     migrationFlags: arguments_.filter((argument) => MIGRATION_FLAGS.has(argument)),
-    planOnly: arguments_.includes("--plan"),
+    planOnly,
     skipE2e: arguments_.includes("--skip-e2e"),
   };
+}
+
+async function readProductionApiBaseUrl(): Promise<string> {
+  const config = Bun.JSONC.parse(await readFile(join(rootDirectory, "apps", "api", "wrangler.jsonc"), "utf8")) as {
+    env?: { production?: { vars?: { BETTER_AUTH_URL?: string } } };
+  };
+  const apiBaseUrl = config.env?.production?.vars?.BETTER_AUTH_URL?.trim();
+  if (!apiBaseUrl) {
+    throw new Error("apps/api/wrangler.jsonc no define env.production.vars.BETTER_AUTH_URL");
+  }
+  return apiBaseUrl;
 }
 
 async function run(command: string[], cwd: string, extraEnvironment: Record<string, string> = {}): Promise<void> {
@@ -99,12 +76,11 @@ async function step(title: string, action: () => Promise<void>): Promise<void> {
   await action();
 }
 
-const { deployAll, environment, migrationFlags, planOnly, skipE2e } = parseArguments(process.argv.slice(2));
-const config = ENVIRONMENT_CONFIGS[environment];
+const { deployAll, migrationFlags, planOnly, skipE2e } = parseArguments(process.argv.slice(2));
 const appDirectory = (name: string) => join(rootDirectory, "apps", name);
 
 const APPS = ["api", "web", "admin"];
-const DEPLOYED_TAG = `deployed/${environment}`;
+const DEPLOYED_TAG = "deployed/production";
 // Never part of a Worker bundle. Any other root file (bun.lock, tsconfig, this script…) redeploys everything.
 const NO_DEPLOY_PATH =
   /^(docs|e2e|\.githooks|\.claude|\.agents|\.interface-design)\/|\.md$|^\.oxlintrc\.jsonc$|^prettier\.config\.js$|^\.\w+ignore$|^skills-lock\.json$/;
@@ -121,7 +97,7 @@ async function dependentApps(packageName: string): Promise<string[]> {
   return dependents;
 }
 
-// Apps whose bundle can differ from the last successful deploy of this environment. Errs towards deploying.
+// Apps whose bundle can differ from the last successful deploy. Errs towards deploying.
 async function appsToDeploy(): Promise<Set<string>> {
   const hasTag = (await $`git rev-parse --verify --quiet ${DEPLOYED_TAG}`.nothrow().quiet()).exitCode === 0;
   if (deployAll || !hasTag) return new Set(APPS);
@@ -142,7 +118,6 @@ async function appsToDeploy(): Promise<Set<string>> {
   return apps;
 }
 
-// The tag message records which branch is live, so `--plan` can show it: development can run any branch.
 async function describeDeployed(): Promise<string> {
   const format = "%(contents:subject) · %(*objectname:short) · %(taggerdate:relative)";
   return (await $`git tag -l --format=${format} ${DEPLOYED_TAG}`.text()).trim() || "desconocido (sin tag)";
@@ -162,7 +137,7 @@ async function assertProductionGitState(): Promise<void> {
 
 try {
   const branch = (await $`git branch --show-current`.text()).trim() || "HEAD suelto";
-  console.log(`\n· Ahora en ${environment}: ${await describeDeployed()}`);
+  console.log(`\n· Ahora en production: ${await describeDeployed()}`);
   console.log(`· Vas a desplegar: ${branch}`);
 
   const apps = await appsToDeploy();
@@ -170,19 +145,13 @@ try {
     console.log(`\n✓ Nada que desplegar: sin cambios de código desde ${DEPLOYED_TAG}`);
     process.exit(0);
   }
-  console.log(`\n▶ Apps a desplegar (${environment}): ${[...apps].join(", ")}`);
-  if (environment === "development" && branch !== "develop") {
-    const migrations = (await $`git diff --name-only develop...HEAD -- apps/api/migrations`.nothrow().text()).trim();
-    if (migrations) {
-      console.log("⚠ Este branch trae migraciones: quedan aplicadas en la D1 de development aunque no lo mergees.");
-    }
-  }
+  console.log(`\n▶ Apps a desplegar (production): ${[...apps].join(", ")}`);
   if (planOnly) process.exit(0);
 
-  if (environment === "production") await step("Git state", assertProductionGitState);
+  await step("Git state", assertProductionGitState);
 
-  await step(`Preflight ${environment}`, () =>
-    run(["bun", join(opsDirectory, "scripts/check-deployment-config.ts"), environment], rootDirectory),
+  await step("Preflight production", () =>
+    run(["bun", join(rootDirectory, "scripts/check-deployment-config.ts")], rootDirectory),
   );
 
   await step("Generate types & route trees", async () => {
@@ -211,39 +180,36 @@ try {
   }
 
   if (apps.has("admin")) {
+    const apiBaseUrl = await readProductionApiBaseUrl();
     await step("Build admin", () =>
       run(["bun", "run", "build"], appDirectory("admin"), {
-        VITE_API_BASE_URL: config.apiBaseUrl,
-        VITE_DEV_FIXED_OTP: config.devFixedOtp,
+        VITE_API_BASE_URL: apiBaseUrl,
+        VITE_DEV_FIXED_OTP: "",
       }),
     );
   }
 
   const e2eEnv: Record<string, string> = apps.has("web") ? { QMENUT_E2E_SKIP_WEB_BUILD: "1" } : {};
   if (skipE2e) console.log("\n⚠ E2E tests skipped (--skip-e2e)");
-  else if (environment === "production") {
-    await step("E2E tests (full)", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory, e2eEnv));
-  } else {
-    await step("E2E tests (@critical)", () =>
-      run(["bun", "run", "--cwd", "e2e", "test", "--grep", "@critical"], rootDirectory, e2eEnv),
-    );
-  }
+  else await step("E2E tests (full)", () => run(["bun", "run", "--cwd", "e2e", "test"], rootDirectory, e2eEnv));
 
-  await step(`D1 migrations ${environment}`, async () => {
-    const flags = environment === "production" ? ["--confirm-production", ...migrationFlags] : migrationFlags;
-    await run(["bun", join(opsDirectory, "scripts/apply-db-migrations.ts"), environment, ...flags], rootDirectory);
-  });
+  await step("D1 migrations production", () =>
+    run(
+      ["bun", join(rootDirectory, "scripts/apply-db-migrations.ts"), "--confirm-production", ...migrationFlags],
+      rootDirectory,
+    ),
+  );
 
   if (apps.has("api")) {
     await step("Deploy api", () =>
-      run(["bun", "run", "wrangler", "deploy", "--env", environment], appDirectory("api")),
+      run(["bun", "run", "wrangler", "deploy", "--env", "production"], appDirectory("api")),
     );
   }
 
   if (apps.has("web")) {
     await step("Deploy web", () =>
       run(
-        ["bun", "run", "wrangler", "deploy", "--config", `dist/server/wrangler.${environment}.json`],
+        ["bun", "run", "wrangler", "deploy", "--config", "dist/server/wrangler.production.json"],
         appDirectory("web"),
       ),
     );
@@ -251,14 +217,12 @@ try {
 
   if (apps.has("admin")) {
     await step("Deploy admin", () =>
-      run(["bun", "run", "wrangler", "deploy", "--env", environment], appDirectory("admin")),
+      run(["bun", "run", "wrangler", "deploy", "--env", "production"], appDirectory("admin")),
     );
   }
 
-  // HEAD, not the working tree: uncommitted development changes get redeployed next time, never skipped.
-  const dirty = (await $`git status --porcelain`.text()).trim() ? " + cambios sin commitear" : "";
-  await $`git tag -f -a ${DEPLOYED_TAG} -m ${branch + dirty} HEAD`.quiet();
-  console.log(`\n✓ Deploy ${environment} completado: ${branch}${dirty} (${DEPLOYED_TAG} → HEAD)`);
+  await $`git tag -f -a ${DEPLOYED_TAG} -m ${branch} HEAD`.quiet();
+  console.log(`\n✓ Deploy production completado: ${branch} (${DEPLOYED_TAG} → HEAD)`);
 } catch (error) {
-  fail(`\n✗ Deploy ${environment} falló: ${error instanceof Error ? error.message : String(error)}`);
+  fail(`\n✗ Deploy production falló: ${error instanceof Error ? error.message : String(error)}`);
 }

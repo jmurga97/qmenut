@@ -84,7 +84,6 @@ const categoriesRouter = router({
           env: ctx.env,
           restaurantId: ctx.tenant.restaurantId,
           branchId: input.branchId,
-          entityId,
           purpose: "categoryImage",
           existingUrl: null,
           data: input.data,
@@ -96,7 +95,7 @@ const categoriesRouter = router({
           data: { ...input.data, imageUrl: image.imageUrl, ...(schedules ? {} : NO_SCHEDULE) },
           preserveImage: image.preserveImage,
           entityId,
-          statements: [...statements, ...image.statements],
+          statements,
         });
         await bumpPublicContentVersionForBranch({
           db: ctx.db,
@@ -132,7 +131,6 @@ const categoriesRouter = router({
           env: ctx.env,
           restaurantId: ctx.tenant.restaurantId,
           branchId: categoryContext.branchId,
-          entityId,
           purpose: "categoryImage",
           existingUrl: categoryContext.imageUrl,
           data: input.data,
@@ -145,7 +143,7 @@ const categoriesRouter = router({
           preserveImage: image.preserveImage,
           preserveSchedule: !schedules,
           entityId,
-          statements: [...statements, ...image.statements],
+          statements,
         });
 
         await bumpPublicContentVersionForBranch({
@@ -238,7 +236,6 @@ const dishesRouter = router({
           env: ctx.env,
           restaurantId: ctx.tenant.restaurantId,
           branchId: input.branchId,
-          entityId,
           purpose: "dishImage",
           existingUrl: null,
           data: input.data,
@@ -250,7 +247,7 @@ const dishesRouter = router({
           data: { ...input.data, imageUrl: image.imageUrl, ...(highlights ? {} : NO_HIGHLIGHTS) },
           preserveImage: image.preserveImage,
           entityId,
-          statements: [...statements, ...image.statements],
+          statements,
         });
         await bumpPublicContentVersionForBranch({
           db: ctx.db,
@@ -286,7 +283,6 @@ const dishesRouter = router({
           env: ctx.env,
           restaurantId: ctx.tenant.restaurantId,
           branchId: input.branchId,
-          entityId,
           purpose: "dishImage",
           existingUrl: dishContext.imageUrl,
           data: input.data,
@@ -300,7 +296,7 @@ const dishesRouter = router({
           preserveImage: image.preserveImage,
           preserveHighlights: !highlights,
           entityId,
-          statements: [...statements, ...image.statements],
+          statements,
         });
         await bumpPublicContentVersionForBranch({
           db: ctx.db,

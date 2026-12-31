@@ -1,4 +1,4 @@
-import { Switch } from "@jmurga97/components";
+import { Switch } from "@qmenut/components";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";

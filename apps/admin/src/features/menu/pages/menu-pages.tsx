@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmAction, InlineMessage, Input, Switch } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, InlineMessage, Input, Switch } from "@qmenut/components";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet } from "@tanstack/react-router";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";

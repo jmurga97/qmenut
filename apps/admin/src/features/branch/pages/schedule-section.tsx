@@ -1,4 +1,4 @@
-import { Button, Checkbox } from "@jmurga97/components";
+import { Button, Checkbox } from "@qmenut/components";
 
 import { i18n } from "~/lib/i18n";
 import { FormTextInput } from "~/shared/components/forms/adapters/form-text-input";

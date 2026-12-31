@@ -1,6 +1,6 @@
 # Qmenut
 
-Digital menus and websites for restaurants, on Cloudflare Workers. Start with [docs/README.md](docs/README.md).
+Digital menus and websites for restaurants, on Cloudflare Workers. Start with [docs/README.md](docs/README.md), [docs/architecture.md](docs/architecture.md), or [docs/operations/standalone-deployment.md](docs/operations/standalone-deployment.md) for deploying into a standalone Cloudflare account.
 
 ## License
 

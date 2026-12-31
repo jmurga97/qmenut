@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { Suspense } from "react";
 import { FormProvider } from "react-hook-form";
 

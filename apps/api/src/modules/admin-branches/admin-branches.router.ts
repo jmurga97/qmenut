@@ -219,7 +219,7 @@ export const adminBranchesRouter = router({
           info: { ...input.info, logoUrl: images.logoUrl },
           preserveLogo: images.preserveLogo,
           preservePhotos: images.preservePhotos,
-          statements: [...statements, ...images.statements],
+          statements,
           schedules: input.schedules,
           photos: images.photos,
         });

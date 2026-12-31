@@ -52,10 +52,6 @@
       "types": "./src/repositories/loyalty-insights.repository.ts",
       "import": "./src/repositories/loyalty-insights.repository.ts"
     },
-    "./repositories/messaging-events.repository": {
-      "types": "./src/repositories/messaging-events.repository.ts",
-      "import": "./src/repositories/messaging-events.repository.ts"
-    },
     "./repositories/reservations.repository": {
       "types": "./src/repositories/reservations.repository.ts",
       "import": "./src/repositories/reservations.repository.ts"
@@ -88,9 +84,9 @@
       "types": "./src/repositories/public-menu.repository.ts",
       "import": "./src/repositories/public-menu.repository.ts"
     },
-    "./repositories/image-variants.repository": {
-      "types": "./src/repositories/image-variants.repository.ts",
-      "import": "./src/repositories/image-variants.repository.ts"
+    "./domain/image-transforms": {
+      "types": "./src/domain/image-transforms.ts",
+      "import": "./src/domain/image-transforms.ts"
     },
     "./repositories/restaurant-analytics.repository": {
       "types": "./src/repositories/restaurant-analytics.repository.ts",

@@ -74,7 +74,7 @@ bun run --cwd apps/api wrangler secret put GOOGLE_PLACES_API_KEY --env productio
 Deploy in this order:
 
 1. Apply the D1 migrations with
-   `bun run --cwd ../qmenut-ops db:migrate -- production --confirm-production`.
+   `bun run db:migrate:production -- --confirm-production`.
 2. Deploy the API, so that coordinates and address autocomplete are available.
 3. Deploy admin and web.
 

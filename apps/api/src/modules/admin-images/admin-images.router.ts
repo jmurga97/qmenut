@@ -1,8 +1,5 @@
-import { imageUploads } from "@qmenut/db/schema/images";
-
-import { imageAssignmentsRouter } from "./image-assignment.router";
 import { createImageUploadSchema, getImageUploadSchema } from "./image-input.schema";
-import { createImageUpload, getImageUpload } from "./image-worker.client";
+import { getImageUploadStatus, reserveImageUpload } from "./image-store";
 import { requireFeature } from "../../lib/billing/entitlement";
 import { router, tenantProcedure } from "../../trpc/trpc";
 import { assertBranchAccess } from "../admin-tenant/assert-branch-access";
@@ -16,7 +13,6 @@ function requireImagePermission(tenant: TenantContext, purpose: ImagePurpose): v
 }
 
 export const adminImagesRouter = router({
-  assignments: imageAssignmentsRouter,
   createUpload: tenantProcedure.input(createImageUploadSchema).mutation(async ({ ctx, input }) => {
     requireImagePermission(ctx.tenant, input.purpose);
     await assertBranchAccess({
@@ -29,23 +25,16 @@ export const adminImagesRouter = router({
       await requireFeature(ctx, { feature: "menu.images", branchId: input.branchId });
     }
 
-    const upload = await createImageUpload({
-      worker: ctx.env.IMAGE_WORKER,
+    return reserveImageUpload({
+      db: ctx.db,
+      env: ctx.env,
       restaurantId: ctx.tenant.restaurantId,
-      ...input,
+      branchId: input.branchId,
+      purpose: input.purpose,
+      contentType: input.contentType,
+      sizeBytes: input.sizeBytes,
+      idempotencyKey: input.idempotencyKey,
     });
-    // Repeating createUpload recovers a worker success followed by a failed local write.
-    await ctx.db
-      .insert(imageUploads)
-      .values({
-        uploadId: upload.uploadId,
-        restaurantId: ctx.tenant.restaurantId,
-        branchId: input.branchId,
-        purpose: input.purpose,
-        createdAt: Date.now(),
-      })
-      .onConflictDoNothing();
-    return upload;
   }),
   getUpload: tenantProcedure.input(getImageUploadSchema).query(async ({ ctx, input }) => {
     requireImagePermission(ctx.tenant, input.purpose);
@@ -55,10 +44,12 @@ export const adminImagesRouter = router({
       branchId: input.branchId,
     });
 
-    return getImageUpload({
-      worker: ctx.env.IMAGE_WORKER,
+    return getImageUploadStatus({
+      db: ctx.db,
       restaurantId: ctx.tenant.restaurantId,
-      ...input,
+      branchId: input.branchId,
+      purpose: input.purpose,
+      uploadId: input.uploadId,
     });
   }),
 });

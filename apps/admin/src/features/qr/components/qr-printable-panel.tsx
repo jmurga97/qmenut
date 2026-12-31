@@ -1,4 +1,4 @@
-import { Button, Checkbox, Field, Input, Select } from "@jmurga97/components";
+import { Button, Checkbox, Field, Input, Select } from "@qmenut/components";
 import { Link } from "@tanstack/react-router";
 import { FormProvider } from "react-hook-form";
 

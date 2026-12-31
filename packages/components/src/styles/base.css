@@ -1,0 +1,23 @@
+@layer base {
+  :where(*, *::before, *::after) {
+    box-sizing: border-box;
+  }
+  :where(body) {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Lucide icons: sized by --ming-icon, overridable per context with --ming-icon-size. */
+  :where(svg.lucide) {
+    width: var(--ming-icon-size, var(--ming-icon));
+    height: var(--ming-icon-size, var(--ming-icon));
+    flex: none;
+    vertical-align: middle;
+  }
+}

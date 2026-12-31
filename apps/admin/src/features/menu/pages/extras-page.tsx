@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmAction, Input, Switch } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, Input, Switch } from "@qmenut/components";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { Suspense, useState } from "react";

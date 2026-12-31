@@ -1,6 +1,6 @@
 # Landing animations
 
-How the motion on the landing (`apps/landing`, `/es` and `/ve`) is built, and why it is built that way.
+How the motion on the landing (`../qmenut-ops/apps/landing`, `/es` and `/ve`) is built, and why it is built that way.
 
 ## The idea
 

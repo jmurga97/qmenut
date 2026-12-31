@@ -107,7 +107,6 @@
     "Cerrar sesión": "Sign out",
     "Instalar app": "Install app",
     "Notificaciones": "Notifications",
-    "Mensajería": "Messaging",
     "Reservas": "Reservations",
     "Instalar QMenut": "Install QMenut",
     "Se abre como una app y recibe notificaciones en este dispositivo.": "Opens like an app and receives notifications on this device.",
@@ -460,6 +459,8 @@
     "Con el plan Básico puedes subir tu logo y una foto de portada.": "The Basic plan lets you upload your logo and one cover photo.",
     "Tu web ya está creada": "Your website is ready",
     "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.": "Upload your logo and cover photo, check your contact details and save. Then add your menu.",
+    "Tu carta ya está lista": "Your menu is ready",
+    "Hemos cargado la demostración que preparamos para tu restaurante con 14 días de Business gratis. Revisa tus datos de contacto o entra en la carta para ajustar platos y precios.": "We loaded the demo prepared for your restaurant with 14 free days of Business. Review your contact details or open the menu to adjust dishes and prices.",
     "Ir a la carta": "Go to the menu"
   },
   "shared": {
@@ -1316,24 +1317,6 @@
     "Enviar prueba": "Send a test",
     "Prueba enviada. Debería llegar en unos segundos.": "Test sent. It should arrive in a few seconds.",
     "No se pudo enviar. Desactiva y vuelve a activar las notificaciones.": "Could not send it. Turn notifications off and on again."
-  },
-  "messaging": {
-    "Enviar plantilla": "Send template",
-    "Plantilla": "Template",
-    "Teléfono (E.164)": "Phone (E.164)",
-    "Cliente": "Customer",
-    "Restaurante": "Restaurant",
-    "Fecha": "Date",
-    "Hora": "Time",
-    "Personas": "Guests",
-    "Enviar": "Send",
-    "Conversación": "Conversation",
-    "Conversaciones": "Conversations",
-    "La ventana de 24 h está cerrada: solo se pueden enviar plantillas.": "The 24 h window is closed: only templates can be sent.",
-    "Respuesta": "Reply",
-    "Responder": "Reply",
-    "Mensajería": "Messaging",
-    "MSG_WORKER no está configurado en este entorno.": "MSG_WORKER is not configured in this environment."
   },
   "reservations": {
     "1 persona": "1 person",

@@ -1,6 +1,6 @@
 import type { RuntimeEnv } from "@/config/env/schema";
 
-const DEFAULT_ALLOWED_METHODS = "GET,POST,OPTIONS";
+const DEFAULT_ALLOWED_METHODS = "GET,POST,PUT,OPTIONS";
 const DEFAULT_ALLOWED_HEADERS = "Content-Type,Authorization";
 
 function resolveOrigin(request: Request, env: RuntimeEnv): string | null {

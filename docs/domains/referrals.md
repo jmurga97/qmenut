@@ -36,16 +36,14 @@ erDiagram
   restaurants ||--o{ referrals : "linked on approval"
 ```
 
-`referral_audit` records every staff and participant action.
-
-The Instantly email campaigns were removed on 2026-12-30. Their tables (`referral_campaigns`, `referral_batches`, `referral_recipients`, `referral_leads`, `referral_email_events`) stay in the schema, empty and unused.
+`referral_audit` records every staff and participant action. Legacy outreach campaign tables (`referral_campaigns`, `referral_batches`, `referral_recipients`, `referral_leads`, `referral_email_events`) remain in the schema, unused.
 
 ## Backend
 
 - `lab.*` (`labProcedure`): Cloudflare Access JWT (signature, `aud`, `exp`) plus the `LAB_STAFF_EMAILS` allowlist. Restaurant memberships grant nothing. See [Lab access](../operations/deployment.md#lab-access-cloudflare-access).
 - `referrals.*`: public offer, join, access-link request and exchange; `participantProcedure` for `me`, `submit`, `savePayout`, `signOut`.
 - Participant links: 32 random bytes in the URL fragment, SHA-256 stored, single use (`used_at` set atomically), verify 24 h, access 1 h. The page exchanges a link only on a tap, because email scanners open links. Sessions are an HttpOnly cookie on the referrals host for 30 days.
-- `REFERRAL_DELIVERY=simulate` (local, dev): access links are printed to the API log. Live, the API emails them (`referralAccessEmail`).
+- `REFERRAL_DELIVERY=simulate` (local): access links are printed to the API log. Live, the API emails them (`referralAccessEmail` via `SEND_EMAIL`).
 
 ## Frontend (`../qmenut-ops`)
 

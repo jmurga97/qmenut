@@ -19,6 +19,7 @@
     "deploy": "bun run dev:kill && bun scripts/deploy.ts",
     "dev:kill": "lsof -ti tcp:4011,5173,5174,8787 -sTCP:LISTEN | xargs kill 2>/dev/null; true",
     "db:generate": "bun run --cwd apps/api db:generate --",
+    "db:migrate:production": "bun scripts/apply-db-migrations.ts",
     "prepare": "git config core.hooksPath .githooks"
   },
   "packageManager": "bun@1.5.0",

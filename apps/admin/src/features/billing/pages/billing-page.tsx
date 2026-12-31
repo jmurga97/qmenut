@@ -1,5 +1,5 @@
-import { Badge, Button, InlineMessage } from "@jmurga97/components";
-import { buttonVariants } from "@jmurga97/components/button";
+import { Badge, Button, InlineMessage } from "@qmenut/components";
+import { buttonVariants } from "@qmenut/components/button";
 import { PLAN_CODES } from "@qmenut/permissions";
 import { Suspense } from "react";
 
@@ -9,7 +9,7 @@ import { CardSkeleton } from "~/shared/components/state/loading-state";
 
 import { useBillingController, usePaymentsController } from "../hooks/use-billing-controller";
 
-import type { BadgeProps } from "@jmurga97/components";
+import type { BadgeProps } from "@qmenut/components";
 import type { PlanCode } from "@qmenut/permissions";
 
 // Connected restaurants own a full Stripe account: they sign in to Stripe directly, no login link.

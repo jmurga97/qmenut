@@ -1,4 +1,4 @@
-import { Field, TagPicker } from "@jmurga97/components";
+import { Field, TagPicker } from "@qmenut/components";
 import { useController, useFormContext } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";

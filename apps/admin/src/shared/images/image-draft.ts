@@ -5,14 +5,13 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 const acceptedImageTypes: ReadonlySet<string> = new Set(ACCEPTED_IMAGE_TYPES);
 
 export type AcceptedImageType = (typeof ACCEPTED_IMAGE_TYPES)[number];
-export type ImageDraftStatus = "idle" | "ready" | "uploading" | "optimizing" | "succeeded" | "failed";
+export type ImageDraftStatus = "idle" | "ready" | "uploading" | "succeeded" | "failed";
 export type ImagePurpose = "branchLogo" | "branchPhoto" | "categoryImage" | "dishImage";
 
 export const imageStatusLabel: Record<ImageDraftStatus, string> = {
   idle: "",
   ready: i18n.t("images___Pendiente de guardar"),
   uploading: i18n.t("images___Subiendo"),
-  optimizing: i18n.t("images___Procesando imagen"),
   succeeded: i18n.t("images___Archivo recibido"),
   failed: i18n.t("images___Error en la imagen"),
 };
@@ -20,7 +19,6 @@ export const imageStatusTone = {
   idle: "neutral",
   ready: "warning",
   uploading: "info",
-  optimizing: "info",
   succeeded: "success",
   failed: "error",
 } as const;

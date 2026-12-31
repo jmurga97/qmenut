@@ -23,9 +23,9 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@hookform/resolvers": "^7.0.0",
-        "@jmurga97/components": "2.0.4",
         "@qmenut/api": "workspace:*",
         "@qmenut/auth": "workspace:*",
+        "@qmenut/components": "workspace:*",
         "@qmenut/db": "workspace:*",
         "@qmenut/permissions": "workspace:*",
         "@qmenut/ui": "workspace:*",
@@ -137,6 +137,27 @@
       "devDependencies": {
         "@cloudflare/workers-types": "^5.20261031.1",
         "@types/bun": "^1.4.4",
+      },
+    },
+    "packages/components": {
+      "name": "@qmenut/components",
+      "version": "0.0.1",
+      "dependencies": {
+        "@base-ui/react": "^1.9.0",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
+        "lucide-react": "^1.66.0",
+        "tailwind-merge": "^3.7.0",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "peerDependencies": {
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
       },
     },
     "packages/db": {
@@ -416,8 +437,6 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.5", "", { "os": "win32", "cpu": "x64" }, "sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg=="],
 
-    "@jmurga97/components": ["@jmurga97/components@2.0.4", "https://npm.pkg.github.com/download/@jmurga97/components/2.0.4/53222171ea222e60e7ae743e55577601aa5c37d7", { "dependencies": { "@base-ui/react": "^1.7.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "lucide-react": "^1.48.0", "tailwind-merge": "^3.6.0" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-8sl8c7DeXiiYD92V9lOAvvjPtIQHe7ZZKkIY5P6bbuW3DM1PKhcrfcOYyv+PGHvWcI7s9GtIdA4H3u1KgGtqQg=="],
-
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 
     "@jridgewell/remapping": ["@jridgewell/remapping@2.3.5", "", { "dependencies": { "@jridgewell/gen-mapping": "^0.3.5", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ=="],
@@ -473,6 +492,8 @@
     "@qmenut/api": ["@qmenut/api@workspace:apps/api"],
 
     "@qmenut/auth": ["@qmenut/auth@workspace:packages/auth"],
+
+    "@qmenut/components": ["@qmenut/components@workspace:packages/components"],
 
     "@qmenut/db": ["@qmenut/db@workspace:packages/db"],
 

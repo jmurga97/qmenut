@@ -1,7 +1,6 @@
 # Reservations UX design
 
-This page records the decisions for reservations version 1, settled on 2026-10-23 and simplified
-on 2026-10-31 when WhatsApp became unavailable. Terms follow the _Reservations_ section of
+This page records the UX decisions for reservations version 1. Terms follow the _Reservations_ section of
 [CONTEXT.md](../../CONTEXT.md). Related decisions:
 [ADR 0004](../adr/0004-reservation-access-by-email-alone.md) and
 [ADR 0008](../adr/0008-reservations-are-booked-and-confirmed-by-email.md).
@@ -93,6 +92,6 @@ is anonymized 90 days after the slot.
 - Table maps and meal durations (capacity is counted per slot).
 - Entering phone bookings by hand (staff use slot closures).
 - Loyalty links, points or stamps for attending.
-- WhatsApp messages, until the Meta account is available (ADR 0003).
+- WhatsApp messages (removed; see [ADR 0003](../adr/0003-whatsapp-through-ming-msg-worker.md)).
 - Marking arrivals or no-shows.
 - A "few left" calendar state.

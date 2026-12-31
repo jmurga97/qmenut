@@ -1,4 +1,4 @@
-import { Badge } from "@jmurga97/components";
+import { Badge } from "@qmenut/components";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 

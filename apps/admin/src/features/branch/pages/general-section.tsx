@@ -1,4 +1,4 @@
-import { InlineMessage } from "@jmurga97/components";
+import { InlineMessage } from "@qmenut/components";
 import { Link, useSearch } from "@tanstack/react-router";
 
 import { i18n } from "~/lib/i18n";
@@ -18,13 +18,18 @@ import type { BranchFormValues } from "../types";
 
 export function GeneralSection() {
   const { branchId, controller } = useBranchForm();
-  const { bienvenida } = useSearch({ from: "/_auth/branch/" });
+  const { bienvenida, demo } = useSearch({ from: "/_auth/branch/" });
   return (
     <>
       {bienvenida ? (
-        <InlineMessage title={i18n.t("branch___Tu web ya está creada")} tone="success">
+        <InlineMessage
+          title={i18n.t(demo ? "branch___Tu carta ya está lista" : "branch___Tu web ya está creada")}
+          tone="success"
+        >
           {i18n.t(
-            "branch___Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.",
+            demo
+              ? "branch___Hemos cargado la demostración que preparamos para tu restaurante con 14 días de Business gratis. Revisa tus datos de contacto o entra en la carta para ajustar platos y precios."
+              : "branch___Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.",
           )}{" "}
           <Link className="admin-link" to="/menu">
             {i18n.t("branch___Ir a la carta")}

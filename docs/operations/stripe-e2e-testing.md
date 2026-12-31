@@ -1,42 +1,30 @@
 # Pruebas end to end con Stripe: pickup y Club
 
-Guía manual para probar en **development** (`--env development`, Stripe en modo test) los dos flujos que cobran
-al cliente a través de la cuenta Connect del restaurante: pedidos para recoger (pickup) y Club. La E2E de
-Playwright no los cubre: usa el pago simulado y nunca llama a Stripe.
+Guía manual para probar con Stripe en **modo test** (en local con `wrangler dev` + `stripe listen`, o en una
+cuenta de pruebas dedicada) los dos flujos que cobran al cliente a través de la cuenta Connect del restaurante:
+pedidos para recoger (pickup) y Club. La E2E de Playwright no los cubre: usa el pago simulado y nunca llama a Stripe.
 
-Tenant de pruebas: **Nisia (clon)**, `https://nisia.dev.qmenut.app`. Es una copia de la carta, fotos, tema y
-horario de `nisiacafeteria.com` con IDs nuevos y datos legales de prueba; no tiene clientes ni referencias de
-Stripe de producción. Se recrea desde `../qmenut-ops/intakes/nisia-dev` (ver el final).
+> Nota: los `wrangler.jsonc` ya no tienen entorno `--env development` (solo local y `env.production`). Para
+> probar en local usa `stripe listen --forward-to http://localhost:8787/webhooks/stripe-connect` y añade
+> `STRIPE_CONNECT_WEBHOOK_SECRET` en `apps/api/.dev.vars`. Si pruebas contra un despliegue remoto de pruebas,
+> usa `--env production` sobre esa cuenta Cloudflare de pruebas.
 
-| Qué          | Dónde                                                                       |
-| ------------ | --------------------------------------------------------------------------- |
-| Menú público | `https://nisia.dev.qmenut.app`                                              |
-| Admin        | `https://admin.dev.qmenut.app`, `nisia-dev-owner@example.com`, OTP `000000` |
-| Lab          | `https://lab.dev.qmenut.app` (Cloudflare Access)                            |
-| Stripe       | Dashboard en **modo test**, cuenta de la plataforma qmenut                  |
-
-## 1. Preparación (una vez por entorno)
-
-### 1.0 Host del clon
-
-Cloudflare › Workers & Pages › `qmenut-web-dev` › Settings › Domains & Routes › **Add › Custom domain**:
-`nisia.dev.qmenut.app`. Espera al certificado (1–2 min) y abre el menú.
+## 1. Preparación
 
 ### 1.1 Stripe (modo test)
 
-1. Connect activado en modo test, con perfil de plataforma y branding ([Deployment › Stripe](deployment.md#stripe),
-   paso 4). Sin esto, "Conectar Stripe" en el admin falla.
-2. Developers › Webhooks › **Add endpoint**:
-   - URL: `https://api.dev.qmenut.app/webhooks/stripe-connect`
-   - **Listen to: Events on Connected accounts** (no "Your account").
+1. Connect activado en modo test, con perfil de plataforma y branding ([Deployment › Stripe](deployment.md#stripe)).
+   Sin esto, "Conectar Stripe" en el admin falla.
+2. En remoto: Developers › Webhooks › **Add endpoint** (`https://api.<tu-dominio>/webhooks/stripe-connect`,
+   **Listen to: Events on Connected accounts**). En local: `stripe listen --forward-to http://localhost:8787/webhooks/stripe-connect --events checkout.session.completed,checkout.session.expired,account.updated,account.application.deauthorized,customer.subscription.updated,customer.subscription.deleted`.
    - Eventos:
      - `checkout.session.completed`, `checkout.session.expired` (pickup y alta en el Club)
      - `account.updated`, `account.application.deauthorized` (estado de la cuenta del restaurante)
      - `customer.subscription.updated`, `customer.subscription.deleted` (Club: renovación, impago, baja)
-3. Copia el signing secret (`whsec_…`) y guárdalo en el Worker:
+3. Copia el signing secret (`whsec_…`) y guárdalo en `apps/api/.dev.vars` (local) o en el Worker remoto:
 
    ```bash
-   bun run --cwd apps/api wrangler secret put STRIPE_CONNECT_WEBHOOK_SECRET --env development
+   bun run --cwd apps/api wrangler secret put STRIPE_CONNECT_WEBHOOK_SECRET --env production
    ```
 
    Sin este secreto el pago online de pickup queda apagado (`paymentAccount` devuelve `null`). El Club sí
@@ -120,25 +108,8 @@ la suscripción en el dashboard de la cuenta conectada con un cliente con test c
 a la suscripción la metadata `kind=club`, `planId`, `host`, `locale`, igual que la que crea Checkout. Opcional
 antes de producción.
 
-## 5. Recrear el clon de Nisia
+## 5. Recrear un tenant de prueba
 
-Desde `../qmenut-ops` (no copia nada de la D1 de producción):
-
-```bash
-bun run onboard nisia-dev --dry-run
-```
-
-```bash
-bun run onboard nisia-dev
-```
-
-`onboard` publica la carta y los datos del local, sin fotos. En el clon actual, las URLs públicas de
-`media.qmenut.app` de las fotos, el logo y la foto del local, además del horario y el tema, se copiaron después
-desde producción con lecturas de solo lectura. Si recreas el clon, súbelas desde el admin. El host
-`nisia.dev.qmenut.app` es un Custom Domain de `qmenut-web-dev`.
-
-Para borrarlo (sin `--force` solo enseña el plan):
-
-```bash
-bun run tenant:delete -- --host nisia.dev.qmenut.app --remote --env development --force
-```
+Desde `../qmenut-ops` (no copia nada de la D1 de producción) o manualmente con el SQL de
+[Standalone client deployment › Step 6](standalone-deployment.md#step-6-bootstrap-the-first-restaurant-without-qmenut-ops).
+Las fotos se suben desde el admin directamente al bucket R2 del entorno.

@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmAction, Field, Select, Switch } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, Field, Select, Switch } from "@qmenut/components";
 import { reportedAmount, reportedMethodNames } from "@qmenut/db/domain/ordering";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

@@ -211,11 +211,17 @@ export interface TestSession {
 const makeCaller = createCallerFactory(appRouter);
 export type ApiCaller = ReturnType<typeof makeCaller>;
 
+export interface StoredMediaObject {
+  body: Uint8Array;
+  httpMetadata?: R2HTTPMetadata;
+}
+
 export interface ApiTestHarness {
   sqlite: Database;
   d1: D1Database;
   db: DrizzleDb;
   env: RuntimeEnv;
+  mediaObjects: Map<string, StoredMediaObject>;
   themeKv: Map<string, string>;
   sentEmails: RecordedEmail[];
   queuedPushes: PushMessage[];
@@ -249,10 +255,37 @@ function createAllowLimiter(): RateLimit {
   };
 }
 
-const noopAsync = () => Promise.resolve({});
+function toStoredBytes(value: ArrayBuffer | ArrayBufferView | string): Uint8Array {
+  if (typeof value === "string") return new TextEncoder().encode(value);
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+}
 
-function createFakeImageWorker(): RuntimeEnv["IMAGE_WORKER"] {
-  return { retryUpload: noopAsync, backfillVariants: noopAsync, createUpload: noopAsync, getUpload: noopAsync };
+function createFakeMediaBucket(store: Map<string, StoredMediaObject>): R2Bucket {
+  return asTestDouble<R2Bucket>({
+    // eslint-disable-next-line max-params -- R2Bucket.put contract.
+    async put(key: string, value: ArrayBuffer | ArrayBufferView | string, options?: R2PutOptions) {
+      const body = toStoredBytes(value);
+      const httpMetadata = options?.httpMetadata instanceof Headers ? undefined : options?.httpMetadata;
+      store.set(key, { body, httpMetadata });
+      return asTestDouble<R2Object>({ key, size: body.byteLength, httpMetadata });
+    },
+    async head(key: string) {
+      const entry = store.get(key);
+      if (!entry) return null;
+      return asTestDouble<R2Object>({ key, size: entry.body.byteLength, httpMetadata: entry.httpMetadata });
+    },
+    async get(key: string) {
+      const entry = store.get(key);
+      if (!entry) return null;
+      return asTestDouble<R2ObjectBody>({
+        key,
+        size: entry.body.byteLength,
+        httpMetadata: entry.httpMetadata,
+        body: new Response(entry.body).body,
+      });
+    },
+  });
 }
 
 function createFakeQueue(queuedPushes: PushMessage[]): RuntimeEnv["NOTIFICATIONS_QUEUE"] {
@@ -270,12 +303,14 @@ function createFakeQueue(queuedPushes: PushMessage[]): RuntimeEnv["NOTIFICATIONS
 
 function createTestEnv({
   d1,
+  mediaObjects,
   themeKv,
   sentEmails,
   queuedPushes,
   overrides,
 }: {
   d1: D1Database;
+  mediaObjects: Map<string, StoredMediaObject>;
   themeKv: Map<string, string>;
   sentEmails: RecordedEmail[];
   queuedPushes: PushMessage[];
@@ -304,10 +339,9 @@ function createTestEnv({
     ACCESS_LAB_AUD: undefined,
     LAB_STAFF_EMAILS: [],
     LAB_DEV_STAFF_EMAIL: undefined,
-    IMAGE_WORKER: createFakeImageWorker(),
+    MEDIA_BUCKET: createFakeMediaBucket(mediaObjects),
+    MEDIA_PUBLIC_URL: "https://media.qmenut.app",
     EXCHANGE_RATE_WORKER: undefined,
-    MSG_WORKER: undefined,
-    MSG_PRODUCT_ID: "qmenut-dev",
     TENANT_THEME: createFakeKv(themeKv),
     LOYALTY_TOKEN_SECRET: "test-loyalty-token-secret-at-least-32-bytes",
     LOYALTY_CODE_LIMITER: createAllowLimiter(),
@@ -394,16 +428,18 @@ export function createApiHarness(options?: CreateApiHarnessOptions): ApiTestHarn
   sqlite.run("PRAGMA foreign_keys = ON");
   const d1 = createSqliteD1(sqlite);
   const db = createDb(d1);
+  const mediaObjects = new Map<string, StoredMediaObject>();
   const themeKv = new Map<string, string>();
   const sentEmails: RecordedEmail[] = [];
   const queuedPushes: PushMessage[] = [];
-  const env = createTestEnv({ d1, themeKv, sentEmails, queuedPushes, overrides: options?.envOverrides });
+  const env = createTestEnv({ d1, mediaObjects, themeKv, sentEmails, queuedPushes, overrides: options?.envOverrides });
 
   return {
     sqlite,
     d1,
     db,
     env,
+    mediaObjects,
     themeKv,
     sentEmails,
     queuedPushes,

@@ -10,35 +10,36 @@ flowchart LR
   owner([Owner / staff]) --> admin
   visitor([Visitor]) --> landing
 
-  subgraph qmenut
+  subgraph qmenut[Standalone core (this repo)]
     web["apps/web<br/>qmenut-web<br/>SSR, Host → tenant"]
     admin["apps/admin<br/>qmenut-admin<br/>static SPA"]
-    api["apps/api<br/>qmenut-api<br/>tRPC · auth · webhooks"]
+    api["apps/api<br/>qmenut-api<br/>tRPC · auth · webhooks · uploads"]
   end
 
-  subgraph qmenut_ops[qmenut-ops]
+  subgraph qmenut_ops[Optional sibling: ../qmenut-ops]
     lab["apps/lab<br/>qmenut-lab<br/>staff SPA, Access"]
     referrals["apps/referrals<br/>qmenut-referrals<br/>public SPA"]
     landing["apps/landing<br/>qmenut-landing<br/>Astro SSR"]
   end
 
   web -->|API_WORKER binding| api
+  web -->|MENU_EVENTS| ae[(Analytics Engine<br/>qmenut_events)]
   admin -->|tRPC + session cookie| api
   lab -->|API_WORKER binding| api
   referrals -->|API_WORKER binding| api
   web -. reads .-> kv[(TENANT_THEME KV)]
   api -->|only writer| kv
   api --> d1[(D1)]
+  api --> r2[(R2 qmenut-media)]
   api --> q[[NOTIFICATIONS_QUEUE]]
-  api -->|SEND_EMAIL| mail[Cloudflare Email]
+  api -->|ANALYTICS_SQL| ae
+  api -->|SEND_EMAIL| mail[Cloudflare Email Service]
+  diner -.->|"/cdn-cgi/image/*"| r2
 
-  subgraph ming[Shared ming-* Workers, same account]
-    image[ming-image-worker]
+  subgraph ming[Optional same-account Worker]
     fx[ming-exchange-rate-worker]
   end
-  api -->|IMAGE_WORKER RPC| image
-  api -->|EXCHANGE_RATE_WORKER| fx
-  image --> r2[(R2 qmenut-media)]
+  api -.->|EXCHANGE_RATE_WORKER| fx
 ```
 
 | Worker             | Reads / writes                                                                                                         |
@@ -52,9 +53,13 @@ flowchart LR
 
 Rules:
 
+- **Standalone core.** The three Workers in this repo (`qmenut-api`, `qmenut-web`, `qmenut-admin`) run completely on native Cloudflare primitives with no external email, image, messaging, analytics, or error-tracking services. See [Standalone client deployment](operations/standalone-deployment.md).
 - **Host is the tenant.** `branches.customDomain` ↔ request `Host`. No path, slug or wildcard. See [Custom domains](domains/custom-domains.md).
 - **Browsers never call the API from a tenant domain cross-origin.** They hit same-origin `/trpc`, which `qmenut-web` proxies through `API_WORKER`.
-- **Emails live in the API.** `src/lib/email/`: `email.ts` (frame, `sendEmail`), `account-emails.ts` (owners, staff), `guest-emails.ts` (diners, es/en).
+- **Emails live in the API.** `apps/api/src/lib/email/` (`email.ts`, `account-emails.ts`, `guest-emails.ts`) and `apps/api/src/modules/analytics/digest/digest-email.ts` send directly through Cloudflare Email Service (`SEND_EMAIL`).
+- **Images live in the API + R2.** `apps/api/src/modules/admin-images/` validates and writes uploads directly to `MEDIA_BUCKET` (`qmenut-media`), and `packages/db/src/domain/image-transforms.ts` builds responsive `/cdn-cgi/image/...` URLs via Cloudflare Image Transformations. See [Image uploads](operations/image-uploads.md) and [ADR 0017](adr/0017-direct-r2-images-and-cloudflare-transforms.md).
+- **Analytics & observability are Cloudflare-native.** Anonymous menu events go from `qmenut-web` (`/menu-events`) to Workers Analytics Engine (`qmenut_events`) and roll up nightly into D1 `analytics_daily` via `ANALYTICS_SQL` ([Analytics](domains/analytics.md)). Errors go to Cloudflare Workers Logs & Issues (`apps/api/src/lib/observability.ts`, `upload_source_maps: true`, `redact_query_string: true`).
+- **No automated WhatsApp messaging.** Transactional guest notices use email (`SEND_EMAIL`); staff alerts use the admin inbox and Web Push (`NOTIFICATIONS_QUEUE`).
 - **One KV writer.** Lint (`no-restricted-properties`) rejects `TENANT_THEME` outside the store; web types the binding read-only.
 - **Same KV `preview_id` in api and web.** Locally, web persists into `apps/api/.wrangler/state`, keyed by that ID.
 
@@ -68,14 +73,16 @@ flowchart TD
   o -->|OPTIONS| cors[CORS preflight]
   o -->|"/health"| h["status: ok"]
   o -->|"POST /webhooks/stripe"| s[handleStripeWebhook]
+  o -->|"POST /webhooks/stripe-connect"| sc[connectWebhook]
+  o -->|"PUT /api/images/upload/:id"| img[Direct R2 upload]
+  o -->|"GET /media/* (non-prod)"| lm[Serve local R2]
   o -->|"/api/auth/*"| ba[Better Auth]
   o -->|"/trpc"| t[appRouter]
 
-  sched[scheduled] -->|"45 4 * * * (prod)"| an[Analytics Engine → D1 analytics + digest]
-  sched -->|"* * * * *"| min[image outbox · notification maintenance · reservation jobs]
+  sched[scheduled] -->|"45 4 * * * (prod)"| an[Analytics Engine → D1 + digest · manual plan jobs]
+  sched -->|"* * * * *"| min[notification maintenance · reservation jobs · ordering jobs]
 
   queue[queue] -->|"qmenut-notifications*"| push[Web Push delivery]
-  queue -->|"ming-msg-events-*"| msg[WhatsApp events]
 ```
 
 A fresh context and Drizzle client are built per request (`createContext`). Never keep either in module scope.
@@ -87,13 +94,13 @@ A fresh context and Drizzle client are built per request (`createContext`). Neve
 ```text
 appRouter
 ├─ auth · health
-├─ menu · loyalty · reservations          public (diners)
-├─ referrals                              public + participantProcedure
-├─ stands                                 public (landing: qmenut.app/s/001–050 → the destination set in Lab › Soportes)
-├─ lab.*                                  labProcedure (Cloudflare Access + staff allowlist)
-└─ admin.*                                tenantProcedure
-   analytics · tenant · menu · branches · exchangeRates · images · promotions · theme
-   billing · loyalty · reservations · notifications · languages · translations · users · messaging
+├─ menu · ordering · loyalty · club · reservations  public (diners)
+├─ signup · onboarding · stands                     public (self-serve demos, intake, NFC/QR stands)
+├─ referrals                                        public + participantProcedure
+├─ lab.*                                            labProcedure (Cloudflare Access + staff allowlist)
+└─ admin.*                                          tenantProcedure
+   analytics · tenant · menu · ordering · branches · exchangeRates · images · promotions · theme
+   billing · payments · loyalty · club · reservations · notifications · languages · translations · users
 ```
 
 | Procedure            | Gate                                                                                   |
@@ -167,7 +174,7 @@ flowchart TD
 | Lint       | `bun lint`, type-aware, no warnings (`.oxlintrc.jsonc`). Negative fixtures: `bun run lint:fixtures`. |
 | Unit tests | `bun run test` (`apps` and `packages`).                                                              |
 | E2E        | Playwright in `e2e/`. No CI. See [Testing](operations/testing.md).                                   |
-| Deploy     | `bun run deploy --development \| --production`. See [Deployment](operations/deployment.md).          |
+| Deploy     | `bun run deploy --production`. See [Deployment](operations/deployment.md).                           |
 
 ## Local ports
 
@@ -183,11 +190,15 @@ flowchart TD
 
 ## Key files
 
-| Concern             | Path                                                       |
-| ------------------- | ---------------------------------------------------------- |
-| API entry           | `apps/api/src/index.ts`                                    |
-| Router / procedures | `apps/api/src/trpc/router.ts`, `apps/api/src/trpc/trpc.ts` |
-| Web SSR entry       | `apps/web/src/app/server.ts`                               |
-| Schema / repos      | `packages/db/src/schema/`, `packages/db/src/repositories/` |
-| Worker config       | `apps/*/wrangler.jsonc`                                    |
-| Deploy orchestrator | `scripts/deploy.ts`                                        |
+| Concern             | Path                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| API entry           | `apps/api/src/index.ts`                                                                                                      |
+| Env schema          | `apps/api/src/config/env/schema.ts`                                                                                          |
+| Router / procedures | `apps/api/src/trpc/router.ts`, `apps/api/src/trpc/trpc.ts`                                                                   |
+| Email & logs        | `apps/api/src/lib/email/`, `apps/api/src/lib/observability.ts`                                                               |
+| Images & transforms | `apps/api/src/modules/admin-images/`, `packages/db/src/domain/image-transforms.ts`                                           |
+| Analytics           | `apps/web/src/lib/analytics.ts`, `apps/web/src/server/menu-events.ts`, `apps/api/src/modules/analytics/roll-up-analytics.ts` |
+| Web SSR entry       | `apps/web/src/app/server.ts`                                                                                                 |
+| Schema / repos      | `packages/db/src/schema/`, `packages/db/src/repositories/`                                                                   |
+| Worker config       | `apps/*/wrangler.jsonc`                                                                                                      |
+| Deploy & migrations | `scripts/deploy.ts`, `scripts/check-deployment-config.ts`, `scripts/apply-db-migrations.ts`                                  |

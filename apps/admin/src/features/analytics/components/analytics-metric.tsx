@@ -1,4 +1,4 @@
-import { cn } from "@jmurga97/components";
+import { cn } from "@qmenut/components";
 
 import { formatAnalyticsTrend } from "~/features/analytics/services";
 

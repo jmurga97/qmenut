@@ -1,4 +1,4 @@
-import { Button, Field, InlineMessage, Input } from "@jmurga97/components";
+import { Button, Field, InlineMessage, Input } from "@qmenut/components";
 import { onboardingIntakeSchema } from "@qmenut/db/domain/onboarding-intake";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";

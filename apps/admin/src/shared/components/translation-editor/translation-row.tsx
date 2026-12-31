@@ -1,4 +1,4 @@
-import { Button, Textarea } from "@jmurga97/components";
+import { Button, Textarea } from "@qmenut/components";
 import { LockIcon, LockOpenIcon } from "lucide-react";
 
 import { i18n } from "~/lib/i18n";

@@ -1,4 +1,4 @@
-import { OverviewPanel } from "@jmurga97/components";
+import { OverviewPanel } from "@qmenut/components";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import * as api from "~/app/dashboard/api";

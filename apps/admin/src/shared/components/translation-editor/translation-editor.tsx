@@ -1,4 +1,4 @@
-import { SearchField } from "@jmurga97/components";
+import { SearchField } from "@qmenut/components";
 import { useState } from "react";
 
 import { i18n } from "~/lib/i18n";

@@ -86,6 +86,69 @@ export function signupAlertEmail(data: {
   });
 }
 
+export function demoClaimedWelcomeEmail(data: {
+  ownerName: string;
+  restaurantName: string;
+  webUrl: string;
+  adminUrl: string;
+  trialDays: number;
+}): Email {
+  return renderEmail({
+    subject: "Tu carta en QMenut ya está lista",
+    preview: `La carta de ${data.restaurantName} ya está activa`,
+    eyebrow: `QMenut / ${data.restaurantName}`,
+    heading: "Tu carta ya está lista",
+    parts: [
+      paragraph(
+        `Hola ${data.ownerName}, ya hemos conectado la demostración que preparamos para ${data.restaurantName} a tu cuenta.`,
+      ),
+      row("Tu web", data.webUrl),
+      paragraph(
+        "Desde el panel puedes revisar tus datos de contacto, editar platos y precios o cambiar el diseño cuando quieras. Guarda este correo para volver.",
+      ),
+      button("Abrir el panel", data.adminUrl),
+      paragraph(
+        "No hay contraseña: para entrar escribe este correo y te enviamos un código de 6 dígitos. Cada vez que entres desde un dispositivo nuevo te llegará uno.",
+      ),
+      paragraph(
+        `Empiezas con ${data.trialDays} días gratis de QMenut Business para que tu web se vea exactamente como en la demostración. Cuando terminen, tu carta sigue publicada gratis en Basic y no se borra nada.`,
+      ),
+    ],
+  });
+}
+
+/** Internal notice to the QMenut team when an outreach `.dev` demo is claimed through `/empezar`. */
+export function demoClaimedAlertEmail(data: {
+  restaurantName: string;
+  ownerName: string;
+  email: string;
+  phone: string;
+  countryCode: string;
+  previousHost: string;
+  host: string;
+  webUrl: string;
+  stands: { code: number; opens: number }[];
+}): Email {
+  const standSummary =
+    data.stands.length > 0
+      ? data.stands.map((stand) => `#${String(stand.code).padStart(3, "0")} (${stand.opens} aperturas)`).join(", ")
+      : "Sin soporte asignado";
+
+  return renderEmail({
+    subject: `Demo reclamada: ${data.restaurantName}`,
+    preview: `${data.restaurantName} reclamó su demo (${data.ownerName})`,
+    eyebrow: "QMenut / Demo reclamada",
+    heading: data.restaurantName,
+    parts: [
+      paragraph([data.ownerName, data.email, data.phone, data.countryCode].join(" · ")),
+      row("Demo", `${data.previousHost} → ${data.host}`),
+      row("Plan", "Prueba Business (14 días)"),
+      row("Soporte NFC", standSummary),
+      button("Ver la carta", data.webUrl),
+    ],
+  });
+}
+
 interface OnboardingData {
   label: string;
   url: string;

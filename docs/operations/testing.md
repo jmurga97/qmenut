@@ -58,7 +58,7 @@ already in use still fails fast: stop that server.
 
 ## Identities
 
-Every provisioned account uses OTP `000000` while `DEV_FIXED_OTP=true` (local, E2E, dev Worker; never production).
+Every provisioned account uses OTP `000000` while `DEV_FIXED_OTP=true` (local and E2E only; never production).
 
 | Email                   | Role        |
 | ----------------------- | ----------- |
@@ -69,4 +69,4 @@ Every provisioned account uses OTP `000000` while `DEV_FIXED_OTP=true` (local, E
 
 ## Not covered
 
-Real email delivery, remote image processing and payments. Emails are simulated locally (Wrangler logs them), but `IMAGE_WORKER` is `remote: true`: uploads hit the shared buckets, so don't add upload E2E until there is a local fake.
+Real email delivery, Cloudflare `/cdn-cgi/image` edge transforms, and real Stripe payments. Locally, `SEND_EMAIL` writes emails to disk and logs them, `MEDIA_BUCKET` writes to local Wrangler R2 (served via `GET /media/*`), and ordering uses simulated payments (`ORDERING_FAKE_PAYMENTS=true`). For manual Stripe Connect verification, see [Stripe E2E testing](stripe-e2e-testing.md).

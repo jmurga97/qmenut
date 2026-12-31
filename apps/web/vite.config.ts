@@ -13,12 +13,11 @@ const appDir = path.dirname(fileURLToPath(import.meta.url));
 const SSR_NODE_CONDITIONS = ["node", "module", "import", "default"];
 const WEB_WRANGLER_TARGETS = [
   { env: undefined, fileName: "wrangler.local.json" },
-  { env: "development", fileName: "wrangler.development.json" },
   { env: "production", fileName: "wrangler.production.json" },
 ] as const;
 
-// Writes flat deploy configs for local/E2E, development, and production alongside the bundle
-// so one Vite build can run in E2E and deploy to both Workers without recompiling.
+// Writes flat deploy configs for local/E2E and production alongside the bundle
+// so one Vite build can run in E2E and deploy to production without recompiling.
 function emitEnvironmentWranglerConfigs(): Plugin {
   const sourceConfigPath = path.resolve(appDir, "wrangler.jsonc");
 

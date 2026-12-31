@@ -51,7 +51,12 @@ export const branchFormSchema = z
       .string()
       .trim()
       .refine(
-        (value) => !value || (z.url().safeParse(value).success && value.startsWith("https://")),
+        (value) =>
+          !value ||
+          (z.url().safeParse(value).success &&
+            (value.startsWith("https://") ||
+              value.startsWith("http://localhost:") ||
+              value.startsWith("http://127.0.0.1:"))),
         i18n.t("branch___La URL debe empezar por https://"),
       ),
     legalName: z.string().trim(),

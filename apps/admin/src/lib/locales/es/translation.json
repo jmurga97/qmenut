@@ -107,7 +107,6 @@
     "Cerrar sesión": "Cerrar sesión",
     "Instalar app": "Instalar app",
     "Notificaciones": "Notificaciones",
-    "Mensajería": "Mensajería",
     "Reservas": "Reservas",
     "Instalar QMenut": "Instalar QMenut",
     "Se abre como una app y recibe notificaciones en este dispositivo.": "Se abre como una app y recibe notificaciones en este dispositivo.",
@@ -460,6 +459,8 @@
     "Con el plan Básico puedes subir tu logo y una foto de portada.": "Con el plan Básico puedes subir tu logo y una foto de portada.",
     "Tu web ya está creada": "Tu web ya está creada",
     "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.": "Sube tu logo y tu foto de portada, revisa tus datos de contacto y guarda. Después, carga tu carta.",
+    "Tu carta ya está lista": "Tu carta ya está lista",
+    "Hemos cargado la demostración que preparamos para tu restaurante con 14 días de Business gratis. Revisa tus datos de contacto o entra en la carta para ajustar platos y precios.": "Hemos cargado la demostración que preparamos para tu restaurante con 14 días de Business gratis. Revisa tus datos de contacto o entra en la carta para ajustar platos y precios.",
     "Ir a la carta": "Ir a la carta"
   },
   "shared": {
@@ -1316,24 +1317,6 @@
     "Enviar prueba": "Enviar prueba",
     "Prueba enviada. Debería llegar en unos segundos.": "Prueba enviada. Debería llegar en unos segundos.",
     "No se pudo enviar. Desactiva y vuelve a activar las notificaciones.": "No se pudo enviar. Desactiva y vuelve a activar las notificaciones."
-  },
-  "messaging": {
-    "Enviar plantilla": "Enviar plantilla",
-    "Plantilla": "Plantilla",
-    "Teléfono (E.164)": "Teléfono (E.164)",
-    "Cliente": "Cliente",
-    "Restaurante": "Restaurante",
-    "Fecha": "Fecha",
-    "Hora": "Hora",
-    "Personas": "Personas",
-    "Enviar": "Enviar",
-    "Conversación": "Conversación",
-    "Conversaciones": "Conversaciones",
-    "La ventana de 24 h está cerrada: solo se pueden enviar plantillas.": "La ventana de 24 h está cerrada: solo se pueden enviar plantillas.",
-    "Respuesta": "Respuesta",
-    "Responder": "Responder",
-    "Mensajería": "Mensajería",
-    "MSG_WORKER no está configurado en este entorno.": "MSG_WORKER no está configurado en este entorno."
   },
   "reservations": {
     "1 persona": "1 persona",

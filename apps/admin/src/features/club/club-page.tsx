@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmAction, Field, Input, Select } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, Field, Input, Select } from "@qmenut/components";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

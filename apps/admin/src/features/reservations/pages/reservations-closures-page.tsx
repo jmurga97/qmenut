@@ -1,4 +1,4 @@
-import { Button, Checkbox, Field, Input } from "@jmurga97/components";
+import { Button, Checkbox, Field, Input } from "@qmenut/components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";

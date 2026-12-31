@@ -1,4 +1,4 @@
-import { Badge, Button, ConfirmAction, Input } from "@jmurga97/components";
+import { Badge, Button, ConfirmAction, Input } from "@qmenut/components";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 

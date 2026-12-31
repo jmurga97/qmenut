@@ -1,4 +1,4 @@
-import { Button, InlineMessage } from "@jmurga97/components";
+import { Button, InlineMessage } from "@qmenut/components";
 import { Suspense } from "react";
 import { FormProvider } from "react-hook-form";
 

@@ -7,7 +7,7 @@ const FALLBACK_ICON_PATH = "/icons/favicon-default.ico";
 
 /**
  * Legacy clients and crawlers request /favicon.ico directly, so the href in __root stays
- * constant while this route redirects to the tenant logo's ICO variant, or to the tenant
+ * constant while this route redirects to the tenant logo's resized favicon, or to the tenant
  * monogram when the branch has no logo yet.
  */
 export const Route = createFileRoute("/favicon.ico")({

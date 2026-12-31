@@ -19,13 +19,19 @@ expose a restaurant-selected VES display rate.
 The production entry point is `apps/web/src/app/server.ts`, which implements the
 Cloudflare `fetch(request, env, ctx)` contract in this order:
 
-1. `/trpc` is proxied to the `API_WORKER` service binding. When the binding is absent, the
-   local HTTP API is used instead.
-2. `serveWithEdgeCache` handles eligible public routes.
-3. TanStack Start's `handler.fetch` renders the response.
+1. Non-local `http:` requests are redirected (`301`) to `https:`.
+2. `/trpc` is proxied to the `API_WORKER` service binding (falling back to the local HTTP
+   API when the binding is absent).
+3. `POST /menu-events` is handled by `recordMenuEvent` (`apps/web/src/server/menu-events.ts`),
+   which validates anonymous events and writes them to Workers Analytics Engine (`MENU_EVENTS`).
+4. `serveWithEdgeCache` handles eligible public routes and invokes TanStack Start's
+   `handler.fetch` on misses.
+5. Non-local responses receive `Strict-Transport-Security: max-age=31536000` (without
+   `includeSubDomains`), and any `>= 500` SSR response is logged with `console.error` for
+   Cloudflare Workers Issues alongside `X-Robots-Tag` when indexing is off.
 
-Keep this order. TanStack converts many rendering exceptions into 5xx responses; Workers Issues
-records every 5xx the Worker returns, so the entry point doesn't log them itself.
+Keep this order. TanStack converts many rendering exceptions into 5xx responses, and
+Workers Issues records uncaught exceptions and 5xx errors using uploaded source maps.
 
 `@lit-labs/ssr-react/enable-lit-ssr.js` must remain the first import in both the server
 and the client entry points. The server build uses its Node export to patch React element
@@ -56,7 +62,8 @@ binding is available. In the browser, production requests go to same-origin `/tr
 Two consequences follow. A new tenant domain does not need an API CORS entry, and public
 loyalty does not use authentication cookies, because its `cardToken` lives in local
 storage after the visitor accepts the privacy policy. The selected language and one-time
-locale/install state use browser storage, while analytics uses memory-only persistence.
+locale/install state use browser storage, while analytics is cookie-free (`sendBeacon` to
+`/menu-events` → Workers Analytics Engine; see [Analytics](../domains/analytics.md)).
 The Vite development proxy provides the same `/trpc` shape locally.
 
 ## Currency display
@@ -91,10 +98,10 @@ Demo restaurants use `<slug>.dev.qmenut.app`, in production too, and that addres
 search engines and the owner digest; every other address is indexable.
 
 Indexing is controlled at Worker-environment level, never in tenant data. `ALLOW_INDEXING`
-is false by default and in development, and true only in production. The Vite build bakes
-the matching root `robots` meta tag into the HTML; the Worker adds `X-Robots-Tag: noindex,
-nofollow` after the cache/proxy layer in non-indexable environments. Development's
-`robots.txt` responds with `Disallow: /` for every tenant and does not advertise a sitemap.
+is false locally and true in production (`apps/web/wrangler.jsonc`). Demo hosts
+(`*.dev.qmenut.app`) are always marked non-indexable even in production; `server.ts` adds
+`X-Robots-Tag: noindex, nofollow` in non-indexable contexts, and `robots.txt` responds with
+`Disallow: /` when `ALLOW_INDEXING` is false.
 
 The related helpers are:
 
@@ -111,9 +118,11 @@ The related helpers are:
   loyalty writes bump that version so navigation, `/puntos`, and the sitemap converge on
   the current program state.
 
-The same server-handler pattern serves the per-tenant web app manifest and icons through
-`site[.]webmanifest.ts`, `icon[.]svg.ts`, `icon-maskable[.]svg.ts`, and
-`apple-touch-icon[.]png.ts`. See [Public menu PWA](web-pwa.md).
+The same server-handler pattern serves the per-tenant web app manifest, favicon, and icons
+through `site[.]webmanifest.ts`, `favicon[.]ico.ts` (redirecting to a 48×48 Cloudflare
+Image Transformation of `branch.logoUrl` or `/icon.svg`), `icon[.]svg.ts`,
+`icon-maskable[.]svg.ts`, and `apple-touch-icon[.]png.ts`. See
+[Public menu PWA](web-pwa.md) and [Image uploads](../operations/image-uploads.md).
 
 ## Bundle shape
 
@@ -148,5 +157,3 @@ another Lit template do not need React wrappers, because their parent component'
 - Do not reintroduce `X-Forwarded-Host` as a tenant source.
 - Preserve the response-stream rule in `serveWithEdgeCache`. An unread clone branch can
   keep a Workers rendering stream alive.
-- The promotions and contact pages remain mock-backed and must not be described as live
-  tenant data.

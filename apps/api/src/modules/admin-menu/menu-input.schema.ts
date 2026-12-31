@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { imageChangeSchema } from "../admin-images/image-assignment";
+import { imageChangeSchema } from "../admin-images/image-input.schema";
 
 export const branchScopedSchema = z.object({
   branchId: z.string().trim().min(1),

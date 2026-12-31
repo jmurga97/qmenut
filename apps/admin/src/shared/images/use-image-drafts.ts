@@ -65,7 +65,14 @@ export function useImageDraft(initialUrl: string | null) {
   const accept = useCallback(
     () =>
       setDrafts((current) =>
-        current.map((item) => ({ ...item, file: null, changed: false, status: item.uploadId ? "optimizing" : "idle" })),
+        current.map((item) => ({
+          ...item,
+          file: null,
+          changed: false,
+          uploadId: undefined,
+          transferred: undefined,
+          status: "idle",
+        })),
       ),
     [setDrafts],
   );
@@ -99,7 +106,14 @@ export function useImageGalleryDraft(initialUrls: string[], maximum = 20) {
   const accept = useCallback(() => {
     setChanged(false);
     setDrafts((current) =>
-      current.map((item) => ({ ...item, file: null, changed: false, status: item.uploadId ? "optimizing" : "idle" })),
+      current.map((item) => ({
+        ...item,
+        file: null,
+        changed: false,
+        uploadId: undefined,
+        transferred: undefined,
+        status: "idle",
+      })),
     );
   }, [setDrafts]);
   const [error, setError] = useState<string>();

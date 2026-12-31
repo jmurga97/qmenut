@@ -107,7 +107,6 @@ export function useCategoryEditorController({ branchId, categoryId }: { branchId
         const created = await create.mutateAsync({ branchId, data, operationId });
         createdId = created.id;
       }
-      void queryClient.invalidateQueries({ queryKey: trpc.admin.images.assignments.pathKey() });
     }, uploads.clear);
     if (!succeeded) return;
     toast.success(i18n.t("menu___Categoría guardada."));
@@ -176,7 +175,6 @@ export function useDishEditorController({ branchId, dish }: { branchId: string; 
         ? await update.mutateAsync({ branchId, data: writeData, dishId: dishId.current, operationId })
         : await create.mutateAsync({ branchId, data: writeData, operationId });
       dishId.current = saved.id;
-      void queryClient.invalidateQueries({ queryKey: trpc.admin.images.assignments.pathKey() });
       await relations.mutateAsync({
         allergenIds: values.allergenIds,
         dishId: saved.id,

@@ -32,6 +32,6 @@ Aparece cuando alguna sucursal tiene acceso a pedidos. Sale de los pedidos reale
 2. El Worker de la web lo valida y lo escribe en Workers Analytics Engine (`qmenut_events`), con el host de la petición como índice.
 3. El cron diario (`roll-up-analytics.ts`) lee los eventos con el binding `ANALYTICS_SQL` y suma los tres últimos días en `analytics_daily`, según el día local del restaurante. Analytics Engine solo guarda tres meses.
 
-Los bindings existen solo en producción: en local, E2E y desarrollo no se guarda nada.
+Los bindings existen solo en producción: en local y E2E no se guarda nada, y los hosts demo (`*.dev.qmenut.app`) tampoco escriben eventos ni reciben el digest.
 
 Añadir un evento: su nombre en `MENU_EVENTS` y una llamada a `track`. Llega a `analytics_daily` sin migración.

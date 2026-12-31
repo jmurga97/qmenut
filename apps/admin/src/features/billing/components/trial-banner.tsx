@@ -1,4 +1,4 @@
-import { Button, InlineMessage } from "@jmurga97/components";
+import { Button, InlineMessage } from "@qmenut/components";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

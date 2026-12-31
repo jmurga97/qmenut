@@ -5,7 +5,7 @@ The TypeScript schema is the source of truth. Drizzle Kit writes SQL; Wrangler a
 ```mermaid
 flowchart TD
   s["packages/db/src/schema/*.ts<br/>(you edit)"] -->|"bun run db:generate -- --name x"| m["apps/api/migrations/NNNN_x.sql<br/>+ migrations/meta/ (snapshot, journal)"]
-  m -->|"db:migrate:local / qmenut-ops db:migrate"| d1[(D1)]
+  m -->|"db:migrate:local / db:migrate:production"| d1[(D1)]
   d1 --> t["d1_migrations<br/>(applied filenames)"]
 ```
 
@@ -70,14 +70,14 @@ Never edit, rename, reorder or delete one. D1 keys on the filename, so a rename 
 
 ## Production
 
-Databases: `qmenut-db` (prod), `qmenut-db-dev` (dev). IDs in `apps/api/wrangler.jsonc`.
+Database: `qmenut-db` (ID in `apps/api/wrangler.jsonc`).
 
 ```bash
 bun run --cwd apps/api wrangler d1 migrations list DB --remote --env production
 ```
 
 ```bash
-bun run --cwd ../qmenut-ops db:migrate -- production --confirm-production
+bun run db:migrate:production -- --confirm-production
 ```
 
 The wrapper records a Time Travel bookmark, applies, and compares protected row counts. On failure or row loss it **stops and prints** the restore command; it does not restore by itself (a restore rewinds every write since the bookmark). Flags: `--allow-data-loss` for a reviewed deletion, `--auto-rollback` to restore unattended.
@@ -105,5 +105,5 @@ Checklist around every production migration:
 | `bun run --cwd apps/api db:migrate:local`                  | Apply to local D1                   |
 | `bun run --cwd apps/api db:seed seed/seed-public-menu.sql` | Seed local D1                       |
 | `bun run --cwd e2e reset`                                  | Wipe + migrate + seed local D1/KV   |
-| `bun run --cwd ../qmenut-ops db:migrate -- <env> [...]`    | Safe remote apply                   |
+| `bun run db:migrate:production -- --confirm-production`    | Safe remote apply                   |
 | `bun run --cwd ../qmenut-ops db:rebuild -- <env>`          | Rebuild a remote DB onto a baseline |

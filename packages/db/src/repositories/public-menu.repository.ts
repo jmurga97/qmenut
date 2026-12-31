@@ -1,9 +1,9 @@
 import { and, asc, eq, getTableColumns, inArray, isNull, or } from "drizzle-orm";
 
-import { getImageVariantsByCanonicalUrl } from "./image-variants.repository";
 import { getPromotionCandidateRows, getPromotionRows } from "./promotions.repository";
 import { getTranslationRows } from "./translations.repository";
 import { isUsableRestaurantExchangeRate } from "../domain/exchange-rates";
+import { buildFaviconImageUrl, buildResponsiveImageVariants } from "../domain/image-transforms";
 import { createBestPromotionMap, isPromotionLikeActiveNow } from "../domain/promotions";
 import { mapBranch, mapContactBranch } from "../mappers/branch.mapper";
 import { mapPromotion } from "../mappers/promotion.mapper";
@@ -28,6 +28,7 @@ import { restaurants } from "../schema/restaurants";
 import type { DrizzleDb } from "../client";
 import type { IdsInput, ResolvedTenant, TenantIdsInput, TenantInput } from "../domain/tenant";
 import type { PublicBranch, PublicBranchPhoto, PublicBranchSchedule, PublicContactBranch } from "../models/branch";
+import type { PublicImageVariant } from "../models/image";
 import type { PublicPromotion } from "../models/promotion";
 import type { PublicLegalEntity, PublicMenuData } from "../models/public-menu";
 
@@ -84,6 +85,7 @@ interface GetPublicMenuInput extends TenantInput {
   applySchedules: boolean;
   isDefaultLocale: boolean;
   locale: string;
+  mediaPublicUrl?: string;
   nowMs: number;
   translatedTexts?: Map<string, Map<string, string>>;
 }
@@ -424,34 +426,32 @@ async function loadPublicMenuRows({
   };
 }
 
-async function loadPublicMenuImageVariants({
+function buildPublicMenuImageVariants({
   branch,
   categoryRows,
-  db,
   dishRows,
+  mediaPublicUrl,
 }: {
   branch: PublicBranch;
   categoryRows: Awaited<ReturnType<typeof getCategoryRows>>;
-  db: DrizzleDb;
   dishRows: Awaited<ReturnType<typeof getDishRows>>;
+  mediaPublicUrl?: string;
 }) {
   const imageUrls = [
-    branch.logoUrl,
     ...branch.photos.map((photo) => photo.url),
     ...categoryRows.map((category) => category.imageUrl),
     ...dishRows.map((dish) => dish.imageUrl),
   ].filter((url): url is string => Boolean(url));
-  const imageVariantsByCanonicalUrl = await getImageVariantsByCanonicalUrl({
-    canonicalUrls: [...new Set(imageUrls)],
-    db,
-  });
-  const faviconUrl = branch.logoUrl
-    ? (imageVariantsByCanonicalUrl.get(branch.logoUrl)?.find((variant) => variant.format === "image/x-icon")?.url ??
-      null)
-    : null;
+  const imageVariantsByCanonicalUrl = new Map<string, PublicImageVariant[]>();
+
+  for (const canonicalUrl of new Set(imageUrls)) {
+    const variants = buildResponsiveImageVariants({ canonicalUrl, mediaPublicUrl });
+    if (variants) imageVariantsByCanonicalUrl.set(canonicalUrl, variants);
+  }
+
   const branchWithVariants: PublicBranch = {
     ...branch,
-    faviconUrl,
+    faviconUrl: buildFaviconImageUrl({ logoUrl: branch.logoUrl, mediaPublicUrl }),
     photos: branch.photos.map((photo): PublicBranchPhoto => {
       const variants = imageVariantsByCanonicalUrl.get(photo.url);
 
@@ -467,6 +467,7 @@ export async function getPublicMenu({
   db,
   isDefaultLocale,
   locale,
+  mediaPublicUrl,
   nowMs,
   tenant,
   translatedTexts,
@@ -485,11 +486,11 @@ export async function getPublicMenu({
     tenant,
   });
   if (translatedTexts) rows.translationsByEntity = translatedTexts;
-  const { branchWithVariants, imageVariantsByCanonicalUrl } = await loadPublicMenuImageVariants({
+  const { branchWithVariants, imageVariantsByCanonicalUrl } = buildPublicMenuImageVariants({
     branch,
     categoryRows: rows.categoryRows,
-    db,
     dishRows: rows.dishRows,
+    mediaPublicUrl,
   });
   const activePromotions = rows.promotionRows
     .filter((row) => isPromotionLikeActiveNow({ promotion: row, nowMs, timeZone }))

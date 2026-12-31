@@ -1,4 +1,4 @@
-import { Button, InlineMessage } from "@jmurga97/components";
+import { Button, InlineMessage } from "@qmenut/components";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";

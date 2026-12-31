@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { resolvePublicTenantTheme, resolveTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 

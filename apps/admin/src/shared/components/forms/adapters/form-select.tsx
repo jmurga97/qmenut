@@ -1,4 +1,4 @@
-import { Field, Select } from "@jmurga97/components";
+import { Field, Select } from "@qmenut/components";
 import { useController, useFormContext } from "react-hook-form";
 
 import { i18n } from "~/lib/i18n";

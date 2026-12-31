@@ -4,17 +4,15 @@ Lista de datos que hay que pedir a un restaurante antes de darlo de alta. Cada s
 corresponde con un bloque del JSON de `../qmenut-ops/tenants/`; véase `example.tenant.json`.
 La lista puede convertirse tal cual en un formulario.
 
-Cuando la ficha esté completa, cree el JSON y seleccione explícitamente el ambiente. Las
-operaciones remotas no tienen un ambiente por defecto:
+Cuando la ficha esté completa, cree el JSON y ejecute el alta en producción:
 
 ```bash
 bun run --cwd ../qmenut-ops tenant:create -- --file tenants/<nombre>.json --remote --env production
 ```
 
-Para development use `--env development` y un hostname exclusivo de ese ambiente, por
-ejemplo `cliente.dev.qmenut.app`. Puede reutilizar la misma ficha sin editarla mediante
-`--host cliente.dev.qmenut.app`. Ejecute `bun run --cwd ../qmenut-ops tenant:environments`
-para consultar los recursos y Workers seleccionados por cada ambiente.
+Para demos en producción use un subdominio `*.dev.qmenut.app` (por ejemplo `--host cliente.dev.qmenut.app`),
+que queda excluido de buscadores, analítica y digest. Para despliegues standalone sin `../qmenut-ops`, siga
+[Standalone client deployment](standalone-deployment.md#step-6-bootstrap-the-first-restaurant-without-qmenut-ops).
 
 ## Ficha desde Lab
 
@@ -108,8 +106,7 @@ PDF o foto como referencia:
 
 ## 7. Tareas posteriores al alta
 
-- [ ] Adjuntar el dominio exacto al Worker indicado por el script: `qmenut-web` en
-      producción o `qmenut-web-dev` en development.
+- [ ] Adjuntar el dominio exacto al Worker `qmenut-web` como Custom Domain en Cloudflare.
 - [ ] Revisar los datos legales en Sucursal > Datos legales del titular antes de publicar,
       y comprobar `/aviso-legal` y `/privacidad` en el dominio del tenant.
 - [ ] Cargar el menú en el panel y verificar la carta pública en el dominio.
@@ -122,8 +119,8 @@ un paso manual de seed. Si D1 falla después de publicar, el script elimina amba
 antes de salir.
 
 Las cuentas internas de soporte se crean o reutilizan de forma idempotente y no reciben una
-invitación desde el panel. En development utilizan el OTP fijo `000000`; en production
-utilizan el OTP normal por correo.
+invitación desde el panel. En producción utilizan el OTP normal por correo (en local y E2E,
+`000000` cuando `DEV_FIXED_OTP=true`).
 
-No reutilice el mismo hostname entre ambientes. El hostname guardado en D1, la clave de KV
-y el custom domain de Cloudflare deben coincidir exactamente.
+El hostname guardado en D1, la clave de KV y el custom domain de Cloudflare deben coincidir
+exactamente.

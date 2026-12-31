@@ -1,20 +1,20 @@
-import { upsertImageVariantsStatements } from "@qmenut/db/repositories/image-variants.repository";
-
-import { imageChangeStatements } from "./image-assignment";
-import { buildImageVariantCatalogEntries } from "./image-variant-catalog";
+import { resolveUploadedImageUrls } from "./image-store";
 import { validateImageReference } from "./validate-image-reference";
 import { requireFeature } from "../../lib/billing/entitlement";
 
-import type { AssignmentTarget, ImageChange } from "./image-assignment";
+import type { ImageChange, ImagePurpose } from "./image-input.schema";
 import type { RuntimeEnv } from "../../config/env/schema";
+import type { DrizzleDb } from "@qmenut/db/client";
 
-export async function prepareMenuImageSave(
-  input: AssignmentTarget & {
-    env: RuntimeEnv;
-    existingUrl: string | null;
-    data: { imageUrl: string | null; imageUploadId?: string; imageChange?: ImageChange };
-  },
-) {
+export async function prepareMenuImageSave(input: {
+  branchId: string;
+  data: { imageChange?: ImageChange; imageUploadId?: string; imageUrl: string | null };
+  db: DrizzleDb;
+  env: RuntimeEnv;
+  existingUrl: string | null;
+  purpose: ImagePurpose;
+  restaurantId: string;
+}) {
   const change = input.data.imageChange;
   const addsImage = change
     ? change.kind === "upload"
@@ -25,24 +25,36 @@ export async function prepareMenuImageSave(
       { feature: "menu.images", branchId: input.branchId },
     );
   }
-  const manifest = change
-    ? null
-    : await validateImageReference({
-        ...input,
-        worker: input.env.IMAGE_WORKER,
-        imageUrl: input.data.imageUrl,
-        uploadId: input.data.imageUploadId,
-      });
-  const preservedUrl = change ? input.existingUrl : input.data.imageUrl;
-  return {
-    imageUrl: change?.kind === "remove" ? null : preservedUrl,
-    preserveImage: change?.kind === "keep" || change?.kind === "upload",
-    statements: [
-      ...(await imageChangeStatements({ ...input, change })),
-      ...upsertImageVariantsStatements({
+
+  if (!change) {
+    await validateImageReference({
+      db: input.db,
+      env: input.env,
+      restaurantId: input.restaurantId,
+      branchId: input.branchId,
+      purpose: input.purpose,
+      existingUrl: input.existingUrl,
+      imageUrl: input.data.imageUrl,
+      uploadId: input.data.imageUploadId,
+    });
+    return { imageUrl: input.data.imageUrl, preserveImage: false };
+  }
+
+  switch (change.kind) {
+    case "keep":
+      return { imageUrl: input.existingUrl, preserveImage: true };
+    case "remove":
+      return { imageUrl: null, preserveImage: false };
+    case "upload": {
+      const resolved = await resolveUploadedImageUrls({
         db: input.db,
-        variants: manifest ? buildImageVariantCatalogEntries([manifest]) : [],
-      }),
-    ],
-  };
+        env: input.env,
+        restaurantId: input.restaurantId,
+        branchId: input.branchId,
+        purpose: input.purpose,
+        uploadIds: [change.uploadId],
+      });
+      return { imageUrl: resolved.get(change.uploadId) ?? null, preserveImage: false };
+    }
+  }
 }

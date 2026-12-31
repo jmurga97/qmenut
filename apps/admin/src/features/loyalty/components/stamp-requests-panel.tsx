@@ -1,4 +1,4 @@
-import { Button } from "@jmurga97/components";
+import { Button } from "@qmenut/components";
 import { useState } from "react";
 
 import { useStampRequestQueue } from "~/features/loyalty/hooks/use-stamp-request-queue";

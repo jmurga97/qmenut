@@ -1,13 +1,17 @@
 import { INTERNAL_SUPPORT_ACCOUNTS } from "@qmenut/permissions";
 import { and, count, desc, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 
+import { normalizeTenantHost } from "../domain/tenant";
 import { users } from "../schema/auth";
 import { branches } from "../schema/branches";
 import { branchSubscriptions, restaurantLanguages, restaurants, restaurantUsers } from "../schema/restaurants";
+import { stands } from "../schema/stands";
 
 import type { DrizzleDb } from "../client";
 import type { PlanCode } from "@qmenut/permissions";
 import type { BatchItem } from "drizzle-orm/batch";
+
+const SHOWCASE_OWNER_EMAIL_LIKE = "showcase+%@qmenut.app";
 
 // Admin Business trials and staff-activated plans share one shape: no Stripe subscription and an end date in
 // `current_period_end`. Ops-created trials have no end date and never expire.
@@ -107,6 +111,288 @@ export async function createSignupTenant({
 
   await db.batch(statements);
   return { restaurantId, branchId };
+}
+
+export interface ClaimableDemo {
+  restaurantId: string;
+  branchId: string;
+  restaurantName: string;
+  branchName: string;
+  countryCode: string;
+  demoHost: string;
+  demoSlug: string;
+  showcaseMembershipId: string;
+}
+
+export interface FindClaimableDemoInput {
+  db: DrizzleDb;
+  demoHostSuffix: string;
+  slug?: string | null;
+  name?: string | null;
+  countryCode?: string | null;
+  reservedSlugs: ReadonlySet<string>;
+}
+
+export interface ClaimedStand {
+  code: number;
+  label: string;
+  opens: number;
+  previousUrl: string;
+  newUrl: string;
+}
+
+export interface ClaimDemoTenantInput {
+  db: DrizzleDb;
+  demo: ClaimableDemo;
+  host: string;
+  owner: { userId: string; phone: string; marketingConsent: boolean };
+  signupSource: string;
+  trialEndsAt: number;
+}
+
+export type ClaimDemoTenantResult =
+  { claimed: false } | { claimed: true; restaurantId: string; branchId: string; stands: ClaimedStand[] };
+
+function normalizeDemoText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replaceAll(/[\u0300-\u036F]/g, "")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function compactDemoKey(value: string): string {
+  return normalizeDemoText(value).replaceAll(" ", "");
+}
+
+function parseStandHost(url: string): string | null {
+  try {
+    return normalizeTenantHost(new URL(url).hostname);
+  } catch {
+    return null;
+  }
+}
+
+function rewriteStandUrl(url: string, nextHost: string): string {
+  const parsed = new URL(url);
+  parsed.hostname = nextHost;
+  return parsed.href;
+}
+
+function pickClaimableDemo({
+  candidates,
+  suffix,
+  slug,
+  name,
+}: {
+  candidates: ClaimableDemo[];
+  suffix: string;
+  slug?: string | null;
+  name?: string | null;
+}): ClaimableDemo | null {
+  const cleanSlug = slug?.trim().toLowerCase() ?? "";
+  if (cleanSlug) {
+    const expectedHost = normalizeTenantHost(`${cleanSlug}${suffix}`);
+    const byHost = candidates.find((candidate) => candidate.demoHost === expectedHost);
+    if (byHost) return byHost;
+  }
+
+  const normName = name ? normalizeDemoText(name) : "";
+  if (normName.length >= 2) {
+    const byName = candidates.find(
+      (candidate) =>
+        normalizeDemoText(candidate.restaurantName) === normName ||
+        normalizeDemoText(candidate.branchName) === normName,
+    );
+    if (byName) return byName;
+  }
+
+  const compactQuery = compactDemoKey(name || cleanSlug);
+  if (compactQuery.length >= 3) {
+    const byCompact = candidates.find(
+      (candidate) =>
+        compactDemoKey(candidate.restaurantName) === compactQuery ||
+        compactDemoKey(candidate.branchName) === compactQuery ||
+        compactDemoKey(candidate.demoSlug) === compactQuery,
+    );
+    if (byCompact) return byCompact;
+  }
+
+  return null;
+}
+
+/** Finds an unclaimed outreach demo (`*.dev.<suffix>`, owned by `showcase+%@qmenut.app`) by slug or name. */
+export async function findClaimableDemo({
+  db,
+  demoHostSuffix,
+  slug,
+  name,
+  countryCode,
+  reservedSlugs,
+}: FindClaimableDemoInput): Promise<ClaimableDemo | null> {
+  const suffix = demoHostSuffix.toLowerCase();
+  const likePattern = `%${suffix}`;
+  const conditions = [
+    isNull(branches.deletedAt),
+    isNull(restaurants.deletedAt),
+    isNotNull(branches.customDomain),
+    sql`lower(${branches.customDomain}) LIKE ${likePattern}`,
+    eq(restaurantUsers.roleCode, "owner"),
+    eq(restaurantUsers.isActive, true),
+    sql`lower(${users.email}) LIKE ${SHOWCASE_OWNER_EMAIL_LIKE}`,
+  ];
+  if (countryCode) {
+    conditions.push(eq(restaurants.countryCode, countryCode));
+  }
+
+  const rows = await db
+    .select({
+      restaurantId: restaurants.id,
+      branchId: branches.id,
+      restaurantName: restaurants.name,
+      branchName: branches.name,
+      countryCode: restaurants.countryCode,
+      customDomain: branches.customDomain,
+      showcaseMembershipId: restaurantUsers.id,
+    })
+    .from(branches)
+    .innerJoin(restaurants, eq(restaurants.id, branches.restaurantId))
+    .innerJoin(restaurantUsers, eq(restaurantUsers.restaurantId, restaurants.id))
+    .innerJoin(users, eq(users.id, restaurantUsers.userId))
+    .where(and(...conditions))
+    .orderBy(branches.customDomain)
+    .all();
+
+  const candidates: ClaimableDemo[] = [];
+  for (const row of rows) {
+    const demoHost = row.customDomain ? normalizeTenantHost(row.customDomain) : "";
+    if (!demoHost.endsWith(suffix)) continue;
+    const demoSlug = demoHost.slice(0, -suffix.length);
+    if (!demoSlug || demoSlug.includes(".") || reservedSlugs.has(demoSlug)) continue;
+    candidates.push({
+      restaurantId: row.restaurantId,
+      branchId: row.branchId,
+      restaurantName: row.restaurantName,
+      branchName: row.branchName,
+      countryCode: row.countryCode,
+      demoHost,
+      demoSlug,
+      showcaseMembershipId: row.showcaseMembershipId,
+    });
+  }
+
+  return pickClaimableDemo({ candidates, suffix, slug, name });
+}
+
+async function findStandsForHost({
+  db,
+  fromHost,
+  toHost,
+}: {
+  db: DrizzleDb;
+  fromHost: string;
+  toHost: string;
+}): Promise<ClaimedStand[]> {
+  const allStands = await db.select().from(stands).all();
+  const matched: ClaimedStand[] = [];
+  for (const stand of allStands) {
+    if (parseStandHost(stand.url) !== fromHost) continue;
+    matched.push({
+      code: stand.code,
+      label: stand.label,
+      opens: stand.opens,
+      previousUrl: stand.url,
+      newUrl: rewriteStandUrl(stand.url, toHost),
+    });
+  }
+  return matched;
+}
+
+/** Hands an outreach demo over to its real owner on a 14-day Business trial, moving its host and NFC stands. */
+export async function claimDemoTenant({
+  db,
+  demo,
+  host,
+  owner,
+  signupSource,
+  trialEndsAt,
+}: ClaimDemoTenantInput): Promise<ClaimDemoTenantResult> {
+  const now = Date.now();
+  // Compare-and-set on the demo host guarantees only one concurrent signup can claim this demo.
+  const claimedBranch = await db
+    .update(branches)
+    .set({ customDomain: host, planCode: "business", isActive: true, updatedAt: now })
+    .where(
+      and(
+        eq(branches.id, demo.branchId),
+        eq(branches.restaurantId, demo.restaurantId),
+        eq(branches.customDomain, demo.demoHost),
+        isNull(branches.deletedAt),
+      ),
+    )
+    .returning({ id: branches.id })
+    .get();
+
+  if (!claimedBranch) {
+    return { claimed: false };
+  }
+
+  const supportEmails = INTERNAL_SUPPORT_ACCOUNTS.map((account) => account.email);
+  const [supportUsers, matchedStands] = await Promise.all([
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(inArray(sql`lower(${users.email})`, supportEmails))
+      .all(),
+    findStandsForHost({ db, fromHost: demo.demoHost, toHost: host }),
+  ]);
+
+  const statements: [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]] = [
+    db
+      .update(users)
+      .set({ phone: owner.phone, marketingConsentAt: owner.marketingConsent ? now : null })
+      .where(eq(users.id, owner.userId)),
+    db.update(restaurants).set({ signupSource, updatedAt: now }).where(eq(restaurants.id, demo.restaurantId)),
+    db.delete(restaurantUsers).where(eq(restaurantUsers.id, demo.showcaseMembershipId)),
+    db.insert(restaurantUsers).values({
+      id: crypto.randomUUID(),
+      restaurantId: demo.restaurantId,
+      userId: owner.userId,
+      roleCode: "owner",
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    }),
+    upsertManualSubscriptionStatement({
+      db,
+      data: {
+        restaurantId: demo.restaurantId,
+        branchId: demo.branchId,
+        planCode: "business",
+        status: "trialing",
+        endsAt: trialEndsAt,
+        founder: false,
+      },
+    }),
+    ...supportUsers.map((support) =>
+      db
+        .insert(restaurantUsers)
+        .values({
+          id: crypto.randomUUID(),
+          restaurantId: demo.restaurantId,
+          userId: support.id,
+          roleCode: "admin",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing(),
+    ),
+    ...matchedStands.map((stand) => db.update(stands).set({ url: stand.newUrl }).where(eq(stands.code, stand.code))),
+  ];
+
+  await db.batch(statements);
+  return { claimed: true, restaurantId: demo.restaurantId, branchId: demo.branchId, stands: matchedStands };
 }
 
 export async function countFounders(db: DrizzleDb): Promise<number> {

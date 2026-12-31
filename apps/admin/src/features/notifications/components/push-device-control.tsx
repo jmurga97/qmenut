@@ -1,4 +1,4 @@
-import { Button, Checkbox, InlineMessage } from "@jmurga97/components";
+import { Button, Checkbox, InlineMessage } from "@qmenut/components";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 

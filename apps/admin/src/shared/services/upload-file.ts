@@ -19,6 +19,7 @@ export function uploadFile(input: UploadFileInput): Promise<void> {
       else resolve();
     };
     request.open("PUT", input.url);
+    request.withCredentials = true;
     request.timeout = 5 * 60_000;
     for (const [name, value] of Object.entries(input.headers)) request.setRequestHeader(name, value);
     request.upload.addEventListener("progress", (event) => {

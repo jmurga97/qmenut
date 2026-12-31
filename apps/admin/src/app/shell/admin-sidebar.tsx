@@ -1,4 +1,4 @@
-import { Button, Select, SidebarNav } from "@jmurga97/components";
+import { Button, Select, SidebarNav } from "@qmenut/components";
 import { useState } from "react";
 
 import { i18n } from "~/lib/i18n";
@@ -6,7 +6,7 @@ import { useInstallPrompt } from "~/shared/hooks/use-install-prompt";
 
 import { InstallAppDialog } from "./install-app-dialog";
 
-import type { NavListItem } from "@jmurga97/components";
+import type { NavListItem } from "@qmenut/components";
 import type { SyntheticEvent } from "react";
 
 interface AdminSidebarBranch {

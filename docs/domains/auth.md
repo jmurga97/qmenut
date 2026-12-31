@@ -28,7 +28,7 @@ sequenceDiagram
 
 ## Fixed OTP
 
-`DEV_FIXED_OTP=true` lets every provisioned account sign in with `000000` and sends no email (local, E2E, dev Worker). `create-auth.ts` ignores it in production. **Never set it in production.**
+`DEV_FIXED_OTP=true` lets every provisioned account sign in with `000000` and sends no email (local and E2E only). `create-auth.ts` ignores it in production. **Never set it in production.**
 
 ## Accounts
 

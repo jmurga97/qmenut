@@ -1,15 +1,27 @@
 import { normalizeTenantHost } from "@qmenut/db/domain/tenant";
-import { createSignupTenant, hasAnyMembership, isHostTaken } from "@qmenut/db/repositories/trials.repository";
+import {
+  claimDemoTenant,
+  createSignupTenant,
+  findClaimableDemo,
+  hasAnyMembership,
+  isHostTaken,
+} from "@qmenut/db/repositories/trials.repository";
 import { isInternalSupportEmail } from "@qmenut/permissions";
+import { buildDefaultTenantThemeConfig } from "@qmenut/ui/theme/tenant-theme-config";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createAuth, sendSignupCode } from "../../auth/create-auth";
 import { FOUNDER_SLOTS, founderSlotsLeft } from "../../lib/billing/founders";
-import { signupAlertEmail, welcomeEmail } from "../../lib/email/account-emails";
+import {
+  demoClaimedAlertEmail,
+  demoClaimedWelcomeEmail,
+  signupAlertEmail,
+  welcomeEmail,
+} from "../../lib/email/account-emails";
 import { sendEmail } from "../../lib/email/email";
 import { captureException } from "../../lib/observability";
-import { bumpPublicContentVersion } from "../../lib/theme/tenant-theme-store";
+import { bumpPublicContentVersion, getTheme, putTheme } from "../../lib/theme/tenant-theme-store";
 import { publicProcedure, router } from "../../trpc/trpc";
 import { syncBasicThemeFlag } from "../billing/sync-subscription-state";
 
@@ -18,6 +30,8 @@ import type { DrizzleDb } from "@qmenut/db/client";
 
 // The team inbox told about every self-serve sign-up.
 const SIGNUP_ALERT_TO = "murgapja@pm.me";
+const DEMO_TRIAL_DAYS = 14;
+const DAY_MS = 86_400_000;
 
 const COUNTRIES = {
   ESP: { sourceCurrency: "EUR", timezone: "Europe/Madrid" },
@@ -93,6 +107,14 @@ function signupHost(env: RuntimeEnv, slug: string): string {
   return normalizeTenantHost(`${slug}${env.TRIAL_HOST_SUFFIX}`);
 }
 
+function demoHostSuffix(env: RuntimeEnv): string {
+  return `.dev${env.TRIAL_HOST_SUFFIX}`;
+}
+
+function publicWebUrl(host: string): string {
+  return host.endsWith(".localhost") ? `http://${host}:5173/` : `https://${host}/`;
+}
+
 async function slugProblem({ env, db, slug }: { env: RuntimeEnv; db: DrizzleDb; slug: string }) {
   if (RESERVED_SLUGS.has(slug)) return "Ese nombre está reservado";
   if (await isHostTaken({ db, host: signupHost(env, slug) })) return "Ese nombre ya está en uso";
@@ -111,13 +133,149 @@ async function verifyTurnstile({ env, request, token }: { env: RuntimeEnv; reque
   return result.success === true;
 }
 
-async function checkSubdomain({ env, db, slug }: { env: RuntimeEnv; db: DrizzleDb; slug: string }) {
+async function checkSubdomain({
+  env,
+  db,
+  slug,
+  name,
+  countryCode,
+}: {
+  env: RuntimeEnv;
+  db: DrizzleDb;
+  slug: string;
+  name?: string;
+  countryCode?: "ESP" | "VEN";
+}) {
   const parsed = slugSchema.safeParse(slug);
-  if (!parsed.success) return { host: null, problem: parsed.error.issues[0]?.message ?? "No es válido" };
-  return { host: signupHost(env, parsed.data), problem: await slugProblem({ env, db, slug: parsed.data }) };
+  if (!parsed.success) {
+    return { host: null, problem: parsed.error.issues[0]?.message ?? "No es válido", demoReady: false };
+  }
+  const host = signupHost(env, parsed.data);
+  const problem = await slugProblem({ env, db, slug: parsed.data });
+  if (problem) return { host, problem, demoReady: false };
+
+  const demo = await findClaimableDemo({
+    db,
+    demoHostSuffix: demoHostSuffix(env),
+    slug: parsed.data,
+    name,
+    countryCode,
+    reservedSlugs: RESERVED_SLUGS,
+  });
+  return { host, problem: null, demoReady: Boolean(demo) };
 }
 
-const SLUG_INPUT = z.object({ slug: z.string() });
+async function copyDemoThemeToLiveHost({
+  env,
+  fromHost,
+  toHost,
+}: {
+  env: RuntimeEnv;
+  fromHost: string;
+  toHost: string;
+}): Promise<void> {
+  try {
+    const existing = await getTheme(env, fromHost);
+    // Claimed demos start on a 14-day Business trial, so strip any Basic flag while keeping the demo look.
+    await putTheme({
+      config: { ...(existing ?? buildDefaultTenantThemeConfig("qmenut")), plan: undefined },
+      env,
+      host: toHost,
+    });
+    await Promise.all([bumpPublicContentVersion(env, toHost), bumpPublicContentVersion(env, fromHost)]);
+  } catch (error) {
+    console.error(`No se pudo mover el tema de ${fromHost} a ${toHost}`, error);
+  }
+}
+
+async function tryClaimDemo({
+  db,
+  env,
+  executionCtx,
+  host,
+  userId,
+  input,
+}: {
+  db: DrizzleDb;
+  env: RuntimeEnv;
+  executionCtx: ExecutionContext;
+  host: string;
+  userId: string;
+  input: z.output<typeof createRestaurantInput>;
+}): Promise<{ host: string; claimedDemo: true; adminUrl: string } | null> {
+  const demo = await findClaimableDemo({
+    db,
+    demoHostSuffix: demoHostSuffix(env),
+    slug: input.restaurant.slug,
+    name: input.restaurant.name,
+    countryCode: input.restaurant.countryCode,
+    reservedSlugs: RESERVED_SLUGS,
+  });
+  if (!demo) return null;
+
+  const signupSource = input.source ? `demo-claim:${input.source}` : "demo-claim";
+  let result;
+  try {
+    result = await claimDemoTenant({
+      db,
+      demo,
+      host,
+      owner: { userId, phone: input.owner.phone, marketingConsent: input.owner.marketingConsent },
+      signupSource,
+      trialEndsAt: Date.now() + DEMO_TRIAL_DAYS * DAY_MS,
+    });
+  } catch (error) {
+    if (await isHostTaken({ db, host })) {
+      throw new TRPCError({ code: "CONFLICT", message: "Ese nombre ya está en uso" });
+    }
+    throw error;
+  }
+
+  if (!result.claimed) {
+    if (await isHostTaken({ db, host })) {
+      throw new TRPCError({ code: "CONFLICT", message: "Ese nombre ya está en uso" });
+    }
+    return null;
+  }
+
+  await copyDemoThemeToLiveHost({ env, fromHost: demo.demoHost, toHost: host });
+
+  const adminUrl = `${env.ADMIN_APP_URL}/menu`;
+  const webUrl = publicWebUrl(host);
+  const { name: ownerName, phone } = input.owner;
+  const { email } = input;
+  const welcome = demoClaimedWelcomeEmail({
+    ownerName,
+    restaurantName: demo.restaurantName,
+    webUrl,
+    adminUrl,
+    trialDays: DEMO_TRIAL_DAYS,
+  });
+  const alert = demoClaimedAlertEmail({
+    restaurantName: demo.restaurantName,
+    ownerName,
+    email,
+    phone,
+    countryCode: demo.countryCode,
+    previousHost: demo.demoHost,
+    host,
+    webUrl,
+    stands: result.stands,
+  });
+  executionCtx.waitUntil(
+    Promise.all([sendEmail(env, { to: email, ...welcome }), sendEmail(env, { to: SIGNUP_ALERT_TO, ...alert })]).catch(
+      (error: unknown) => captureException(error, { module: "signup-emails" }),
+    ),
+  );
+
+  return { host, claimedDemo: true, adminUrl: `${env.ADMIN_APP_URL}/branch?bienvenida=1&demo=1` };
+}
+
+const SLUG_INPUT = z.object({
+  slug: z.string(),
+  name: z.string().trim().max(80).optional(),
+  countryCode: z.enum(["ESP", "VEN"]).optional(),
+});
 const REQUEST_CODE_INPUT = z.object({ email: emailSchema, turnstileToken: z.string().min(1).max(2048) });
 
 async function assertNotLimited(env: RuntimeEnv, request: Request): Promise<void> {
@@ -133,9 +291,15 @@ export const signupRouter = router({
     left: await founderSlotsLeft(ctx.db),
   })),
 
-  checkSubdomain: publicProcedure
-    .input(SLUG_INPUT)
-    .query(({ ctx, input }) => checkSubdomain({ env: ctx.env, db: ctx.db, slug: input.slug })),
+  checkSubdomain: publicProcedure.input(SLUG_INPUT).query(({ ctx, input }) =>
+    checkSubdomain({
+      env: ctx.env,
+      db: ctx.db,
+      slug: input.slug,
+      name: input.name,
+      countryCode: input.countryCode,
+    }),
+  ),
 
   requestCode: publicProcedure.input(REQUEST_CODE_INPUT).mutation(async ({ ctx, input }) => {
     await assertNotLimited(ctx.env, ctx.request);
@@ -180,6 +344,16 @@ export const signupRouter = router({
     }
 
     const host = signupHost(ctx.env, input.restaurant.slug);
+    const claimed = await tryClaimDemo({
+      db: ctx.db,
+      env: ctx.env,
+      executionCtx: ctx.executionCtx,
+      host,
+      userId,
+      input,
+    });
+    if (claimed) return claimed;
+
     try {
       await createSignupTenant({
         db: ctx.db,
@@ -209,7 +383,7 @@ export const signupRouter = router({
     }
 
     const adminUrl = `${ctx.env.ADMIN_APP_URL}/menu`;
-    const webUrl = host.endsWith(".localhost") ? `http://${host}:5173/` : `https://${host}/`;
+    const webUrl = publicWebUrl(host);
     const { name: restaurantName, countryCode } = input.restaurant;
     const { name: ownerName, phone } = input.owner;
     const { email } = input;
@@ -222,6 +396,6 @@ export const signupRouter = router({
       ]).catch((error: unknown) => captureException(error, { module: "signup-emails" })),
     );
     // First stop after sign-up: logo, cover photo and contact details.
-    return { host, adminUrl: `${ctx.env.ADMIN_APP_URL}/branch?bienvenida=1` };
+    return { host, claimedDemo: false, adminUrl: `${ctx.env.ADMIN_APP_URL}/branch?bienvenida=1` };
   }),
 });

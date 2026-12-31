@@ -1,6 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Badge, Button, ConfirmAction, DropdownMenu, InlineMessage, ResourceTable } from "@jmurga97/components";
-import { buttonVariants } from "@jmurga97/components/button";
+import { Badge, Button, ConfirmAction, DropdownMenu, InlineMessage, ResourceTable } from "@qmenut/components";
+import { buttonVariants } from "@qmenut/components/button";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import { FormProvider } from "react-hook-form";
@@ -12,7 +12,7 @@ import { FormSelect } from "~/shared/components/forms/adapters/form-select";
 import { FormTextInput } from "~/shared/components/forms/adapters/form-text-input";
 import { PageHeader } from "~/shared/components/page-header";
 
-import type { ResourceTableColumn } from "@jmurga97/components";
+import type { ResourceTableColumn } from "@qmenut/components";
 import type { AdminUser, CreateUserFormValues } from "~/features/users/types";
 
 const ROLE_LABELS: Record<AdminUser["roleCode"], string> = {
